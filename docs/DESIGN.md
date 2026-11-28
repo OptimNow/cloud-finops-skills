@@ -713,7 +713,16 @@ provider's own page, and seven of the eight became release 1.54.0 that evening.
 `../skills/cloud-finops/references`. PR #217 (2026-09-30) moved the skill to
 `plugins/cloud-finops/skills/cloud-finops/`. The directory therefore resolved to
 nothing, and the scanner logged `Loaded full content for 0 reference files` at INFO
-on every run from 2026-10-01 to 2026-11-28. For nine weekly runs it asked a model
+on every run from 2026-10-01 to 2026-11-28.
+
+**Why nothing crashed.** The move took the reference files and left the directory
+standing. In the maintainer's checkout `skills/cloud-finops/references/` is still
+there, untracked, holding a stray README and the applier's own `.backups/` folder
+(35 snapshots, the newest of 2026-09-09) and not one `*.md` file. So `is_dir()` was
+true and `glob("*.md")` was empty, and the code read that as a library that happened
+to have nothing in it. `require_library` now refuses a directory that exists and
+holds no reference, which is the only shape of this failure that a path check alone
+would have missed. For nine weekly runs it asked a model
 whether a change was worth applying to a library it could not read, so the model had
 nothing to answer with except the hints in the source list, and it filled the
 `affected_files` field from `maps_to_files`. Everything downstream followed: no
