@@ -157,6 +157,7 @@ def _scripted(
     other_workflows=None,
     issues_in=None,
     owner_comments=(),
+    commits_since=({"commit": {"committer": {"date": "2026-11-16T07:30:00Z"}}},),
 ):
     """Replace every outside call. All jobs ran this morning unless told otherwise.
 
@@ -191,6 +192,8 @@ def _scripted(
             return []
         if "/issues?" in path:
             return []
+        if "/commits?" in path:
+            return list(commits_since)
         raise AssertionError(f"unexpected call: {path}")
 
     monkeypatch.setattr(check, "github", github)
@@ -205,7 +208,8 @@ def test_a_quiet_monday_exits_0_and_says_so_first(check, monkeypatch):
     assert check.exit_code(findings) == check.EXIT_OK
     assert "**Nothing needs a hand.**" in report
     assert "## Needs a hand" not in report
-    assert report.count("\n- ") == len(check.JOBS) + len(check.CI_WORKFLOWS) + 1 + len(check.SERVERS) + 1
+    # jobs + CI + triage + servers + catalogue + the lot of the 15th (NOW is the 16th)
+    assert report.count("\n- ") == len(check.JOBS) + len(check.CI_WORKFLOWS) + 1 + len(check.SERVERS) + 2
 
 
 def test_one_failed_job_exits_1_and_is_listed_before_everything_that_is_fine(check, monkeypatch):
@@ -428,3 +432,92 @@ def test_the_state_of_a_workflow_is_asked_only_when_a_job_is_late_or_never_ran(c
     )
     check.collect(NOW, "token")
     assert asked == ["sync-engine.yml"]
+
+
+# ------------------------------------------------- the lot of the 15th (2026-11-28)
+# Nothing schedules the lot (docs/ROADMAP.md, "Fortnightly operating rhythm") and the
+# scan's issue, which was its de facto reminder, stopped when the two watch circuits
+# were merged. So the checkpoint carries the line, read as state and not as a date.
+
+
+def test_nothing_is_said_about_the_lot_in_the_first_half_of_the_month(check):
+    assert check.lot_window(dt.datetime(2026, 12, 1, 7, 30, tzinfo=dt.timezone.utc)) is None
+    assert check.lot_window(dt.datetime(2026, 12, 14, 23, 59, tzinfo=dt.timezone.utc)) is None
+
+
+def test_the_window_opens_at_midnight_on_the_15th_and_stays_open(check):
+    start = check.lot_window(dt.datetime(2026, 12, 15, 7, 30, tzinfo=dt.timezone.utc))
+    assert start == dt.datetime(2026, 12, 15, 0, 0, tzinfo=dt.timezone.utc)
+    assert check.lot_window(dt.datetime(2026, 12, 31, 7, 30, tzinfo=dt.timezone.utc)) == start
+
+
+def test_a_lot_with_nothing_applied_needs_a_hand_and_names_its_step_2(check):
+    now = dt.datetime(2026, 12, 18, 7, 30, tzinfo=dt.timezone.utc)
+    finding = check.judge_lot([], now, check.lot_window(now))
+    assert finding.level == "hand"
+    assert finding.what == "not started"
+    assert "since 2026-12-15" in finding.detail
+    assert "3 day(s)" in finding.detail
+    assert "rotating re-verification" in finding.detail
+    assert finding.url.endswith("docs/ROADMAP.md")
+
+
+def test_content_on_the_branch_closes_the_line_by_itself(check):
+    now = dt.datetime(2026, 12, 18, 7, 30, tzinfo=dt.timezone.utc)
+    commits = [
+        {"commit": {"committer": {"date": "2026-12-16T09:00:00Z"}}},
+        {"commit": {"committer": {"date": "2026-12-17T11:00:00Z"}}},
+    ]
+    finding = check.judge_lot(commits, now, check.lot_window(now))
+    assert finding.level == "ok"
+    assert finding.what == "started"
+    assert "2 commit(s)" in finding.detail
+    assert "the last on 2026-12-17" in finding.detail
+
+
+def test_a_commit_payload_without_a_usable_date_is_still_a_commit(check):
+    now = dt.datetime(2026, 12, 18, 7, 30, tzinfo=dt.timezone.utc)
+    finding = check.judge_lot([{"commit": {}}, {}], now, check.lot_window(now))
+    assert finding.level == "ok"
+    assert "2 commit(s)" in finding.detail
+
+
+def test_the_lot_line_is_read_on_the_default_branch_under_the_skill_folder(check, monkeypatch):
+    _scripted(check, monkeypatch, commits_since=())
+    asked = []
+    original = check.github
+    monkeypatch.setattr(
+        check, "github", lambda path, token: asked.append(path) or original(path, token)
+    )
+    findings = check.collect(NOW, "token")
+    commit_calls = [p for p in asked if "/commits?" in p]
+    assert len(commit_calls) == 1
+    assert "sha=main" in commit_calls[0]
+    assert "since=2026-11-15" in commit_calls[0]
+    assert check.LOT_PATH.replace("/", "%2F") in commit_calls[0]
+    lot = [f for f in findings if f.where.endswith(check.LOT_LABEL)]
+    assert [f.level for f in lot] == ["hand"]
+    assert check.exit_code(findings) == check.EXIT_NEEDS_A_HAND
+
+
+def test_a_lot_that_cannot_be_read_is_not_reported_as_fine(check, monkeypatch):
+    _scripted(check, monkeypatch)
+    original = check.github
+
+    def refusing(path, token):
+        if "/commits?" in path:
+            raise check.NotRead("refused, HTTP 403 (rate limit, or a token that does not cover this repository)")
+        return original(path, token)
+
+    monkeypatch.setattr(check, "github", refusing)
+    findings = check.collect(NOW, "token")
+    lot = [f for f in findings if f.where.endswith(check.LOT_LABEL)]
+    assert [f.level for f in lot] == ["unread"]
+    assert check.exit_code(findings) == check.EXIT_NOT_READ
+
+
+def test_a_full_page_of_commits_is_at_least_not_exactly(check):
+    now = dt.datetime(2026, 12, 18, 7, 30, tzinfo=dt.timezone.utc)
+    one = {"commit": {"committer": {"date": "2026-12-16T09:00:00Z"}}}
+    finding = check.judge_lot([one] * check.LOT_PAGE, now, check.lot_window(now))
+    assert f"at least {check.LOT_PAGE} commit(s)" in finding.detail
