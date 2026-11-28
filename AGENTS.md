@@ -55,11 +55,22 @@ sub-modules, see docs/STRUCTURE.md.
 
 ## Content update pipeline
 
-Since 14 November 2026 the source scan runs weekly (every Saturday). The
-`pipeline/` folder contains the content scanner the maintainer's laptop runs,
-which detects FinOps-relevant changes across ~30 sources and proposes updates to
-the reference files. It is gitignored and not part of the
-public distribution.
+Since 28 November 2026 one circuit does the watching and one does the applying.
+A weekly digest routine (a private Claude cloud routine, outside this repository)
+reads the sources every Saturday, confirms each item on the provider's own page
+and writes a digest with at most eight items to act on, each naming the file and
+section it belongs in. The `pipeline/` folder on the maintainer's laptop takes
+that digest and applies the chosen items: `run_digest.py` queues them,
+`verify_applied.py` checks the applied diff for a date or figure neither the
+digest nor the file supports. Both read one source list, kept in the routine's
+Drive folder. `pipeline/` is gitignored and not part of the public distribution.
+
+Until 28 November 2026 the pipeline also ran its own scan and opened a public
+"Content update" issue. It no longer opens anything: the repository is public, so
+a GitHub trail is created by hand and holds approved items only. The scan itself
+runs in silent mode for about four weeks as the measurement of whether it still
+earns its place; see "Content update pipeline" and the 2026-11-28 entry under
+"Lessons learned" in [docs/DESIGN.md](./docs/DESIGN.md).
 
 The pipeline is human-in-the-loop: nothing is changed automatically. Every
 proposed update goes through review (list, preview diffs, approve/reject) before

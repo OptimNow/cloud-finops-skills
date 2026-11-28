@@ -264,14 +264,28 @@ cloud-finops-skills/
 │                             SVGs) for Windows checkouts with
 │                             core.autocrlf=true
 └── pipeline/              <- Content update pipeline (gitignored, private)
-    ├── run_scan.py        <- Scan entry point, run on the maintainer's laptop every Saturday since 2026-11-14
+    ├── run_digest.py      <- Apply entry point since 2026-11-28: queues chosen items of a
+    │                         weekly news digest for review ("apply items 1, 3, 5 from the
+    │                         2026-11-28 news digest")
+    ├── digest_parser.py   <- Reads a digest markdown into items (title, source, quote,
+    │                         target file and section, type, confidence)
+    ├── verify_applied.py  <- Reads the applied diff and reports a date or figure neither the
+    │                         digest item nor the file supports (the applier invents dates)
+    ├── claims.py          <- Dates and figures, normalised, so two spellings are one claim
+    ├── run_scan.py        <- Scan entry point, weekly on the maintainer's laptop since
+    │                         2026-11-14; silent since 2026-11-28 (`--silent`, `--vs-digest`)
     ├── run_monthly.bat    <- Task Scheduler wrapper (the weekly task calls it; the name predates the cadence)
     ├── run_apply.py.FROZEN <- Review and apply entry point, frozen since the
     │                          May 2026 truncation incident (see docs/ROADMAP.md P1)
     ├── run_report.py      <- Per-run report rendering
     ├── smoke_test.py      <- Real-API smoke test, run before any batch
     ├── config.yaml        <- Pipeline configuration
-    ├── sources.yaml       <- ~30 content sources (RSS, pricing pages, blogs)
+    ├── sources_loader.py  <- The effective source list: the routine's base list plus its
+    │                         dated overrides, applied in order
+    ├── state_store.py     <- Seen URLs, reported items, page snapshots
+    ├── sources/           <- The routine's source list, synced from its Drive kit folder
+    │                         (the pipeline no longer owns a list of its own)
+    ├── digests/           <- The weekly digests, downloaded from Drive, one file per Saturday
     ├── MONTHLY_WORKFLOW.md <- Operating doctrine for a batch (maintainer-local)
     ├── coverage-probes.md <- Behavioural coverage probe battery + run log
     │                         (maintainer-local; see docs/ROADMAP.md backlog)
