@@ -173,8 +173,9 @@ Worth carrying in your head when reviewing anything here.
    `cloud-sparkle-compare` compares the pricing MCP with the site and opens an issue on
    a difference. It reports; it does not block. And one command reads every scheduled
    job of the five repositories and what each left for a human:
-   `python scripts/check-family-jobs.py` (in this repository; a Monday-morning routine
-   runs it).
+   `python scripts/check-family-jobs.py` (in this repository; a routine runs it every
+   morning at 07:30 Paris time and pushes to the maintainer's phone only when something
+   needs a hand, plus an all-clear on Mondays).
 2. **This repo's dependencies are mostly documentation, and documentation drifts
    silently.** Tool names, parameters, endpoint URLs and provenance field names are
    quoted in `SKILL.md`, `POWER.md`, `INSTALLATION.md` and `README.md`. One part is read

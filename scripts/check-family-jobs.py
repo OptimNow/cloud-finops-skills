@@ -19,6 +19,9 @@ What it reads, through the GitHub REST API and four public endpoints:
     not land its change and waits for a human;
   - open issues carrying an alarm label (`price-drift`, `companion-tools`, `mcp-parity`,
     `price-anomaly`, ...), and the open `content-update` issues waiting for triage;
+  - from the 15th of the month: whether the lot of the 15th has started, read as content
+    landed on the skill's default branch since that day. Nothing schedules that lot, and
+    since 2026-11-28 no scan issue arrives as its reminder;
   - in those five repositories and in seven smaller ones: every open issue or pull
     request written by someone else (not the owner, not a bot) that the owner has not
     answered, and, in the seven, the latest run of each workflow on the default branch;
@@ -147,6 +150,19 @@ SERVERS = (
 CATALOGUE_URL = "https://optimtoken.optimnow.io/api/llm-models?limit=1"
 CATALOGUE_MAX_AGE_DAYS = 2
 TRIAGE_LABEL = "content-update"  # in the skill repository: scan issues waiting for a human
+
+# The lot of the 15th (docs/ROADMAP.md, "Fortnightly operating rhythm"). Its step 2 is
+# the rotating re-verification: one domain cluster's dated figures against the provider's
+# own pages, one cluster a month. Nothing schedules the lot, it is written by hand, and
+# until 2026-11-28 the weekly scan's "Content update" issue was its de facto reminder.
+# The scan opens nothing since the two watch circuits were merged, so this check carries
+# the line instead. It is read as state, not as a date: once content has landed on the
+# default branch the line goes quiet by itself, and it says nothing in the first half of
+# the month, which belongs to the lot of the 1st.
+LOT_DAY = 15
+LOT_PATH = "plugins/cloud-finops/skills/cloud-finops"
+LOT_LABEL = "lot du 15"
+LOT_PAGE = 20  # one page of commits is enough to answer "has it started"
 
 
 class NotRead(Exception):
@@ -396,6 +412,49 @@ def judge_triage(issues: list[dict], now: dt.datetime) -> Finding:
     return Finding("ok", where, "within the week's triage", detail)
 
 
+def lot_window(now: dt.datetime) -> dt.datetime | None:
+    """Midnight on the 15th, or None while the month is in its first half."""
+    if now.day < LOT_DAY:
+        return None
+    return now.replace(day=LOT_DAY, hour=0, minute=0, second=0, microsecond=0)
+
+
+def _commit_day(commit: dict) -> dt.datetime | None:
+    stamp = ((commit.get("commit") or {}).get("committer") or {}).get("date")
+    try:
+        return parse_time(stamp) if stamp else None
+    except ValueError:
+        return None
+
+
+def judge_lot(commits: list[dict], now: dt.datetime, start: dt.datetime) -> Finding:
+    """Has the lot of the 15th started? Content on the branch is the answer."""
+    where = f"{SKILL.label}: {LOT_LABEL}"
+    days = [day for day in (_commit_day(c) for c in commits) if day is not None]
+    if commits:
+        last = max(days).date() if days else start.date()
+        # The query asks for one page: a full page means "at least", not "exactly".
+        count = f"at least {LOT_PAGE}" if len(commits) >= LOT_PAGE else str(len(commits))
+        return Finding(
+            "ok",
+            where,
+            "started",
+            f"{count} commit(s) under {LOT_PATH} on {SKILL.branch} "
+            f"since {start.date()}, the last on {last}",
+        )
+    waited = (now - start).days
+    return Finding(
+        "hand",
+        where,
+        "not started",
+        f"no commit under {LOT_PATH} on {SKILL.branch} since {start.date()} "
+        f"({waited} day(s)). Step 2 of the lot is the rotating re-verification, "
+        f"one cluster of dated figures against the provider's pages; nothing "
+        f"schedules it and no scan issue arrives as a reminder",
+        f"https://github.com/{SKILL.slug}/blob/{SKILL.branch}/docs/ROADMAP.md",
+    )
+
+
 def judge_catalogue(meta: dict, now: dt.datetime) -> Finding:
     where = "OptimToken catalogue (live API)"
     day = str(meta.get("hostPricingAsOf") or "")
@@ -537,6 +596,21 @@ def collect(now: dt.datetime, token: str | None) -> list[Finding]:
         findings.append(judge_triage(github(f"/repos/{SKILL.slug}/issues?{query}", token), now))
     except NotRead as exc:
         findings.append(Finding("unread", f"{SKILL.label}: `{TRIAGE_LABEL}` issues", "not read", str(exc)))
+
+    start = lot_window(now)
+    if start is not None:
+        try:
+            query = urllib.parse.urlencode(
+                {
+                    "sha": SKILL.branch,
+                    "path": LOT_PATH,
+                    "since": start.isoformat(),
+                    "per_page": LOT_PAGE,
+                }
+            )
+            findings.append(judge_lot(github(f"/repos/{SKILL.slug}/commits?{query}", token), now, start))
+        except NotRead as exc:
+            findings.append(Finding("unread", f"{SKILL.label}: {LOT_LABEL}", "not read", str(exc)))
 
     for label, url in SERVERS:
         try:

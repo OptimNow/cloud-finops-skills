@@ -211,7 +211,11 @@ API and four public endpoints, and prints first what needs a hand: a job whose l
 failed or is older than its cadence allows, a red default branch, a pull request a job
 opened, an open alarm issue, a hosted server that does not answer, a stale catalogue.
 Its first run found one such item nobody had seen (the weekly ELO refresh had failed
-three days earlier). Three choices to keep. "Not read" is its own section and its own
+three days earlier). Since 2026-11-28 it also carries the lot of the 15th, which no job
+schedules ("Fortnightly operating rhythm" in `docs/ROADMAP.md`) and whose de facto
+reminder, the scan's issue, went with the merged watch circuit: from the 15th of the
+month the script asks whether content has landed on the default branch since that day,
+and says so each morning until it has. Three choices to keep. "Not read" is its own section and its own
 exit code (2), never "fine": without a token the private repository of the site cannot
 be read, and the report says so line by line. It changes nothing: no re-run, no merge,
 no issue. And it is not a CI step, because a pull request here must not go red over
