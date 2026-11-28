@@ -5,13 +5,58 @@ keeps what an agent needs in every session and lists the sections below.
 
 ## Content update pipeline
 
-**Weekly, every Saturday, since 2026-11-14.** The `pipeline/` folder contains a
-content scanner that the maintainer's laptop runs every Saturday at 9:00 AM (Paris
-time) through Windows Task Scheduler. It detects FinOps-relevant changes across about
-30 sources, opens a "Content update" issue and proposes updates to the reference
-files: nothing is applied without review. It is gitignored and not part of the public
-distribution. The task runs as soon as possible after a missed start and waits for the
-network, so a laptop closed or offline at 9:00 delays the scan instead of losing it.
+**One circuit since 2026-11-28: the weekly digest watches, the pipeline applies.**
+Two circuits used to watch the same sources. The "FinOps news digest" is a private
+Claude cloud routine, outside this repository: every Saturday morning it reads the
+source list, confirms each item on the provider's own page and writes a digest to
+Drive with at most eight items to act on, each carrying the file and section it
+belongs in. The `pipeline/` folder is the other half, on the maintainer's laptop
+(gitignored, not part of the public distribution): it holds the apply path, the
+guard rails and the review loop. Between 2026-10-01 and 2026-11-28 it also ran its
+own scan and opened a public "Content update" issue, which is the part that was
+merged away. See "Lessons learned", 2026-11-28, for what the two circuits cost and
+why the scan's half was the half to drop.
+
+How a change reaches a reference file now:
+
+1. **The digest is the input.** `pipeline/run_digest.py` reads a digest markdown and
+   a list of item numbers ("apply items 1, 3, 5 from the 2026-11-28 news digest") and
+   queues those items as `pending-changes.json` records, which is the format the apply
+   path already took. It refuses an item instead of letting it through half-formed: a
+   missing bullet, no primary URL, no quote, a target file that does not exist, or a
+   playbook target (the applier writes files directly under `references/` only, and a
+   playbook target used to be dropped with a log line that reads like "no change
+   needed"). Each item is checked against the library as it is on disk: the section
+   named in the digest has to match a real heading, and where the digest names a
+   paragraph rather than a heading, the record carries the file's heading list so the
+   applier anchors on a real one.
+2. **One source list for both circuits.** The routine's `sources.yaml` and its dated
+   `sources-overrides-*.yaml` files live in the Drive kit folder and are the only
+   list. The pipeline reads a synced copy under `pipeline/sources/`; it no longer owns
+   a list of its own. A change to what is watched is one file dropped in Drive, which
+   both circuits pick up.
+3. **The apply path is unchanged:** list, preview a diff per file, approve or reject,
+   then a guard-railed execute that snapshots, writes, validates and rolls back.
+4. **Verification is a check, not vigilance.** `run_digest.py` writes a verification
+   sheet per digest (the primary source, the quotes, and every date and figure the
+   digest supports). `pipeline/verify_applied.py` then reads the applied diff and
+   reports any date, rate or figure on an added line that neither the digest item nor
+   the file already carried. That is the deterministic half of the rule below: the
+   applier invents dates and citations, and a date it invented is now a finding rather
+   than something a careful reader catches.
+5. **No automatic public issue.** The repository is public, and a scan that files its
+   raw output there publishes its noise. Any GitHub trail is opened by hand and holds
+   approved items only.
+
+**The scan is on four weeks' notice (from 2026-11-28).** The Saturday laptop task
+keeps running in silent mode: `run_scan.py --silent` writes
+`pipeline/state/SILENT-<date>.md` and tells no one. Run with
+`--vs-digest <digest.md>` it writes only what it found that the week's digest did
+not, using the same already-reported matching that drops a repeat. Four weeks of
+that file is the evidence for keeping the scan or retiring the task
+(`schtasks /Change /TN "FinOps Content Scan - Saturday" /DISABLE`). The task runs as
+soon as possible after a missed start and waits for the network, so a laptop closed
+or offline at 9:00 delays the scan instead of losing it.
 
 **Correction of 2026-11-12.** From October 2026 (PR #241) this section said that a
 private cloud routine had run the scan every Saturday since 2026-10-17, over about 35
@@ -652,6 +697,67 @@ shell of the workflow steps was extracted from the YAML and run with test inputs
 the first attempt of the check. Not exercised until the next release: the new
 Dockerfile on Fly.io's builder, and the chain's own wiring from the approval to the
 registry entry.
+
+### Two watch circuits justified each other while one read an empty shelf (2026-11-28)
+
+On the morning of 2026-11-28 the two circuits that watch the same sources published
+within three hours of each other. The scan's issue listed 25 items; about 20 were
+noise. Eight were Region openings scored 70 to 80 (an EC2 size in Tel Aviv, GovCloud
+endpoints), three were the same announcement arriving twice from one feed, one was a
+change already reported on 7 October, and several items carried
+`<parameter name="suggested_action">` in the visible text with the field itself
+empty. The digest of the same morning kept eight items, each quoted from the
+provider's own page, and seven of the eight became release 1.54.0 that evening.
+
+**The root cause was one path.** `config.yaml` pointed `references_dir` at
+`../skills/cloud-finops/references`. PR #217 (2026-09-30) moved the skill to
+`plugins/cloud-finops/skills/cloud-finops/`. The directory therefore resolved to
+nothing, and the scanner logged `Loaded full content for 0 reference files` at INFO
+on every run from 2026-10-01 to 2026-11-28. For nine weekly runs it asked a model
+whether a change was worth applying to a library it could not read, so the model had
+nothing to answer with except the hints in the source list, and it filled the
+`affected_files` field from `maps_to_files`. Everything downstream followed: no
+coverage control, no "the skill already says this", no way to tell a correction from
+an addition.
+
+**Four things follow, in order of how much they are worth.**
+
+A path that resolves to nothing is a broken install, not a quiet week. An empty
+library is now fatal (`require_library`), with the message naming PR #217. The same
+shape of failure had already been written up here twice, in the "validate the
+baseline before comparing" entry and in the September 2026 offline-scan entry, which
+is the third time a silent zero was read as an absence of news.
+
+Code is cheaper than a model call, both in money and in reliability. The filters that
+removed most of the noise are deterministic and run before any API call: the Region
+rule, boilerplate sentence stripping before a keyword match, relay resolution to the
+provider page, deduplication by canonical URL, and a comparison against what was
+already reported. On the 21 to 28 November window they cut 129 in-window items to 64
+model calls and 7 items to act on. The model's remaining job is narrow enough to
+check: nine named fields, answered through a schema-constrained tool, with a validator
+that rejects an empty field, a tag fragment, a file that does not exist, a section
+that does not exist and a truncated answer. The tags in the issue were the old prompt
+asking for free text and nothing checking the shape of the answer.
+
+Two circuits watching the same sources confirm each other instead of checking each
+other. Each one's output looked like corroboration for the other, and the scan's
+weekly issue looked like work being done. What the comparison of 2026-11-28 showed is
+that one of them was verifying items on provider pages and the other was ranking
+titles. The merge keeps the verifying half as the input and the applying half as the
+machinery (see "Content update pipeline" above).
+
+A public repository is not a scratch pad. The scan opened its issue on a public
+repository, so its noise, including the malformed fields, is in the history of
+#399. The merged circuit opens nothing; a GitHub trail is opened by hand and holds
+approved items only.
+
+**What the merge did not fix**, recorded so the next pass starts here: the model's
+judgement of what counts as a billing change is still generous (three of the seven
+items it kept on the test window were feature launches), the validator checks that a
+file and a section exist and not that they are the right ones, and the AWS feed the
+pipeline reads returns fewer items in a window than the JSON API pages the routine
+reads, so an item can be missing from one circuit and present in the other for a
+reason that has nothing to do with filtering.
 
 ## Roadmap
 
