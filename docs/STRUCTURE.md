@@ -275,8 +275,11 @@ cloud-finops-skills/
     ├── run_scan.py        <- Scan entry point, weekly on the maintainer's laptop since
     │                         2026-11-14; silent since 2026-11-28 (`--silent`, `--vs-digest`)
     ├── run_monthly.bat    <- Task Scheduler wrapper (the weekly task calls it; the name predates the cadence)
-    ├── run_apply.py.FROZEN <- Review and apply entry point, frozen since the
-    │                          May 2026 truncation incident (see docs/ROADMAP.md P1)
+    ├── run_apply.py.FROZEN <- Review and apply entry point: list, preview, approve or reject,
+    │                          guard-railed execute, for the items run_digest.py queues. Run
+    │                          under this name since 2026-11-28; the suffix dates from the
+    │                          May 2026 truncation incident, and the rename back waits on the
+    │                          unfreeze criteria of docs/ROADMAP.md P1
     ├── run_report.py      <- Per-run report rendering
     ├── smoke_test.py      <- Real-API smoke test, run before any batch
     ├── config.yaml        <- Pipeline configuration
