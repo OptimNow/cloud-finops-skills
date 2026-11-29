@@ -169,9 +169,10 @@ unmanned-retail request in issue #200.
   applies them, and `verify_applied.py` checks the applied diff (see the "Content
   update pipeline" section of `docs/DESIGN.md`). Hard guard rails are in
   the applier (`validate_post_apply` with deletion threshold + footer presence +
-  double-HR check; `apply_with_guard_rails` with snapshot + rollback; run-level
-  fail-safe at 2 failures), and 9 unit tests pass against synthesised failure
-  modes. What is missing is end-to-end validation (the Stabilise criteria
+  double-HR check; `apply_with_guard_rails` with snapshot + rollback; a run-level
+  fail-safe that aborts on the third failed file, which works as described only
+  since 2026-11-29, see below), and unit tests hold them against synthesised
+  failure modes. What is missing is end-to-end validation (the Stabilise criteria
   below, which now decide the rename back and no longer the use), hardening of
   the rest of the pipeline, and a decision on public release.
 
@@ -202,14 +203,60 @@ unmanned-retail request in issue #200.
     `applier/file_updater.py` stays withdrawn, below);
   - the report is validated before it is written.
 
-  Not credited, because nothing records them as done: the ratchets of that
-  phase (secrets handling, idempotency, replay from state). And the same
-  "Lessons learned" entry lists what the rebuild did not fix: the model is
-  generous about what counts as a billing change, and the validator checks that
-  a file and a section exist, not that they are the right ones.
+  The same "Lessons learned" entry lists what the rebuild did not fix: the model
+  is generous about what counts as a billing change, and the validator checks
+  that a file and a section exist, not that they are the right ones.
 
-  The applier keeps its `.FROZEN` name: no run of the Stabilise criteria is
-  recorded, so the rename back has not happened.
+  The ratchets of that phase (secrets handling, idempotency, replay from state)
+  were checked in the applier's code on 2026-11-29, before the first real run of
+  the digest-to-apply chain. That read found four defects, fixed the same day in
+  the maintainer-local `pipeline/`:
+
+  - the run-level fail-safe did not do what this entry said. Each change got a
+    fresh counter, and the rejection that catches a truncation, the check before
+    the write, did not count. Three truncations in three items aborted nothing.
+    One counter now covers the whole `--execute` pass and that rejection counts;
+  - a record was marked `APPLIED` whatever happened to its files. It is now
+    `APPLIED` when every file was written or needed no change,
+    `PARTIALLY_APPLIED` when some were written and some failed, and still
+    `APPROVED` when nothing was written;
+  - the commit step of `--execute --pr` staged the folder the skill left in
+    PR #217 (2026-09-30), not the one the applier writes to. The config was
+    corrected on 2026-11-28; the commit step had its own copy of the path and
+    kept the old one. It now derives the path from the config, so one place
+    changes;
+  - the prompt gave "As of March 2026" as its example of a source note, the
+    date the September 2026 batch wrote on items dated September (see "Guard
+    rails check shape, not truth" in `docs/DESIGN.md`). The example is gone,
+    and the rule is to write only a date the change gives or the file holds.
+
+  Where the three ratchets stand with that fix:
+
+  - **replay from state**: done for the apply step. The outcome of each file is
+    saved as soon as that file is settled, and the next `--execute` takes up
+    what is left without sending a file already written back to the model;
+  - **idempotency**: done for the queue (`run_digest.py` skips an item already
+    queued), for the scan state, and per record in the apply step (a file is
+    never sent twice for one record). Not done as a check of content: nothing
+    detects in code that a change is already in a file, so a record queued twice
+    is two requests to the model;
+  - **secrets handling**: not enforced in pipeline code. Nothing there prints a
+    credential, and nothing checks a commit message or a PR body either. The
+    protection stays outside the pipeline: git ignore rules, and secret scanning
+    before the commit and on the PR.
+
+  One limit that read confirmed and the fix leaves alone: the preview and the
+  execute are two separate calls to the model, so the diff that is written is
+  not the diff that was approved. Reading the applied diff and running
+  `verify_applied.py` are what cover it.
+
+  The applier keeps its `.FROZEN` name. Of the Stabilise criteria below, (c) is
+  held by a test since 2026-11-29 (three items, one truncated file each, the
+  model's answer replaced: the pass aborts on the third and nothing is written),
+  and the suite of (d) has been run on Python 3.12 only (265 tests pass on
+  2026-11-29). No run of (a) or (b) is recorded, and the fix has not been through a real
+  `--execute --pr` with the model and GitHub: the first is expected with the
+  digest of 2026-12-05. So the rename back has not happened.
 
   Four phases:
 

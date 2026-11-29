@@ -287,6 +287,9 @@ the only signal was the missing footer at the end, which no automated check veri
 - On any guard rail failure, automatically restore from the backup
 - Run-level fail-safe: if more than 2 files fail validation in a single run,
   abort the entire run before committing
+  *(As built, the counter restarted with each change and the check before the
+  write did not count, so the fail-safe could not fire on a truncation. Fixed on
+  2026-11-29: see the P1 status in `docs/ROADMAP.md`.)*
 
 **Documentation drift correction.** The same recovery surfaced ~10 spots where doc
 had not kept pace with reference growth (AGENTS.md and llms.txt listed only 17
