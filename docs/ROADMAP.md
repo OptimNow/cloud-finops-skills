@@ -186,9 +186,30 @@ unmanned-retail request in issue #200.
   done: the real-API smoke test (`pipeline/smoke_test.py`), the per-run report
   (`pipeline/state/runs/<id>/report.json`) and preview-mode guard rails landed on
   2026-05-15, and since September 2026 the scan records `fetch_failure` when every
-  source fails instead of reporting success. The applier keeps its `.FROZEN`
-  name: no run of the Stabilise criteria is recorded, so the rename back has
-  not happened.
+  source fails instead of reporting success. The scan rebuilt on 2026-11-28
+  (see "Lessons learned", 2026-11-28, in `docs/DESIGN.md`) covers the two
+  targets that phase names for `scanner/` and `proposer/`:
+
+  - fetch results are validated in code (HTTP status, a content-type whitelist
+    per source type, a minimum body length); these checks predate the rebuild,
+    which kept them;
+  - an empty library is fatal instead of reading as a quiet week;
+  - deterministic filters run before any model call;
+  - the classifier's answer goes through a tool schema and a validator in code
+    that rejects an empty field, a markup fragment, a target file or section
+    that does not exist and a truncated answer, and logs each rejection with
+    its reason (the classifier's in `scanner/`: the tool-use target for
+    `applier/file_updater.py` stays withdrawn, below);
+  - the report is validated before it is written.
+
+  Not credited, because nothing records them as done: the ratchets of that
+  phase (secrets handling, idempotency, replay from state). And the same
+  "Lessons learned" entry lists what the rebuild did not fix: the model is
+  generous about what counts as a billing change, and the validator checks that
+  a file and a section exist, not that they are the right ones.
+
+  The applier keeps its `.FROZEN` name: no run of the Stabilise criteria is
+  recorded, so the rename back has not happened.
 
   Four phases:
 
