@@ -16,14 +16,19 @@ maintainer file.
 
 ## Fortnightly operating rhythm (adopted 2026-10-01)
 
-Since 2026-11-14 the source scan runs weekly, every Saturday (see the "Content
-update pipeline" section of `docs/DESIGN.md`, which also corrects the date this line
-gave until then); its issue is triaged within the week.
+Since 2026-11-28 the watch is the weekly news digest, every Saturday, and the
+pipeline applies the items chosen from it (see the "Content update pipeline"
+section of `docs/DESIGN.md`); the digest is triaged within the week. The scan,
+weekly since 2026-11-14 (the same section corrects the date this line gave until
+then), runs in silent mode and opens no issue.
 The lots below stay on the 1st and the 15th. From October 2026 each half-month also carries one *lot*,
 alternating in shape so that no single kind of debt accumulates. Every lot
-assumes hand-written content from primary sources: the applier stays frozen,
-and the September 2026 batch showed that correcting its output costs more than
-writing the item by hand (nine applied items, nine corrections).
+is hand-written from primary sources. The applier is back in use since
+2026-11-28, under its `.FROZEN` name, for digest items aimed at a reference
+file and for nothing else (see "Refresh pipeline (P1)" below). The September
+2026 batch needed a correction on every item (nine applied items, nine
+corrections), which is what `pipeline/verify_applied.py` and the check of each
+applied claim against its primary page are there for.
 
 The constraint this rhythm is built around comes from probe cycles 4 to 7
 (the routing record below): **content closes a gap only where the phrasing
@@ -31,10 +36,12 @@ already routes.** So roughly a third of the budget goes to measurement and
 routing rather than new files, and a lot that does not convert its probe
 becomes a routing item, not a reason to write more.
 
-**Run on the 1st (scan plus content):**
+**Run on the 1st (digest plus content):**
 
-1. Triage the scan output; hand-write the accepted items from the provider's
-   primary page.
+1. Triage the week's digest and apply the chosen items: through
+   `pipeline/run_digest.py` and the apply path for a reference file, by hand
+   from the provider's primary page for a playbook, which the applier does not
+   write.
 2. Ship one content lot from the ranked list below: two to three playbooks, or
    one reference section.
 3. Regenerate the two coverage matrices and the heat maps, update the
@@ -43,9 +50,9 @@ becomes a routing item, not a reason to write more.
    against the primary source (the step that caught all nine September
    corrections).
 
-**Run on the 15th (scan plus quality):**
+**Run on the 15th (digest plus quality):**
 
-1. Triage the scan output as above.
+1. Triage the week's digest as above.
 2. Rotating re-verification: one domain cluster's dated figures and mechanics
    claims against provider docs (rotation table in the maintainer-local
    `pipeline/MONTHLY_WORKFLOW.md`). This moves the pass from the 1st, where
@@ -145,20 +152,28 @@ split on 2026-11-27 into the parent, `finops-azure-commitments-sizing.md` and
 
 Deliberately not on the list: the last FCP cell (Education & Enablement) and
 the modernization and egress zero cells for Azure and GCP, which score well
-on the matrices and poorly on recoverable spend; unfreezing the applier; and
-non-cloud domains such as the IoT and unmanned-retail request in issue #200.
+on the matrices and poorly on recoverable spend; the rest of the applier's P1
+work below (the Stabilise criteria and the rename back; it is in use for digest
+items since 2026-11-28); and non-cloud domains such as the IoT and
+unmanned-retail request in issue #200.
 
 ## Refresh pipeline (P1)
 
-- **P1 - Audit, harden, stabilise, and publish the refresh pipeline.** The pipeline
-  in `pipeline/` is currently frozen (`run_apply.py.FROZEN`) since the May 2026
-  truncation incident (8 reference files truncated across two runs - see the
-  `Lessons learned` section of `CLAUDE.md` for the forensic). Hard guard rails are in
+- **P1 - Audit, harden, stabilise, and publish the refresh pipeline.** The applier
+  in `pipeline/` was frozen after the May 2026 truncation incident (8 reference
+  files truncated across two runs - see the `Lessons learned` section of
+  `CLAUDE.md` for the forensic), and its entry point was renamed
+  `run_apply.py.FROZEN`. **Since 2026-11-28 it is in use under that name**, as the
+  apply half of the merged watch circuit: `run_digest.py` queues the items chosen
+  from the weekly digest, the list, preview, approve and guard-railed execute path
+  applies them, and `verify_applied.py` checks the applied diff (see the "Content
+  update pipeline" section of `docs/DESIGN.md`). Hard guard rails are in
   the applier (`validate_post_apply` with deletion threshold + footer presence +
   double-HR check; `apply_with_guard_rails` with snapshot + rollback; run-level
   fail-safe at 2 failures), and 9 unit tests pass against synthesised failure
-  modes. What is missing is end-to-end validation, hardening of the rest of the
-  pipeline, and a decision on public release.
+  modes. What is missing is end-to-end validation (the Stabilise criteria
+  below, which now decide the rename back and no longer the use), hardening of
+  the rest of the pipeline, and a decision on public release.
 
   **Phase 1 (Audit) landed:** `pipeline/pipeline-audit-2026-05.md` (maintainer-local;
   `pipeline/` is gitignored, so this is deliberately not a link - it would 404 in
@@ -171,8 +186,9 @@ non-cloud domains such as the IoT and unmanned-retail request in issue #200.
   done: the real-API smoke test (`pipeline/smoke_test.py`), the per-run report
   (`pipeline/state/runs/<id>/report.json`) and preview-mode guard rails landed on
   2026-05-15, and since September 2026 the scan records `fetch_failure` when every
-  source fails instead of reporting success. The applier stays frozen
-  (`run_apply.py.FROZEN`).
+  source fails instead of reporting success. The applier keeps its `.FROZEN`
+  name: no run of the Stabilise criteria is recorded, so the rename back has
+  not happened.
 
   Four phases:
 
@@ -210,7 +226,9 @@ non-cloud domains such as the IoT and unmanned-retail request in issue #200.
      (c) the run-level fail-safe correctly aborts a run that injects 3+
      truncations across 3 different files; (d) all `pipeline/tests/`
      unit tests pass on Python 3.10/3.11/3.12. When all four are green,
-     `mv pipeline/run_apply.py.FROZEN pipeline/run_apply.py` to unfreeze.
+     `mv pipeline/run_apply.py.FROZEN pipeline/run_apply.py` to drop the
+     suffix. Since 2026-11-28 the applier is already run under its `.FROZEN`
+     name for digest items, so these criteria decide the rename, not the use.
      Document the unfreeze decision and the test evidence in the
      `Lessons learned` section of `CLAUDE.md` so it is auditable.
   4. **Publish (week 3-4, requires separate strategic decision).** The
