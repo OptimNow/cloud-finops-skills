@@ -19,6 +19,8 @@ questions:
     section: "Month-end finalisation and reconciliation"
   - q: "Should we build our own cost data pipeline or buy a FinOps platform?"
     section: "Build, borrow or buy the consolidation layer"
+  - q: "What happens to our existing FOCUS export when AWS or Azure releases a new FOCUS version?"
+    section: "Per-provider export status"
   - "Comment unifier les données de facturation AWS, Azure et GCP dans un même modèle ?"
 ---
 
@@ -176,6 +178,25 @@ Three things to take from the table:
   carries a **two-year time-to-live**. History older than two years is deleted, so a
   pipeline that wants more than two years copies rows into a table it owns.
 
+**A FOCUS version belongs to the export; you get a newer one by creating a second
+export.** On AWS each version is its own Data Exports table (`FOCUS_1_0_AWS`,
+`FOCUS_1_2_AWS`) and an existing export cannot be pointed at another table. On Azure
+the dataset version is selected when the export is created, from the latest and the
+earlier ones (Microsoft's page does not say whether an existing export can be moved to
+another version). So a provider releasing a version changes nothing in the exports you
+run. Create the newer one beside the first, on a date you choose, and run both in
+parallel, with the cutover criteria of "Replacing an existing pipeline: the parallel
+run", before switching the column map. More than names change: AWS documents 1.0 to 1.2
+as breaking for row counts and values (capacity reservation rows split into Used and
+Unused, commitment purchases move from `PricingCategory` "Committed" to "Standard",
+`ConsumedQuantity` is null where it was 0 on unused commitment rows, `x_UsageType` and
+`x_CostCategories` move into `SkuMeter` and `Tags`), so re-test every query that counts
+rows or filters on these columns. Sources:
+<https://docs.aws.amazon.com/cur/latest/userguide/dataexports-data-query.html>,
+<https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-focus-1-2-migrating.html>,
+<https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports>
+(read 30 November 2026).
+
 ---
 
 ## The divergence catalogue
@@ -261,11 +282,12 @@ The practical form of that map is a gold view that coalesces a renamed column
 across versions: `COALESCE(InvoiceId, x_InvoiceId)`,
 `COALESCE(PricingCurrency, x_PricingCurrency)` and
 `COALESCE(SkuMeter, x_SkuMeterName)` carry an Azure source from its 1.0 column
-names to its 1.2 ones without a change downstream. A provider moving versions then
-changes one view, not every consumer, and the pinned normalised table keeps its
-shape. A proprietary billing format offers no such seam, which is part of the case
-for FOCUS. Technique from the FOCUS Project (Beau Nelford, FinOps X 2026); the
-Azure column pairs are from the 1.2-preview table at
+names to its 1.2 ones without a change downstream. For renamed columns, moving a
+source to a newer version then changes one view, not every consumer, and the pinned
+normalised table keeps its shape; changed rows and values are a separate check (end
+of "Per-provider export status"). A proprietary billing format offers no such seam,
+which is part of the case for FOCUS. Technique from the FOCUS Project (Beau Nelford,
+FinOps X 2026); the Azure column pairs are from the 1.2-preview table at
 <https://learn.microsoft.com/en-us/azure/cost-management-billing/dataset-schema/cost-usage-details-focus>
 (read 15 October 2026).
 

@@ -12,6 +12,17 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
+## Unreleased
+
+### New and corrected content
+
+- **A new FOCUS version does not replace the export you already run.**
+  `finops-focus.md` adds that on AWS each FOCUS version is its own Data Exports table
+  and an existing export cannot be pointed at another table, that on Azure the version
+  is selected when the export is created, and that AWS documents the move from 1.0 to
+  1.2 as a breaking change for row counts and values. The newer version is therefore
+  created beside the first and run in parallel before the switch.
+
 ## 1.55.0 (28 November 2026)
 
 ### New and corrected content
