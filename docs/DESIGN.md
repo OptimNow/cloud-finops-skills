@@ -37,6 +37,10 @@ How a change reaches a reference file now:
    both circuits pick up.
 3. **The apply path is unchanged:** list, preview a diff per file, approve or reject,
    then a guard-railed execute that snapshots, writes, validates and rolls back.
+   *(Unchanged in its code. As installed on 2026-11-28 it could not start: the
+   pipeline's config, rewritten that day for the scan, had lost the section the
+   applier reads its model from. Found and repaired on 2026-11-29, before any run:
+   see the P1 status in `docs/ROADMAP.md`.)*
 4. **Verification is a check, not vigilance.** `run_digest.py` writes a verification
    sheet per digest (the primary source, the quotes, and every date and figure the
    digest supports). `pipeline/verify_applied.py` then reads the applied diff and
