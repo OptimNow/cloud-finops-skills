@@ -209,8 +209,8 @@ unmanned-retail request in issue #200.
 
   The ratchets of that phase (secrets handling, idempotency, replay from state)
   were checked in the applier's code on 2026-11-29, before the first real run of
-  the digest-to-apply chain. That read found four defects, fixed the same day in
-  the maintainer-local `pipeline/`:
+  the digest-to-apply chain. That read found four defects in the applier's code,
+  fixed the same day in the maintainer-local `pipeline/`:
 
   - the run-level fail-safe did not do what this entry said. Each change got a
     fresh counter, and the rejection that catches a truncation, the check before
@@ -230,7 +230,17 @@ unmanned-retail request in issue #200.
     rails check shape, not truth" in `docs/DESIGN.md`). The example is gone,
     and the rule is to write only a date the change gives or the file holds.
 
-  Where the three ratchets stand with that fix:
+  A fifth defect was found the same day, when the two maintainer-local documents
+  that describe the pipeline were rewritten against the code, and it sat in front
+  of the other four. The pipeline's `config.yaml` had lost the section the applier
+  reads its model from when the file was rewritten for the scan on 2026-11-28. The
+  preview, the execute and the smoke test all stopped on a missing key before any
+  call to the model, so nothing was written and nothing could have been. No test
+  saw it, because every test built its own config. The section is back with the
+  values it had, and a test now reads the file on disk: it fails when the code
+  reads a section the file does not have.
+
+  Where the three ratchets stand with those fixes:
 
   - **replay from state**: done for the apply step. The outcome of each file is
     saved as soon as that file is settled, and the next `--execute` takes up
@@ -253,10 +263,12 @@ unmanned-retail request in issue #200.
   The applier keeps its `.FROZEN` name. Of the Stabilise criteria below, (c) is
   held by a test since 2026-11-29 (three items, one truncated file each, the
   model's answer replaced: the pass aborts on the third and nothing is written),
-  and the suite of (d) has been run on Python 3.12 only (265 tests pass on
-  2026-11-29). No run of (a) or (b) is recorded, and the fix has not been through a real
+  and the suite of (d) has been run on Python 3.12 only (270 tests pass on
+  2026-11-30). No run of (a) or (b) is recorded, and the fix has not been through a real
   `--execute --pr` with the model and GitHub: the first is expected with the
-  digest of 2026-12-05. So the rename back has not happened.
+  digest of 2026-12-05. The config repair is held by tests that put a stand-in
+  where the model's client is; the call to the real model is the smoke test of
+  the pre-flight. So the rename back has not happened.
 
   Four phases:
 
