@@ -420,6 +420,16 @@ in the old management account; the member account's own billing history stays
 accessible ([AWS Organizations, account migration](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_account_migration.html),
 read 21 October 2026).
 
+**Closing an AWS account does not end its commitments.** AWS keeps invoicing the
+account's Reserved Instances and Savings Plans after closure until they expire, and
+does not cancel AWS Marketplace subscriptions: cancel them before closing. Charges for
+resources left in the account restart if it is reopened during the 90-day post-closure
+period. AWS Organizations caps closures at 20% or 250 of member accounts, whichever is
+higher, up to 1,000, in a rolling 30-day period, so retiring a large estate after a
+merger takes several windows
+([Close an AWS account](https://docs.aws.amazon.com/accounts/latest/reference/manage-acct-closing.html),
+read 1 December 2026).
+
 ### After Day 1
 
 Day 1 independence is not the end of the financial work. Review, per company:

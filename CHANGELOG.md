@@ -16,6 +16,15 @@ yet tagged.
 
 ### New and corrected content
 
+- **Closing an AWS account does not end its commitments.** `finops-onboarding-workloads.md`
+  adds, under "Commitments in a separation", that AWS keeps invoicing a closed account's
+  Reserved Instances and Savings Plans until they expire, that Marketplace subscriptions
+  are not cancelled on closure, and that AWS Organizations limits how many member
+  accounts can be closed in a rolling 30 days.
+- **A GCP Compute Engine reservation bills while it exists.** `finops-gcp.md` adds that an
+  on-demand reservation is charged at on-demand rates whether used or not, that CUDs and
+  sustained use discounts apply to it, and that it has no term, so it should be deleted
+  when the need ends.
 - **A new FOCUS version does not replace the export you already run.**
   `finops-focus.md` adds that on AWS each FOCUS version is its own Data Exports table
   and an existing export cannot be pointed at another table, that on Azure the version

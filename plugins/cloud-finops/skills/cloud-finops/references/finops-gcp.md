@@ -382,6 +382,17 @@ a standalone reservation where G2 or G4 capacity must be guaranteed (read
 
 Source: https://docs.cloud.google.com/compute/docs/instances/committed-use-discounts-overview
 
+**A Compute Engine reservation bills while it exists.** An on-demand reservation is
+charged at the on-demand rate of its reserved resources, with the 1-minute minimum,
+"as long as the reservation exists, regardless of whether or not its resources are
+being used"; a VM that consumes it is not charged twice. SUDs, CUDs and custom pricing
+apply as they would for running VMs, so a resource-based CUD discounts reserved
+capacity, used or not (not for Managed Service for Apache Spark, where reservations
+forgo resource-based CUDs). There is no term: delete the reservation, or set it to
+delete automatically, when the launch, migration or DR test that needed it ends
+([reservations overview](https://docs.cloud.google.com/compute/docs/instances/reservations-overview),
+read 1 December 2026).
+
 ### Compute SKU billing - vCPU and memory bill separately
 
 GCP bills Compute Engine resources with the **vCPU and memory components on
