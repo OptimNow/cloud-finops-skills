@@ -315,10 +315,24 @@ What follows for rightsizing:
 - **Rate levers are narrower than on nodes.** A Compute Savings Plan covers
   Fargate; EKS on Fargate has no Spot and no Arm (Graviton) option, so an
   interruptible or Arm-ready workload is cheaper on EC2 nodes.
+- **Every per-node agent becomes a per-pod cost.** Fargate does not run
+  DaemonSets, so a monitoring or logging agent runs as a sidecar container in
+  each pod, and its requests are added to the application's before rounding.
+  A sidecar can therefore move a pod into the next vCPU tier: an application
+  requesting 2 vCPU plus a 0.2 vCPU agent sidecar is provisioned at 4 vCPU
+  (illustrative). Size sidecars into the combination, or keep agent-heavy
+  workloads on EC2 nodes, where one DaemonSet pod serves the whole node.
+- **No Compute Optimizer recommendation.** Compute Optimizer rightsizes
+  Amazon ECS services on Fargate, not EKS pods on Fargate. Use the Vertical
+  Pod Autoscaler in `Auto` or `Recreate` mode, which redeploys a pod at a new
+  combination, and confirm the result in the `CapacityProvisioned` annotation.
 
 Sources: [Fargate Pod configuration](https://docs.aws.amazon.com/eks/latest/userguide/fargate-pod-configuration.html),
 [Fargate on EKS, considerations](https://docs.aws.amazon.com/eks/latest/userguide/fargate.html),
-[Fargate pricing](https://aws.amazon.com/fargate/pricing/) (read 26 November 2026)
+[Fargate pricing](https://aws.amazon.com/fargate/pricing/) (read 26 November 2026; the
+first two re-read 2 December 2026 for DaemonSets and the Vertical Pod Autoscaler),
+[Compute Optimizer supported resources](https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html)
+(read 2 December 2026)
 
 ---
 
