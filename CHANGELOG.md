@@ -31,6 +31,11 @@ yet tagged.
   is selected when the export is created, and that AWS documents the move from 1.0 to
   1.2 as a breaking change for row counts and values. The newer version is therefore
   created beside the first and run in parallel before the switch.
+- **On EKS Fargate, monitoring agents are billed in every pod.** `finops-kubernetes.md`
+  adds that Fargate does not run DaemonSets, so an agent runs as a sidecar whose requests
+  count before the pod is rounded up and can push it to the next vCPU size, and that
+  Compute Optimizer does not rightsize EKS pods on Fargate (only ECS services), so the
+  Vertical Pod Autoscaler does that job.
 
 ## 1.55.0 (28 November 2026)
 
