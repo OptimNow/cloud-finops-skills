@@ -16,6 +16,10 @@ yet tagged.
 
 ### New and corrected content
 
+- **Bedrock chat history is billed again on every turn.** `finops-bedrock.md` adds, under
+  "Prompt optimisation", that the Converse API keeps no conversation state, so each turn
+  resends every earlier message and bills it as input tokens, which is why history should
+  be truncated, summarised or cached.
 - **Closing an AWS account does not end its commitments.** `finops-onboarding-workloads.md`
   adds, under "Commitments in a separation", that AWS keeps invoicing a closed account's
   Reserved Instances and Savings Plans until they expire, that Marketplace subscriptions

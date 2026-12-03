@@ -704,7 +704,10 @@ pricing page. Sources:
 
 Input token volume is directly controllable:
 - Audit system prompt length - verbose instructions inflate every API call
-- Truncate or summarize conversation history for multi-turn applications
+- Truncate or summarise conversation history for multi-turn applications: Converse
+  stores nothing between calls, so each turn resends, and bills as input tokens,
+  every earlier message; cache the stable prefix
+  ([Converse API](https://docs.aws.amazon.com/bedrock/latest/userguide/conversation-inference.html))
 - Avoid sending redundant context in retrieval-augmented generation (RAG) pipelines
 - For repetitive context, use **prompt caching** (see below) - this is the prompt-side
   lever with the largest effect for long-context and agentic workflows
