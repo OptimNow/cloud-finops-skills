@@ -308,7 +308,7 @@ Right-sizing reduces cost without functional change.
 
 | Pattern | Signal | Detection approach |
 |---|---|---|
-| EC2 with consistently low CPU | p95 CPU < 30% over 14 days, no memory pressure | CloudWatch + Compute Optimizer cross-reference |
+| EC2 with consistently low CPU | p95 CPU < 30% over 14 days (32 where usage has a monthly cycle), no memory pressure, CPU credits not drawn down on T instances | CloudWatch + Compute Optimizer cross-reference; the checks before a downsize are in `finops-aws.md`, "EC2 rightsizing" |
 | EBS on suboptimal type | gp2 → gp3 (cheaper at equal performance up to 1,000 GB; larger volumes need IOPS matched, see the playbook), io1/io2 with low IOPS | EBS inventory + IOPS observation |
 | RDS with low CPU and connections | CPU < 25% AND connections << max | CloudWatch RDS metrics |
 | S3 bucket > 100 GB without lifecycle / Intelligent-Tiering | Bucket size > 100 GB, no lifecycle, no IT enabled | S3 metadata query |

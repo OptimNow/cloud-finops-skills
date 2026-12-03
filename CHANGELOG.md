@@ -40,6 +40,12 @@ yet tagged.
   count before the pod is rounded up and can push it to the next vCPU size, and that
   Compute Optimizer does not rightsize EKS pods on Fargate (only ECS services), so the
   Vertical Pod Autoscaler does that job.
+- **Low CPU is not enough to downsize an EC2 instance.** `finops-aws.md`, under "EC2
+  rightsizing", adds what to check besides CPU: the Compute Optimizer lookback (14
+  days by default, 32 at no charge for monthly cycles) and how it treats an instance
+  with no memory metric, the CPU credits of burstable T instances and the surplus
+  credit charge in `unlimited` mode, the EBS and network ceilings each instance type
+  carries, and the fact that a resize is a stop and start.
 
 ## 1.55.0 (28 November 2026)
 

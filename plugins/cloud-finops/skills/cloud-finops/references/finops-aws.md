@@ -61,7 +61,8 @@ Rightsizing is the highest-ROI optimisation for most AWS environments at Crawl/W
 
 **Rightsizing process:**
 1. Enable Compute Optimizer in all accounts (free for EC2 recommendations)
-2. Wait 14 days minimum for sufficient utilisation data
+2. Wait 14 days minimum for sufficient utilisation data; where the workload has a
+   monthly cycle, set the lookback to 32 days first (see below)
 3. Export recommendations and filter for "Over-provisioned" findings
 4. Prioritise by potential monthly savings
 5. Validate recommendations with workload owners - check peak utilisation, not average
@@ -72,6 +73,94 @@ Rightsizing is the highest-ROI optimisation for most AWS environments at Crawl/W
 - Downsizing during off-peak analysis periods without accounting for peak loads
 - Rightsizing stateful databases without testing failover behaviour
 - Missing network-intensive workloads that appear CPU-idle but are IO-bound
+- Reading a burstable (T) instance on its average CPU without its credit metrics
+- Planning the resize as a live change (it is a stop and start, see below)
+
+**What Compute Optimizer measures, and over how long.** The lookback is 14 days by
+default. 32 days costs nothing more and is the setting AWS points to for monthly
+cycles; 93 days needs the paid enhanced infrastructure metrics preference. A 14-day
+window that misses a month-end close sizes the instance for its quiet weeks. The
+default CPU threshold is P99.5 with 20% headroom on CPU and on memory, and the
+"Maximum savings" preset drops to P90 with no CPU headroom, so know which preset
+produced a recommendation before defending it (these utilisation settings exist for
+EC2 only). Memory is analysed only where the CloudWatch agent publishes it
+(`mem_used_percent` in the `CWAgent` namespace with the `InstanceId` dimension on
+Linux, `Available MBytes` on Windows) or where it is ingested from Datadog,
+Dynatrace, Instana or New Relic. Without memory data, AWS states that Compute
+Optimizer only considers instance types with the same memory or more: the
+recommendation stays safe, and the saving on memory stays invisible. Sources:
+[Rightsizing recommendation preferences](https://docs.aws.amazon.com/compute-optimizer/latest/ug/rightsizing-preferences.html)
+and [EC2 instance metrics](https://docs.aws.amazon.com/compute-optimizer/latest/ug/ec2-metrics-analyzed.html),
+read 2 December 2026; the same-memory-or-more behaviour comes from an
+[AWS launch post](https://aws.amazon.com/blogs/aws-cloud-financial-management/aws-compute-optimizer-launches-integration-with-application-performance-monitoring-and-observability-partners/)
+and is not restated in the user guide.
+
+**Burstable (T) instances: read the credits, not the average.** A T instance earns
+CPU credits below a baseline set per instance type and spends them above it, so a
+low average can hide an instance that drains its credits every working day. What
+happens at zero depends on the credit mode. In `standard` mode the instance is
+brought down to its baseline and cannot burst until it has earned credits again. In
+`unlimited` mode it keeps bursting on surplus credits, and when average CPU over 24
+hours exceeds the baseline the excess is billed at a flat rate per vCPU-hour on top
+of the instance price. T3, T3a, T4g and the later T families launch in `unlimited`
+by default, T2 in `standard`. For a sizing decision:
+
+- Check `CPUCreditBalance` and `CPUCreditUsage` over the lookback, and compare them
+  with the baseline and earn rate of the target type (the EC2 credit table), not
+  with `CPUUtilization` alone.
+- `CPUSurplusCreditsCharged` above zero means the instance pays for its bursts on
+  top of its hourly price (`CPUSurplusCreditBalance` is the surplus spent and not
+  yet paid down). That alone does not make the T the wrong choice. In AWS's worked
+  example (us-east-1 Linux prices) a t3.large has a 30% baseline and costs the same
+  as an m5.large at 42.5% average CPU: between the two it pays surplus and is still
+  the cheaper instance, and only above the break-even is a fixed-performance family
+  cheaper (a T3 bursting at 100% costs about 1.5 times the same-size M5). A smaller
+  T is the wrong move for an instance already charged surplus.
+- Unpaid surplus credits are charged when the instance is stopped, terminated or
+  switched to `standard`, and a change of instance type needs a stop: expect that
+  charge at the resize.
+
+Sources: [Key concepts for burstable performance instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-credits-baseline-concepts.html)
+and [Unlimited mode concepts](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances-unlimited-mode-concepts.html),
+read 2 December 2026.
+
+**Each instance type has its own EBS and network ceilings.** An instance's EBS
+performance is bounded by the instance type's limit or by the combined performance
+of its attached volumes, whichever is smaller. The smaller sizes of a family list a
+baseline and a maximum, and hold the maximum for 30 minutes at least once every 24
+hours before reverting to the baseline (m5.large: 3,600 IOPS sustained against
+18,750 in burst; m5.4xlarge holds its figure indefinitely). Network has the same
+shape: instances with 16 vCPUs or fewer are typically listed with "up to" a
+bandwidth, which is a burst on network I/O credits lasting 5 to 60 minutes on a
+best-effort basis, above a baseline the EC2 console does not show (c5.large: "up to
+10 Gigabit", baseline 0.75 Gbps). A workload that waits on disk or network therefore
+shows low CPU on the current size and can be throttled on the next one down. Size
+against the baselines of the target type, not its maximums:
+
+```bash
+# Sustained (baseline) and burst ceilings of the target type
+aws ec2 describe-instance-types --instance-types m5.large \
+  --query 'InstanceTypes[0].[EbsInfo.EbsOptimizedInfo,NetworkInfo.NetworkCards[0].BaselineBandwidthInGbps]'
+```
+
+On the current instance, `EBSIOBalance%` and `EBSByteBalance%` track the two EBS
+burst budgets, and CloudWatch's one- and five-minute periods can miss network
+microbursts that the ENA driver's allowance metrics record. After a downsize,
+re-check what the volumes are provisioned for: IOPS and throughput bought on a gp3
+volume beyond what the instance can drive are billed and never delivered (playbook:
+`aws-gp2-to-gp3`). Sources:
+[Amazon EBS-optimized instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html),
+[Amazon EC2 instance network bandwidth](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html)
+and [Simulating Amazon EC2 EBS burst credits before downsizing an instance](https://aws.amazon.com/blogs/compute/simulating-amazon-ec2-ebs-burst-credits-before-downsizing-an-instance/),
+read 2 December 2026.
+
+**The resize is a stop and start.** An EBS-backed instance must be stopped before
+its type can change, and it restarts on other hardware: a public IPv4 address that
+is not an Elastic IP is replaced, an Auto Scaling group can terminate the stopped
+instance unless its processes are suspended, and a Spot Instance cannot be changed
+at all. The target type must also accept the number of EBS volumes already attached
+([Change the instance type](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/change-instance-type-of-ebs-backed-instance.html),
+read 2 December 2026).
 
 **Compute Optimizer idle recommendations: read an empty list against the
 exclusions.** Idle findings cover EC2 instances and Auto Scaling groups,
