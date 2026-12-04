@@ -25,7 +25,7 @@ Hub at https://optimtoken.optimnow.io.
 
 - [optimnow-methodology.md](https://raw.githubusercontent.com/OptimNow/cloud-finops-skills/main/plugins/cloud-finops/skills/cloud-finops/references/optimnow-methodology.md): Reasoning philosophy (load in full for strategy and engagement-design questions)
 - [finops-for-ai.md](https://raw.githubusercontent.com/OptimNow/cloud-finops-skills/main/plugins/cloud-finops/skills/cloud-finops/references/finops-for-ai.md): AI cost management, token economics, agentic patterns
-- [finops-agentic.md](https://raw.githubusercontent.com/OptimNow/cloud-finops-skills/main/plugins/cloud-finops/skills/cloud-finops/references/finops-agentic.md): Agentic FinOps - agent cost anatomy, cost-safe architecture, agent-initiated payments (x402/MPP)
+- [finops-agentic.md](https://raw.githubusercontent.com/OptimNow/cloud-finops-skills/main/plugins/cloud-finops/skills/cloud-finops/references/finops-agentic.md): Agentic FinOps - agent cost anatomy, web search and grounding tool fees, cost-safe architecture, agent-initiated payments (x402/MPP)
 - [finops-ai-value-management.md](https://raw.githubusercontent.com/OptimNow/cloud-finops-skills/main/plugins/cloud-finops/skills/cloud-finops/references/finops-ai-value-management.md): AI investment governance, stage gates
 - [finops-genai-capacity.md](https://raw.githubusercontent.com/OptimNow/cloud-finops-skills/main/plugins/cloud-finops/skills/cloud-finops/references/finops-genai-capacity.md): Provisioned vs shared capacity, cross-provider
 - [finops-ai-self-hosted-vs-managed.md](https://raw.githubusercontent.com/OptimNow/cloud-finops-skills/main/plugins/cloud-finops/skills/cloud-finops/references/finops-ai-self-hosted-vs-managed.md): Self-hosted vs managed AI inference decisioning

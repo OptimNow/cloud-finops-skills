@@ -314,6 +314,11 @@ and <https://platform.claude.com/docs/en/build-with-claude/refusals-and-fallback
 | Web search | A flat meter per 1,000 searches, plus the search results as standard input tokens. Each search counts once whatever the number of results; a search that fails with an error is not billed |
 | Code execution | 1,550 free hours/month per org, then a flat rate per container-hour (5-minute minimum billed execution time). **Free** when the request also includes web search or web fetch (tool versions `20260209` or later) |
 
+The search count is reported in `usage.server_tool_use.web_search_requests`, not in
+the token counts, and `max_uses` caps it per turn. How this unit compares with the
+search tools of OpenAI, Google and Microsoft and with a separate search API is in
+`finops-agentic.md`, "Web search and grounding tools - what the meter counts".
+
 ---
 
 ## Claude Managed Agents: new cost dimension

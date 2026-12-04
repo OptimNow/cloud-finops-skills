@@ -16,6 +16,12 @@ yet tagged.
 
 ### New and corrected content
 
+- **What a web search costs an AI agent, tool by tool.** `finops-agentic.md` adds "Web
+  search and grounding tools - what the meter counts": what one billed search is on
+  Anthropic, OpenAI, Google, Microsoft (Grounding with Bing, Web IQ) and Brave, why the
+  tokens a search returns outweigh the fee per search, and why billed searches should be
+  reconciled with the count each response reports. `finops-anthropic.md`,
+  `finops-vertexai.md` and `finops-azure-openai.md` point to it.
 - **Archiving every EBS snapshot can raise the bill.** `aws-snapshot-sprawl.md` now says
   to archive monthly, quarterly or yearly snapshots and the last snapshot of a retired
   volume, not daily incrementals: an archived snapshot is stored in full, AWS warns that
