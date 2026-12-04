@@ -59,6 +59,7 @@ are handled through Azure.
 | Batch deployment | Global Batch and Data Zone Batch: 50% below Global Standard for a 24-hour target turnaround, on a separate enqueued-token quota that leaves online quota untouched; a job past 24 hours keeps running until cancelled, and a cancelled job returns, and bills, the work already completed ([batch guide](https://learn.microsoft.com/en-us/azure/foundry/openai/how-to/batch), read 4 November 2026) |
 | Fine-tuning | Training token charges + hosting charges for fine-tuned deployments |
 | Image / audio | Billed in units (images per resolution, audio per second) - separate from tokens |
+| Web grounding tools (Foundry Agent Service) | Web Search, Grounding with Bing Search and Grounding with Bing Custom Search are billed on top of model tokens. Bing grounding counts each tool call, and a run can make several (`finops-agentic.md`, "Web search and grounding tools - what the meter counts") |
 
 **Key cost driver:** output tokens are billed at 4-8x the input rate on current
 Azure OpenAI models, and the multiplier moves by generation rather than by model

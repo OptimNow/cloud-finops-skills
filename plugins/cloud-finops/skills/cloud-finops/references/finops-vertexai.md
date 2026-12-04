@@ -355,9 +355,9 @@ grounding, has narrowed to the older models:
   from 2.5 to a 3 or 4 model changes grounding unit as well as token rate, and an
   agentic search loop is where the per-query unit scales badly: track queries per
   prompt (Agent Platform pricing page, "Pricing with grounding", read 15 November 2026).
-  The per-query unit is the one this file gave for the Developer API, which was not
-  read again that day, so the two doors differ on grounding only for the 2.0 and 2.5
-  rows until that page is checked.
+  The Developer API pricing page gives the same per-query unit for Gemini 3 and later
+  models (read 4 December 2026: one request "may result in one or more queries", each
+  charged); its 2.0 and 2.5 rows were not read again that day.
 - **The free tier is not free of consequences** (below).
 
 ### Gemini Developer API specifics
@@ -639,6 +639,10 @@ Monitor and alert on:
 
 Web grounding and tool calls generate charges separate from token rates.
 Track these as distinct cost dimensions, not as miscellaneous token overhead.
+Log the search queries each grounded response reports and reconcile them with the
+billed quantity; the comparison with other providers' search tools and the April 2026
+over-billing Google corrected are in `finops-agentic.md`, "Web search and grounding
+tools - what the meter counts".
 
 ### Batch where latency is not required
 

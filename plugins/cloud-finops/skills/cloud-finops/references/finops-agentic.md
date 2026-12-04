@@ -21,6 +21,8 @@ questions:
     section: "Agentic cost anatomy - where the tokens go"
   - q: "What does it cost to let an AI assistant query our AWS cost data through an MCP server, and where does that data go?"
     section: "AWS Billing and Cost Management MCP server - billed calls and where the data goes"
+  - q: "Is the model's built-in web search cheaper than a search API like Brave or Bing for our AI agent?"
+    section: "Web search and grounding tools - what the meter counts"
   - "Combien va nous coûter un agent IA en tokens, et comment l'estimer avant de le construire ?"
 ---
 
@@ -28,8 +30,8 @@ questions:
 
 > True agents decide at run time what to call, in what order, and for how long, so
 > their cost is unbounded per task and settles across tokens, harness, and a new
-> direct-payment surface. This file covers agentic cost anatomy, cost-safe
-> architecture, and agent-initiated payments (x402 / MPP).
+> direct-payment surface. This file covers agentic cost anatomy, web search and
+> grounding tool fees, cost-safe architecture, and agent-initiated payments (x402 / MPP).
 
 Agentic systems introduce cost patterns that require a different governance model. Unlike
 static applications, agents make runtime decisions that directly affect spend - model
@@ -150,7 +152,9 @@ cite the classification, not the ecosystem.
   vendor cost against the token cost of stuffing full pages into context; the
   cheaper path depends on page size and how much of the page the task needs. This
   is a fast-moving, mostly early-stage vendor category - check viability before
-  wiring one into a production path.
+  wiring one into a production path. The search tools built into the model APIs, and
+  what each one counts as a billed search, are in "Web search and grounding tools"
+  below.
 
 **Three architectural pillars for cost-safe agents:**
 
@@ -294,6 +298,88 @@ Sources: [server README](https://github.com/awslabs/mcp/blob/main/src/billing-co
 [Athena pricing](https://aws.amazon.com/athena/pricing/),
 [Bedrock data protection](https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html)
 (all read 27 November 2026).
+
+## Web search and grounding tools - what the meter counts
+
+A search tool adds two lines to an agent's bill: a fee per search, and the input
+tokens of whatever the search returns. The fee is the visible line and usually the
+smaller one. On 4 December 2026 the list fees of the six tools below sat within a
+factor of three of each other (each provider's pricing page), while the unit they
+count and the tokens they put into context differ far more. Compare tools on those
+two things first.
+
+| Tool | One billed unit is | Billed on top | What caps or shrinks it |
+|---|---|---|---|
+| Anthropic web search | One search; a search that errors is not billed | The results as input tokens, while the model keeps searching in the turn and again on later turns. Citation fields are not counted | `max_uses` per turn. From tool version `web_search_20260209`, results are filtered in code before they reach context, with no code execution charge |
+| OpenAI web search (Responses API) | One search action; the model may run several in one request | Search content tokens at the model's rate. On `gpt-4o-mini` and `gpt-4.1-mini`, a fixed block of 8,000 input tokens per call instead. The legacy preview tool on non-reasoning models charges 2.5 times the call fee and no content tokens | `search_context_size` and `return_token_budget` shape what comes back; the guide says the first "does not set an exact token count" and documents no cap on searches |
+| Google Grounding with Google Search, Gemini 3 and later | Each search query the model issues; one prompt may issue several | Model tokens | A monthly free allowance shared across those models (`finops-vertexai.md`, "Gemini Developer API (AI Studio) vs Vertex AI") |
+| Microsoft Grounding with Bing Search (Foundry Agent Service) | One tool call; a run can make several | Model tokens, with no prompt-cache hits: the tool adds a timestamp instruction to every request | `count` sets the results per call. Raw results are not returned, only the model's answer with its citations |
+| Microsoft Web IQ | One API call; search and page extraction are separate endpoints | Nothing on the search side: the caller's model bills what the caller passes to it | The caller trims the JSON results before the model sees them |
+| Brave Search API | One request | As for Web IQ; its Answers plan adds a token meter of its own | As for Web IQ |
+
+Foundry also has a Web Search tool that needs no Bing resource and is "powered by Web
+IQ", and Microsoft's Bing APIs page says Grounding with Bing "is upgrading to Web IQ".
+Web IQ bills each API call on every endpoint, and its `/auto` endpoint, which picks
+the sources for a question and returns cited evidence in one call, is charged since
+17 November 2026 (Web IQ pricing page, dated 13 November 2026).
+Data sent to the Bing grounding tools leaves the Azure compliance boundary and is not
+covered by the Data Protection Addendum: settle that with procurement before sizing
+the cost.
+
+**What follows for a budget:**
+
+- **The tokens outweigh the fee.** A measurement published on 4 October 2026 (ten
+  questions on OpenAI's API, one search each) found about 10,700 input tokens injected
+  per search and an answer costing about five times a no-search answer: 17% of it the
+  search fee, 60% input tokens, 23% output. It comes from querying.ai, which sells a
+  competing product, on one model at that day's prices: indicative, not a benchmark.
+  On that split, halving the fee saves under a tenth of the cost of an answer and
+  halving the returned tokens saves three tenths. A fetched page can weigh more than a
+  search: Anthropic's web fetch tool has no fee beyond tokens, and its documentation
+  sizes an average 10 kB page at about 2,500 tokens, a 100 kB documentation page at
+  25,000 and a 500 kB PDF at 125,000 (`max_content_tokens` caps it).
+- **Searches per request is the multiplier, and the model sets it.** Every unit in the
+  table counts searches, not user questions. Take the count from the response, not
+  from the request log: `usage.server_tool_use.web_search_requests` on Anthropic, the
+  `web_search_call` items on OpenAI, the search queries in the grounding metadata on
+  Gemini, the run steps on Foundry. Budget it as a distribution per task, like any
+  other agent variable, and set the cap where one exists.
+- **The fee sits outside the token meter.** A cost tracker or a gateway spend cap that
+  prices tokens only reads low by the whole search fee. Check that the meter prices
+  the search count before relying on a limit set on it.
+- **Reconcile billed searches with logged ones.** On 14 April 2026 Google stated on
+  its developer forum that a misconfiguration of the Gemini API billing system had
+  billed users of the grounding tool for more searches than they consumed, that it was
+  fixed and that the amounts were being corrected; one user had reported 268 calls
+  billed as 30,573 queries. On OpenAI's forum, from March to May 2025, users reported
+  bills about three times the per-call price they expected, one visible call having
+  run several billed searches (user reports, under an earlier price list). Neither
+  shows in a request count.
+- **Built-in tool or separate search API.** A built-in tool chooses the number of
+  queries and the volume of results, and Bing grounding keeps the raw results from the
+  caller. A search API returns results the caller can trim, cache where the provider's
+  terms allow, and reuse across requests, at the price of running the tool loop. The
+  retrieval vendors in "Agentic cost anatomy" above go one step further and meter the
+  page extraction. Keep the search behind an interface that can change provider:
+  Microsoft retired the Bing Search APIs, which returned raw results, on 11 August
+  2025 and pointed their users to the grounding tool.
+
+Sources, read 4 December 2026: Anthropic
+[pricing](https://platform.claude.com/docs/en/about-claude/pricing),
+[web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool)
+and [web fetch tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool);
+OpenAI [pricing](https://developers.openai.com/api/docs/pricing) and
+[web search guide](https://developers.openai.com/api/docs/guides/tools-web-search);
+Google [Gemini API pricing](https://aistudio.google.com/docs/pricing); Microsoft
+[Grounding with Bing Search tools](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/bing-tools),
+[web grounding overview](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/tools/web-overview),
+[Bing APIs](https://www.microsoft.com/bing/apis),
+[Web IQ pricing](https://learn.microsoft.com/web-iq/resources/pricing) and
+[Bing Search API retirement](https://learn.microsoft.com/en-us/lifecycle/announcements/bing-search-api-retirement);
+Brave [Search API pricing](https://api-dashboard.search.brave.com/documentation/pricing);
+the [querying.ai measurement](https://querying.ai/en/blog/openai-api-web-search-cost);
+the [Google forum thread](https://discuss.ai.google.dev/t/sudden-cost-spike-with-gemini-3-flash-preview-despite-decreased-usage-april-2026/139138)
+and the [OpenAI forum thread](https://community.openai.com/t/open-ai-charging-too-much-for-web-searches/1141592).
 
 ## Agents as cost actors: agent-initiated payments (x402 / MPP)
 

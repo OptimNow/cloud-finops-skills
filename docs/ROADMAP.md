@@ -141,6 +141,24 @@ primary owner (`finops-on-prem-hybrid.md` takes Allocation, already covered).
    budget; the split mirrors the AWS and Azure structure. The catalogue
    itself is no deeper than before: priority for more GCP patterns depends
    on how much GCP engagements see.
+7. **A "total cost of AI" playbook (maintainer's request, 2026-12-04).** The
+   web search section added that day to `finops-agentic.md` is one more case
+   of an AI cost that sits outside the token meter. An AI estate is billed
+   across model tokens per provider and per door, provisioned capacity and
+   commitments, tool fees outside the token count (web search, grounding,
+   code execution, agent runtime and memory), retrieval and vector stores,
+   GPU and hosting for self-hosted models, AI coding tool seats and overage,
+   AI add-ons on SaaS licences, and the guardrail and observability calls
+   around them. One cross-cloud playbook (`cross-cloud-total-cost-of-ai`)
+   that answers "what is my total cost of AI": the inventory of those lines,
+   where each one is read (CUR or FOCUS export, Cost Management, the BigQuery
+   billing export, the vendor invoice for what never reaches a cloud bill),
+   one read-only detection query per billing source, and the sum turned into
+   a unit cost (`finops-ai-value-management.md`). Decide the shape first: the
+   playbook format is built for one waste pattern and its `waste_category`
+   list has no value for an inventory, so either the schema gains one or the
+   inventory lives as a section of `finops-for-ai.md` with the playbook as
+   its runnable half. Not ranked against items 2 to 4 yet.
 
 Depth items that ride a quality lot when a content lot is light: OCI (182
 lines, six patterns: deepen or label it a foundations file in the routing
