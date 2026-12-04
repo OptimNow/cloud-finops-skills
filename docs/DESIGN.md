@@ -246,6 +246,16 @@ repositories included. Since then the script asks again without the token when a
 is refused, so a public repository is read either way, and only the site's private one
 depends on the list. A Monday job that runs after 07:30 (07:00 and 13:30 UTC) is judged
 on its run of the week before that morning, and on its own run the morning after.
+Since 2026-12-04 a failed run is read down to the step it stopped at, because the step
+decides the gesture. On 2 and 3 December the site's daily refresh was stopped by its
+price-anomaly check, which holds the run on purpose until someone says whether a price
+that moved by an exact factor is real: the report listed "last run failed" and the
+check's issue as two items, the routine relayed "re-run the job", which fails the same
+way, and the price snapshot of 2 December was lost for every model before the
+acknowledgement was sent. At that step the report now gives one item: the issue, that a
+plain re-run fails, and the acknowledgement command the issue quotes, rebuilt with
+`--repo` so it runs from any folder and only from keys of plain characters. The text it
+reads is the newest one the job wrote on the issue, never a person's.
 
 ---
 

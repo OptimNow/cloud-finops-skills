@@ -13,6 +13,7 @@ import importlib.util
 import io
 import sys
 import urllib.error
+import urllib.parse
 from pathlib import Path
 
 import pytest
@@ -37,6 +38,7 @@ def check(monkeypatch):
 
 def _run(day: str, conclusion: str = "success", event: str = "schedule", status: str = "completed"):
     return {
+        "id": 1,
         "created_at": f"{day}T06:00:00Z",
         "conclusion": conclusion,
         "event": event,
@@ -158,12 +160,18 @@ def _scripted(
     issues_in=None,
     owner_comments=(),
     commits_since=({"commit": {"committer": {"date": "2026-11-16T07:30:00Z"}}},),
+    failing_step="Run the job",
+    steps_unreadable=False,
+    site_alarms=None,
+    job_comments=None,
 ):
     """Replace every outside call. All jobs ran this morning unless told otherwise.
 
     `other_workflows` maps a repository slug to the workflows GitHub lists for it,
     `issues_in` maps a slug to its open issues, and `owner_comments` holds the numbers
-    of the issues the owner has commented on.
+    of the issues the owner has commented on. A failed run stopped at `failing_step`;
+    `site_alarms` maps an alarm label to the site's open issues with it, and
+    `job_comments` maps an issue number to the comments on it.
     """
 
     def github(path, token):
@@ -173,8 +181,18 @@ def _scripted(
         slug = path.split("/repos/")[1].split("/actions")[0].split("/issues")[0].split("/pulls")[0]
         if path.endswith("/actions/workflows?per_page=100"):
             return {"workflows": (other_workflows or {}).get(slug, [])}
+        if "/actions/runs/" in path and path.split("?")[0].endswith("/jobs"):
+            if steps_unreadable:
+                raise check.NotRead("HTTP 502")
+            steps = [
+                {"name": "Set up job", "conclusion": "success"},
+                {"name": failing_step, "conclusion": "failure"},
+            ]
+            return {"jobs": [{"name": "refresh", "steps": steps}]}
         if "/comments" in path:
             number = int(path.split("/issues/")[1].split("/")[0])
+            if number in (job_comments or {}):
+                return job_comments[number]
             return [{"user": {"login": check.OWNER}}] if number in owner_comments else []
         if "/reviews" in path:
             return []
@@ -191,7 +209,8 @@ def _scripted(
                          "created_at": "2026-11-16T07:00:00Z"}]
             return []
         if "/issues?" in path:
-            return []
+            label = urllib.parse.parse_qs(path.split("?", 1)[1]).get("labels", [""])[0]
+            return (site_alarms or {}).get(label, []) if slug == check.SITE.slug else []
         if "/commits?" in path:
             return list(commits_since)
         raise AssertionError(f"unexpected call: {path}")
@@ -521,3 +540,165 @@ def test_a_full_page_of_commits_is_at_least_not_exactly(check):
     one = {"commit": {"committer": {"date": "2026-12-16T09:00:00Z"}}}
     finding = check.judge_lot([one] * check.LOT_PAGE, now, check.lot_window(now))
     assert f"at least {check.LOT_PAGE} commit(s)" in finding.detail
+
+
+# ------------------------------------------------- where a failed run stopped, and why
+#
+# On 2-3 December 2026 the site's daily refresh was stopped by its price-anomaly check.
+# The report said "last run failed" and listed the check's issue as a second item; the
+# routine relayed "re-run the job", which fails the same way, and the price snapshot of
+# 2 December was lost before the acknowledgement was sent.
+
+ACK = "gh workflow run refresh-llm-fallback.yml --repo OptimNow/ai-pricing-hub -f 'price_anomaly_ack={keys}'"
+
+
+def _issue_body(keys: str = "Xiaomi|MiMo-V2.6-Flash-MOPD") -> str:
+    return (
+        "The daily refresh compared the snapshots ...\n\n```bash\n"
+        f"gh workflow run refresh-llm-fallback.yml -f 'price_anomaly_ack={keys}'\n```\n\n"
+        "<!-- optimtoken-bot:findings:d2a12ffb24fbe8ce -->\n"
+    )
+
+
+def _alarm(check, text: str | None = None):
+    return check.Alarm(
+        289,
+        "Price anomaly: Xiaomi MiMo-V2.6-Flash-MOPD (×0.5)",
+        "https://github.example/issues/289",
+        "2026-11-15",
+        _issue_body() if text is None else text,
+    )
+
+
+def _anomaly_issue(check, body: str | None = None, login: str | None = None):
+    return {
+        "number": 289,
+        "title": "Price anomaly: Xiaomi MiMo-V2.6-Flash-MOPD (×0.5)",
+        "user": {"login": login or check.BOT, "type": "Bot"},
+        "created_at": "2026-11-15T12:46:10Z",
+        "html_url": "https://github.example/issues/289",
+        "body": _issue_body() if body is None else body,
+    }
+
+
+def _failed(check, job):
+    return check.judge_job(job, _run("2026-11-16", "failure"), NOW)
+
+
+def test_an_ordinary_failure_names_the_step_it_stopped_at_and_nothing_more(check):
+    finding = check.judge_failure(_weekly(check), _failed(check, _weekly(check)), "Run tests")
+    assert (finding.level, finding.what) == ("hand", "last run failed")
+    assert finding.detail == 'failure on 2026-11-16, at the step "Run tests"'
+    assert check.judge_failure(_weekly(check), _failed(check, _weekly(check)), "") == _failed(check, _weekly(check))
+
+
+def test_the_price_anomaly_check_says_a_re_run_fails_and_gives_the_acknowledgement(check):
+    finding = check.judge_failure(_daily(check), _failed(check, _daily(check)), check.ANOMALY_STEP, _alarm(check))
+    assert (finding.level, finding.what) == ("hand", "blocked on purpose by the price-anomaly check")
+    assert "A plain re-run fails the same way" in finding.detail
+    assert "issue #289" in finding.detail and "open since 2026-11-15" in finding.detail
+    # The issue quotes the command for a shell inside the site's checkout; the report's runs anywhere.
+    assert ACK.format(keys="Xiaomi|MiMo-V2.6-Flash-MOPD") in finding.detail
+    assert "PRICE_OVERRIDES" in finding.detail
+    assert "before midnight UTC" in finding.detail
+    assert finding.url == "https://github.example/issues/289"
+
+
+def test_the_same_step_name_in_another_job_is_an_ordinary_failure(check):
+    finding = check.judge_failure(_weekly(check), _failed(check, _weekly(check)), check.ANOMALY_STEP, _alarm(check))
+    assert finding.what == "last run failed"
+    assert "gh workflow run" not in finding.detail
+
+
+def test_an_issue_that_quotes_no_command_is_pointed_to_and_not_paraphrased(check):
+    no_snapshot = _alarm(check, "No price snapshot for today: the newest is 2026-11-15.")
+    finding = check.judge_failure(_daily(check), _failed(check, _daily(check)), check.ANOMALY_STEP, no_snapshot)
+    assert (finding.level, finding.what) == ("hand", "stopped at the price-anomaly check")
+    assert "Read issue #289" in finding.detail
+    assert "re-run fails" not in finding.detail and "gh workflow run" not in finding.detail
+
+
+def test_at_the_check_with_no_open_issue_the_step_log_is_the_place_to_look(check):
+    finding = check.judge_failure(_daily(check), _failed(check, _daily(check)), check.ANOMALY_STEP, None)
+    assert (finding.level, finding.what) == ("hand", "stopped at the price-anomaly check")
+    assert "read that step's log" in finding.detail
+    assert finding.url.endswith("/runs/2026-11-16")
+
+
+def test_alarm_issues_that_cannot_be_read_still_need_a_hand_and_say_why(check):
+    finding = check.judge_failure(
+        _daily(check), _failed(check, _daily(check)), check.ANOMALY_STEP, alarm_unread="HTTP 502"
+    )
+    assert finding.level == "hand"
+    assert "could not be read (HTTP 502)" in finding.detail
+
+
+@pytest.mark.parametrize(
+    "keys, runnable",
+    [
+        ("Xiaomi|MiMo-V2.6-Flash-MOPD", True),
+        ("DeepSeek|DeepSeek V4 Flash 0423,DeepSeek|DeepSeek V4 Flash 0731", True),
+        ("Zhipu|GLM 5.3 Flash", True),
+        ("Foo|Bar;$(id)", False),  # a character that has no business in a key
+        ("Foo|Bar\\", False),
+        ("no pipe at all", False),
+        ("", False),
+    ],
+)
+def test_only_plain_keys_are_built_into_a_command(check, keys, runnable):
+    command = check.ack_command(_issue_body(keys))
+    assert command == (ACK.format(keys=keys) if runnable else "")
+
+
+def test_the_newest_keys_the_job_quoted_are_the_ones_used(check):
+    text = _issue_body("Old|Model") + "\n" + _issue_body("New|Model")
+    assert check.ack_command(text) == ACK.format(keys="New|Model")
+
+
+def test_the_newest_findings_the_job_wrote_on_the_issue_hold_and_a_person_s_do_not(check, monkeypatch):
+    comments = [
+        {"user": {"login": check.BOT}, "body": _issue_body("Xiaomi|MiMo-V2.6-Flash-MOPD,Zhipu|GLM 5.3 Flash")},
+        {"user": {"login": "someone"}, "body": _issue_body("Someone|Else")},
+        {"user": {"login": check.BOT}, "body": "Findings unchanged; a closing note carries no marker."},
+    ]
+    _scripted(check, monkeypatch, site_alarms={"price-anomaly": [_anomaly_issue(check)]}, job_comments={289: comments})
+    alarm = check.read_alarm(check.SITE, check.ANOMALY_LABEL, "token")
+    assert (alarm.number, alarm.opened) == (289, "2026-11-15")
+    assert check.ack_command(alarm.text) == ACK.format(keys="Xiaomi|MiMo-V2.6-Flash-MOPD,Zhipu|GLM 5.3 Flash")
+
+
+def test_an_alarm_issue_a_person_opened_is_not_read_as_the_job_s(check, monkeypatch):
+    person = _anomaly_issue(check, login="someone")
+    _scripted(check, monkeypatch, site_alarms={"price-anomaly": [person]})
+    assert check.read_alarm(check.SITE, check.ANOMALY_LABEL, "token") is None
+
+
+def test_a_refresh_stopped_by_the_price_anomaly_check_is_one_item_not_two(check, monkeypatch):
+    _scripted(
+        check,
+        monkeypatch,
+        failing="refresh-llm-fallback.yml",
+        failing_step=check.ANOMALY_STEP,
+        site_alarms={"price-anomaly": [_anomaly_issue(check)]},
+    )
+    findings = check.collect(NOW, "token")
+    report = check.render(findings, NOW, with_token=True)
+    assert check.exit_code(findings) == check.EXIT_NEEDS_A_HAND
+    assert "**1 item(s) need a hand.**" in report
+    assert "blocked on purpose by the price-anomaly check" in report
+    assert ACK.format(keys="Xiaomi|MiMo-V2.6-Flash-MOPD") in report
+    assert "an alarm is open" not in report
+
+
+def test_an_anomaly_issue_left_open_after_a_green_run_is_still_listed(check, monkeypatch):
+    _scripted(check, monkeypatch, site_alarms={"price-anomaly": [_anomaly_issue(check)]})
+    findings = check.collect(NOW, "token")
+    assert [f.what for f in findings if f.level == "hand"] == ["an alarm is open"]
+
+
+def test_a_step_that_cannot_be_read_leaves_the_failure_as_it_was_and_says_so(check, monkeypatch):
+    _scripted(check, monkeypatch, failing="refresh-elo-scores.yml", steps_unreadable=True)
+    findings = check.collect(NOW, "token")
+    [finding] = [f for f in findings if f.level == "hand"]
+    assert finding.what == "last run failed"
+    assert "the step it stopped at could not be read: HTTP 502" in finding.detail

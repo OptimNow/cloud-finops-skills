@@ -12,8 +12,10 @@ script reads all of it in one pass and says, first, what needs a hand.
 
 What it reads, through the GitHub REST API and four public endpoints:
 
-  - the latest finished run of each scheduled workflow: failed, late (no run inside the
-    age its cadence allows) or never run;
+  - the latest finished run of each scheduled workflow: failed (and at which step), late
+    (no run inside the age its cadence allows) or never run. A run of the site's daily
+    refresh stopped by its price-anomaly check is one item, with its issue and the
+    gesture that settles it: a plain re-run fails the same way;
   - the latest CI run on each default branch: a red one stops that repository's deploy;
   - open pull requests a job opened (`github-actions[bot]`): each is a job that could
     not land its change and waits for a human;
@@ -56,6 +58,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -139,6 +142,24 @@ JOBS = (
     Job(SKILL, "mcp-install-smoke.yml", "weekly clean-install smoke of the PyPI package", WEEKLY),
 )
 
+# The site's daily refresh stops itself on purpose when a model's whole rate card moved
+# by an exact factor (x0.5, x2, ...), because that is also the signature of a known
+# upstream fault; the run waits for a human to say which it is ("Price anomaly alarm" in
+# the site's docs/DESIGN.md). A plain re-run fails the same way. On 2-3 December 2026 the
+# report said "last run failed", the routine relayed "re-run the job", and the price
+# snapshot of 2 December was lost for every model before the acknowledgement was sent.
+# So a failed run is read down to the step it stopped at, and at this step the report
+# names the issue the check opened and the gesture written in it.
+ANOMALY_WORKFLOW = "refresh-llm-fallback.yml"
+ANOMALY_STEP = "Check for suspicious price ratios"
+ANOMALY_LABEL = "price-anomaly"
+ANOMALY_INPUT = "price_anomaly_ack"
+# The issue quotes the command as `-f 'price_anomaly_ack=Provider|Model,...'`. Only keys
+# made of these characters are passed on, so the command stays one single-quoted word.
+ACK_IN_TEXT = re.compile(rf"{ANOMALY_INPUT}=([^'`\n]*)'")
+SAFE_ACK_KEYS = re.compile(r"[A-Za-z0-9 ._:+/()|,-]+")
+FINDINGS_MARKER = "optimtoken-bot:findings:"  # what the job wrote, as opposed to its closing note
+
 # A red default branch stops the deploy that follows it.
 CI_WORKFLOWS = ((SITE, "ci.yml"), (PRICING_MCP, "ci.yml"), (CALCULATOR_MCP, "ci.yml"), (SKILL, "ci.yml"))
 
@@ -178,6 +199,17 @@ class Finding:
     what: str
     detail: str
     url: str = ""
+
+
+@dataclass(frozen=True)
+class Alarm:
+    """The open issue a job's check opened, and the newest text the job wrote on it."""
+
+    number: int
+    title: str
+    url: str
+    opened: str  # YYYY-MM-DD
+    text: str  # the newest comment the job added, else the issue's body
 
 
 # ----------------------------------------------------------------------------- reading
@@ -255,6 +287,47 @@ def latest_finished_run(repo: Repo, workflow: str, events: tuple[str, ...], toke
     return None
 
 
+def failed_step(repo: Repo, run: dict, token: str | None) -> str:
+    """The name of the first step that failed in this run, "" when the run does not say."""
+    run_id = run.get("id")
+    if not run_id:
+        return ""
+    data = github(f"/repos/{repo.slug}/actions/runs/{run_id}/jobs?per_page=100", token)
+    for job in data.get("jobs", []):
+        for step in job.get("steps") or []:
+            if step.get("conclusion") == "failure":
+                return str(step.get("name") or "")
+    return ""
+
+
+def read_alarm(repo: Repo, label: str, token: str | None) -> Alarm | None:
+    """The newest open issue with this label that a job opened, or None.
+
+    One issue per episode: when the findings change, the job comments on the open issue
+    rather than opening another. The text that holds is the newest one carrying the
+    job's findings marker, the rule the site's workflow itself applies before it
+    comments. Only what the job wrote is read, never what a person added.
+    """
+    query = urllib.parse.urlencode({"state": "open", "labels": label, "per_page": 50})
+    issues = github(f"/repos/{repo.slug}/issues?{query}", token)
+    for issue in issues:
+        if "pull_request" in issue or (issue.get("user") or {}).get("login") != BOT:
+            continue
+        comments = github(f"/repos/{repo.slug}/issues/{issue['number']}/comments?per_page=100", token)
+        body = str(issue.get("body") or "")
+        by_job = [c for c in comments if (c.get("user") or {}).get("login") == BOT]
+        texts = [body] + [str(c.get("body") or "") for c in by_job]
+        findings = [t for t in texts if FINDINGS_MARKER in t]
+        return Alarm(
+            issue["number"],
+            str(issue.get("title") or ""),
+            str(issue.get("html_url") or ""),
+            parse_time(issue["created_at"]).strftime("%Y-%m-%d"),
+            findings[-1] if findings else body,
+        )
+    return None
+
+
 def workflow_info(repo: Repo, workflow: str, token: str | None) -> tuple[dt.datetime | None, str]:
     """When GitHub first saw this workflow file, and its state ("active",
     "disabled_inactivity", "disabled_manually", ...). `(None, "")` when it does not say."""
@@ -323,6 +396,82 @@ def judge_job(
             url,
         )
     return Finding("ok", where, "ran", f"success on {day}", url)
+
+
+def is_anomaly_gate(job: Job, step: str) -> bool:
+    return job.repo == SITE and job.workflow == ANOMALY_WORKFLOW and step == ANOMALY_STEP
+
+
+def ack_command(text: str) -> str:
+    """The acknowledgement command the issue quotes, made runnable from any folder.
+
+    "" when the text quotes no keys, or keys with a character that could end the quoted
+    word: then the report points to the issue instead of building a command from it.
+    """
+    quoted = ACK_IN_TEXT.findall(text)
+    keys = quoted[-1].strip() if quoted else ""
+    if "|" not in keys or not SAFE_ACK_KEYS.fullmatch(keys):
+        return ""
+    return f"gh workflow run {ANOMALY_WORKFLOW} --repo {SITE.slug} -f '{ANOMALY_INPUT}={keys}'"
+
+
+def judge_failure(
+    job: Job, finding: Finding, step: str, alarm: Alarm | None = None, alarm_unread: str = ""
+) -> Finding:
+    """Say where a failed run stopped and, at the site's price-anomaly check, what settles it.
+
+    `step` is the step that failed ("" when the run does not say). `alarm` is the open
+    `price-anomaly` issue, and `alarm_unread` the reason it could not be read; both only
+    matter at that check.
+    """
+    if not step:
+        return finding
+    at = f"{finding.detail}, at the step \"{step}\""
+    if not is_anomaly_gate(job, step):
+        return Finding(finding.level, finding.where, finding.what, at, finding.url)
+    lost = (
+        "Each day it stays blocked, that day's price snapshot is lost for every model; "
+        "a run before midnight UTC saves today's."
+    )
+    stopped = "stopped at the price-anomaly check"
+    if alarm_unread:
+        return Finding(
+            "hand",
+            finding.where,
+            stopped,
+            f"{at}. The `{ANOMALY_LABEL}` issues could not be read ({alarm_unread}): the newest one "
+            f"in the repository says what stopped the check and what settles it. {lost}",
+            finding.url,
+        )
+    if alarm is None:
+        return Finding(
+            "hand",
+            finding.where,
+            stopped,
+            f"{at}, and no open `{ANOMALY_LABEL}` issue explains it: read that step's log in the run. {lost}",
+            finding.url,
+        )
+    issue = f"issue #{alarm.number} (\"{alarm.title}\", open since {alarm.opened})"
+    command = ack_command(alarm.text)
+    if not command:
+        return Finding(
+            "hand",
+            finding.where,
+            stopped,
+            f"{at}. Read {issue}: it says what stopped the check and what settles it. {lost}",
+            alarm.url,
+        )
+    return Finding(
+        "hand",
+        finding.where,
+        "blocked on purpose by the price-anomaly check",
+        f"{at}. A plain re-run fails the same way: the check holds the refresh until someone "
+        f"says whether the price move is real. Read {issue} and check that price on the "
+        f"vendor's or the host's own page. If the move is real (a promotion, a repricing), "
+        f"run the job by hand with the acknowledgement: `{command}`. If the price is wrong, "
+        f"add a `PRICE_OVERRIDES` entry in `api/llm-models.ts` of that repository. {lost}",
+        alarm.url,
+    )
 
 
 def judge_ci(repo: Repo, run: dict | None) -> Finding:
@@ -523,8 +672,26 @@ def server_version(url: str) -> str:
 # -------------------------------------------------------------------------- the report
 
 
+def explain_failure(job: Job, run: dict, finding: Finding, token: str | None) -> tuple[Finding, int | None]:
+    """Read where a failed run stopped. Returns the finding, and the number of the alarm
+    issue it now carries, which the report then does not list a second time."""
+    try:
+        step = failed_step(job.repo, run, token)
+    except NotRead as exc:
+        detail = f"{finding.detail} (the step it stopped at could not be read: {exc})"
+        return Finding(finding.level, finding.where, finding.what, detail, finding.url), None
+    if not is_anomaly_gate(job, step):
+        return judge_failure(job, finding, step), None
+    try:
+        alarm = read_alarm(job.repo, ANOMALY_LABEL, token)
+    except NotRead as exc:
+        return judge_failure(job, finding, step, alarm_unread=str(exc)), None
+    return judge_failure(job, finding, step, alarm), (alarm.number if alarm else None)
+
+
 def collect(now: dt.datetime, token: str | None) -> list[Finding]:
     findings: list[Finding] = []
+    carried: set[tuple[str, int]] = set()  # alarm issues already told inside a job's line
 
     for job in JOBS:
         where = f"{job.repo.label}: {job.what} (`{job.workflow}`)"
@@ -535,6 +702,11 @@ def collect(now: dt.datetime, token: str | None) -> list[Finding]:
                 # Only then is it worth one more call: is the job new, or switched off?
                 registered, state = workflow_info(job.repo, job.workflow, token)
                 finding = judge_job(job, run, now, registered, state)
+            if run is not None and finding.what == "last run failed":
+                # Only then: where did it stop, and is that a check waiting for a decision?
+                finding, number = explain_failure(job, run, finding, token)
+                if number is not None:
+                    carried.add((job.repo.slug, number))
             findings.append(finding)
         except NotRead as exc:
             findings.append(Finding("unread", where, "not read", str(exc)))
@@ -555,7 +727,12 @@ def collect(now: dt.datetime, token: str | None) -> list[Finding]:
         for label in repo.alarm_labels:
             try:
                 query = urllib.parse.urlencode({"state": "open", "labels": label, "per_page": 50})
-                findings.extend(judge_alarms(repo, label, github(f"/repos/{repo.slug}/issues?{query}", token), now))
+                issues = [
+                    i
+                    for i in github(f"/repos/{repo.slug}/issues?{query}", token)
+                    if (repo.slug, i.get("number")) not in carried
+                ]
+                findings.extend(judge_alarms(repo, label, issues, now))
             except NotRead as exc:
                 findings.append(Finding("unread", f"{repo.label}: `{label}` issues", "not read", str(exc)))
 
