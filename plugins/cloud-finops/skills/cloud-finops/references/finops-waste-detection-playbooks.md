@@ -464,6 +464,15 @@ not sizing, are the fix.
 | EC2 with clear business-hours pattern | High utilisation 9am-6pm weekdays, near-zero rest of time | CloudWatch CPU + network usage windowed analysis |
 | Redshift cluster without pause/resume | Cluster running 24/7, low overnight CPU | CloudWatch Redshift metrics + scheduling metadata |
 
+A paused Redshift cluster stops on-demand compute billing and keeps billing its
+storage. Reserved nodes are charged whether or not the cluster runs, so a pause
+saves only on nodes that no reservation covers: check the reservation before
+counting a pause as a saving. Pause and resume can be scheduled natively, and a
+cluster whose automated snapshots are turned off cannot be paused
+([pausing and resuming a cluster](https://docs.aws.amazon.com/redshift/latest/mgmt/rs-mgmt-pause-resume-cluster.html),
+read 3 December 2026; [Amazon Redshift pricing](https://aws.amazon.com/redshift/pricing/),
+"Reserved Instance pricing", read 4 December 2026).
+
 ### Fix sequence
 
 1. **Identify the schedule pattern from observed usage**, not from

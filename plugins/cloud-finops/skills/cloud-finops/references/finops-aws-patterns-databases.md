@@ -64,16 +64,19 @@ The optimisation sequence matters. Follow this order:
    Set up a Cost and Usage Report filtered for RDS to enable Athena-based analysis
 
 2. **Eliminate waste** - identify and remove idle databases (no connections for 7+
-   days), orphaned snapshots, and stopped instances approaching the 7-day auto-restart
-   limit. Use Trusted Advisor or third-party tools to surface idle resources. Require
-   application owner approval before deletion. Take a final snapshot before deleting
-   any instance
+   days), orphaned snapshots, and stopped instances or Aurora clusters approaching the
+   7-day auto-restart limit. Use Trusted Advisor or third-party tools to surface idle
+   resources. Require application owner approval before deletion. Take a final snapshot
+   before deleting any instance
 
 3. **Implement scheduling** - stop non-production RDS instances outside business
    hours using AWS Instance Scheduler or Systems Manager. This alone can save 60-70%
-   on dev/test database costs. Note: start/stop is only possible for single-AZ
-   configurations without read replicas - which is the standard setup for non-production
-   environments
+   on dev/test database costs. Note: an RDS instance that has a read replica, or is
+   one, cannot be stopped, nor can an RDS for SQL Server instance in a Multi-AZ
+   deployment; other Multi-AZ instances can
+   ([stopping an RDS DB instance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_StopInstance.html),
+   read 4 December 2026). Aurora stops by cluster, readers included (see "No Lifecycle
+   Management For Temporarily Stopped Rds Instances" below)
 
 4. **Right-size instances** - monitor CPUUtilization, FreeableMemory, and ReadIOPS
    in CloudWatch over a 4-week window. If memory consumption is high but CPU stays
@@ -704,6 +707,16 @@ read 14 November 2026).
 Service: AWS RDS | Type: Unused Resource
 
 While stopping an RDS instance reduces runtime cost, AWS enforces a 7-day limit on stopped state. After this period, the instance is automatically restarted and resumes incurring compute charges - even if the database is still not needed.
+
+Aurora has the same seven-day limit, applied to the cluster: all its instances stop
+together, and a single Aurora instance cannot be stopped. A stopped cluster is charged
+for cluster storage, manual snapshots and automated backup storage within the retention
+window, not for instance hours. Three kinds of cluster cannot be stopped: one with a
+cross-Region read replica, one in a blue/green deployment, and one in a global database
+that holds other clusters. A cluster parked for more than a week therefore comes back on
+by itself, and has to be stopped again after each automatic start or removed as below
+([stopping and starting an Aurora DB cluster](https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-cluster-stop-start.html),
+read 3 December 2026).
 
 - Take a snapshot and delete the RDS instance to avoid all runtime charges
 - Restore from snapshot only when the environment is needed again

@@ -46,6 +46,18 @@ yet tagged.
   with no memory metric, the CPU credits of burstable T instances and the surplus
   credit charge in `unlimited` mode, the EBS and network ceilings each instance type
   carries, and the fact that a resize is a stop and start.
+- **What a stop, a pause or a schedule leaves on the AWS bill.** Four short additions,
+  each from the AWS documentation. `finops-aws-patterns-databases.md`: a stopped Aurora
+  cluster restarts by itself after seven days, as an RDS instance does, and some
+  clusters cannot be stopped; the same file no longer says that only single-AZ RDS
+  instances can be stopped (Multi-AZ instances can, except RDS for SQL Server).
+  `finops-waste-detection-playbooks.md`: a paused Redshift
+  cluster still bills storage, and reserved nodes bill through the pause. The
+  `cross-cloud-schedule-blindness` playbook: NAT gateways and load balancers bill by the
+  hour until they are deleted, so a schedule does not reduce them. The
+  `aws-orphaned-ebs-volumes` playbook and `finops-aws-patterns-storage.md`:
+  `DeleteOnTermination=false` is the AWS default for a data volume created in the
+  console or attached after launch, not only a misconfiguration.
 
 ## 1.55.0 (28 November 2026)
 

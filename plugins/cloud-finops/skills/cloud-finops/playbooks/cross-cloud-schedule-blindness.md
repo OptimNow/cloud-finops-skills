@@ -97,7 +97,8 @@ ORDER BY cost_30d DESC;
 
 1. **AWS Instance Scheduler** (CloudFormation template provided by AWS)
    or **EventBridge + Lambda** for stop/start by tag. Common schedule:
-   M-F 8am-7pm local time, weekends off. Saves ~67% (55 of 168 hours on).
+   M-F 8am-7pm local time, weekends off. Saves ~67% of instance hours
+   (55 of 168 hours on).
 2. **Azure Start/Stop VMs v2** (Microsoft-provided, built on Azure
    Functions and Logic Apps; the Automation-based v1 is deprecated).
    Same logic: tag + schedule.
@@ -122,6 +123,18 @@ ORDER BY cost_30d DESC;
   databases have separate billing (storage continues even when compute
   stops; some RDS instances cannot be stopped at all in Multi-AZ).
   Database schedules are a separate exercise, not bundled with compute.
+- Sizing the saving on the environment's whole bill. A stop / start
+  schedule ends instance hours only. On AWS a NAT gateway bills for each
+  hour it is available and a load balancer for each hour it is kept
+  running; AWS documents no way to stop either, only to delete it. Leave
+  those lines out of the estimate, or delete and recreate them from IaC
+  with the environment: a deleted NAT gateway keeps its Elastic IP
+  allocated and leaves its routes in `blackhole` status until they are
+  updated
+  ([NAT gateway pricing](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-pricing.html),
+  [delete a NAT gateway](https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-working-with.html),
+  [delete an Application Load Balancer](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-delete.html),
+  read 3 December 2026).
 
 ## See also
 
