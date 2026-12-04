@@ -21,7 +21,9 @@ yet tagged.
   Anthropic, OpenAI, Google, Microsoft (Grounding with Bing, Web IQ) and Brave, why the
   tokens a search returns outweigh the fee per search, and why billed searches should be
   reconciled with the count each response reports. `finops-anthropic.md`,
-  `finops-vertexai.md` and `finops-azure-openai.md` point to it.
+  `finops-vertexai.md` and `finops-azure-openai.md` point to it, and the digest of
+  provider changes gains the Microsoft entry of 17 November 2026 (Web IQ bills each
+  API call; Grounding with Bing counts each tool call).
 - **Archiving every EBS snapshot can raise the bill.** `aws-snapshot-sprawl.md` now says
   to archive monthly, quarterly or yearly snapshots and the last snapshot of a retired
   volume, not daily incrementals: an archived snapshot is stored in full, AWS warns that

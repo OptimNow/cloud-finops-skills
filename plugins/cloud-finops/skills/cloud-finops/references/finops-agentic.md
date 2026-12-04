@@ -319,6 +319,9 @@ two things first.
 
 Foundry also has a Web Search tool that needs no Bing resource and is "powered by Web
 IQ", and Microsoft's Bing APIs page says Grounding with Bing "is upgrading to Web IQ".
+Web IQ bills each API call on every endpoint, and its `/auto` endpoint, which picks
+the sources for a question and returns cited evidence in one call, is charged since
+17 November 2026 (Web IQ pricing page, dated 13 November 2026).
 Data sent to the Bing grounding tools leaves the Azure compliance boundary and is not
 covered by the Data Protection Addendum: settle that with procurement before sizing
 the cost.
