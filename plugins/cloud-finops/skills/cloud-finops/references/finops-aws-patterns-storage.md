@@ -231,6 +231,7 @@ EBS Snapshot Archive is a lower-cost storage tier for rarely accessed snapshots 
 - Archive eligible snapshots using the `ModifySnapshotTier` API, AWS CLI, or console
 - Confirm organisational retention policies before archiving
 - Ensure teams understand how to restore archived snapshots and the longer retrieval times involved
+- Archive only monthly or less frequent snapshots: archived snapshots are stored in full with a 90-day minimum, so archiving daily incrementals can cost more ([considerations](https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive-considerations.html), read 4 December 2026; see `playbooks/aws-snapshot-sprawl.md`)
 
 Since 12 November 2026 the archive tier also reaches EBS backups held in an AWS Backup
 **logically air-gapped vault**, where immutable compliance copies used to stay in warm
