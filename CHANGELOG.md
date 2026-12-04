@@ -12,7 +12,7 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
-## Unreleased
+## 1.56.0 (4 December 2026)
 
 ### New and corrected content
 
@@ -77,6 +77,37 @@ yet tagged.
   `aws-orphaned-ebs-volumes` playbook and `finops-aws-patterns-storage.md`:
   `DeleteOnTermination=false` is the AWS default for a data volume created in the
   console or attached after launch, not only a misconfiguration.
+
+### Upgrading
+
+- **Claude directory plugin**: the new content is already there if your copy follows
+  the directory; otherwise update or reinstall the plugin.
+- **Claude Code marketplace** (`cloud-finops@optimnow`): run
+  `/plugin update cloud-finops@optimnow` once this version is tagged.
+- **Hosted connector** (`https://mcp.optimnow.io/mcp`): nothing to do. It serves the
+  changed references and runbooks when this version is deployed, which the release
+  does itself. Its catalogue and its seven tools are unchanged.
+- **PyPI package**: `pip install -U cloud-finops-mcp`.
+- **ChatGPT and Gemini**: run the installer again and re-upload the knowledge files to
+  pick up the changed references and runbooks. There is no new file and
+  `instructions.md` is unchanged since 1.54.0.
+
+### For maintainers
+
+- **One watch circuit for provider changes.** Since 28 November 2026 the weekly news
+  digest is the input, and the content pipeline applies the items the maintainer picks
+  from it. The weekly scan no longer opens a "Content update" issue: it runs in silent
+  mode for four weeks, as the measure of whether to keep it ("Content update pipeline"
+  in `docs/DESIGN.md`).
+- **The daily checkpoint names the lot of the 15th.** Nothing schedules that lot, and
+  the scan issue that served as its reminder no longer arrives. From the 15th of the
+  month `scripts/check-family-jobs.py` says so until content lands on `main` under the
+  skill folder.
+- **A price refresh stopped by its anomaly check is one item, with the command.** The
+  checkpoint now reads a failed run down to the step it stopped at. When the site's
+  daily refresh stops at its price-anomaly check, the report gives the issue and the
+  acknowledgement command the issue quotes, and says that a plain re-run fails the
+  same way.
 
 ## 1.55.0 (28 November 2026)
 
