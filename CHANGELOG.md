@@ -16,6 +16,17 @@ yet tagged.
 
 ### New and corrected content
 
+- **Archiving every EBS snapshot can raise the bill.** `aws-snapshot-sprawl.md` now says
+  to archive monthly, quarterly or yearly snapshots and the last snapshot of a retired
+  volume, not daily incrementals: an archived snapshot is stored in full, AWS warns that
+  archiving daily incrementals can cost more than the standard tier, and the archive
+  tier bills a 90-day minimum on early deletion or permanent restore. An AMI-backed
+  snapshot can be archived only once its AMIs are disabled. `finops-aws-patterns-storage.md`
+  carries the same caveat in one line.
+- **EC2 Capacity Block terms.** `finops-aws-commitments.md` adds that a Capacity Block is
+  booked in 1-day steps up to 14 days and 7-day steps up to 182 days, starts up to 8 weeks
+  ahead, cannot be cancelled, moved or split, gets no Savings Plan or RI discount, and
+  starts terminating instances at 11:00 UTC on its last day.
 - **Bedrock chat history is billed again on every turn.** `finops-bedrock.md` adds, under
   "Prompt optimisation", that the Converse API keeps no conversation state, so each turn
   resends every earlier message and bills it as input tokens, which is why history should

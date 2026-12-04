@@ -114,7 +114,17 @@ read 14 November 2026).
    window, AND (b) have no parent AMI, AND (c) are in a non-prod account.
 3. For remaining production snapshots, move pre-defined retention tiers
    to **EBS Snapshot Archive** (~75% cheaper, restore takes 24-72 h - fine
-   for compliance retention, not for hot DR).
+   for compliance retention, not for hot DR). Archive monthly, quarterly or
+   yearly snapshots and the last snapshot of a retired volume, not daily
+   incrementals: archiving converts a snapshot to a full snapshot, and AWS
+   states that archiving daily incremental snapshots of a single volume can
+   cost more than leaving them in the standard tier. The archive tier has a
+   90-day minimum: deleting or permanently restoring earlier bills the
+   remaining days (usage type `SnapshotArchiveEarlyDelete`). A snapshot used
+   by an AMI can be archived only once every such AMI is disabled
+   ([considerations](https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive-considerations.html),
+   [pricing and billing](https://docs.aws.amazon.com/ebs/latest/userguide/snapshot-archive-pricing.html),
+   read 4 December 2026).
 4. Establish ongoing curation via **Data Lifecycle Manager** policies tied
    to tag rules, NOT calendar-based mass delete.
 5. Test restore on a sample once - if no one in the org has restored a
@@ -143,6 +153,8 @@ read 14 November 2026).
 - Moving snapshots to Archive tier without confirming RTO. If your DR plan
   needs a 4-hour recovery, Archive tier (24-72 h restore) silently
   invalidates it.
+- An age rule (for example 30 days) that archives every daily snapshot:
+  each becomes a full copy with a 90-day minimum, so the bill can rise.
 
 ## See also
 

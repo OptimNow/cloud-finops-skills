@@ -98,7 +98,15 @@ Source: https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.htm
    is paid up front, but since 6 November 2026 CUR 2.0 and Cost Explorer amortise
    that fee over the reservation, so GPU block spend no longer spikes on the purchase
    date in amortised views (see "Deriving the amortised view from CUR 2.0" in
-   `finops-allocation-showback.md`).
+   `finops-allocation-showback.md`). A block is booked in 1-day steps up to 14 days and
+   7-day steps up to 182 days, can start up to 8 weeks ahead, is priced by supply and
+   demand at purchase, and cannot be cancelled, moved or split; Savings Plans and RI
+   discounts do not apply to it. Termination starts at 11:00 UTC on the last day (blocks
+   end at 11:30 UTC), so jobs must checkpoint before then
+   ([purchase](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-purchase.html),
+   [billing](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/capacity-blocks-pricing-billing.html),
+   [considerations](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-capacity-blocks.html),
+   read 4 December 2026).
 
    **SageMaker training plans are a capacity reservation, not a discount.** A plan is
    one or more Reserved Capacity blocks of accelerated ml instances (1 to 182 days in
