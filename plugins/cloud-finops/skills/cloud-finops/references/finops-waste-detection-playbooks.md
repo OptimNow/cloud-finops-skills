@@ -308,7 +308,7 @@ Right-sizing reduces cost without functional change.
 
 | Pattern | Signal | Detection approach |
 |---|---|---|
-| EC2 with consistently low CPU | p95 CPU < 30% over 14 days, no memory pressure | CloudWatch + Compute Optimizer cross-reference |
+| EC2 with consistently low CPU | p95 CPU < 30% over 14 days (32 where usage has a monthly cycle), no memory pressure, CPU credits not drawn down on T instances | CloudWatch + Compute Optimizer cross-reference; the checks before a downsize are in `finops-aws.md`, "EC2 rightsizing" |
 | EBS on suboptimal type | gp2 → gp3 (cheaper at equal performance up to 1,000 GB; larger volumes need IOPS matched, see the playbook), io1/io2 with low IOPS | EBS inventory + IOPS observation |
 | RDS with low CPU and connections | CPU < 25% AND connections << max | CloudWatch RDS metrics |
 | S3 bucket > 100 GB without lifecycle / Intelligent-Tiering | Bucket size > 100 GB, no lifecycle, no IT enabled | S3 metadata query |
@@ -463,6 +463,15 @@ not sizing, are the fix.
 |---|---|---|
 | EC2 with clear business-hours pattern | High utilisation 9am-6pm weekdays, near-zero rest of time | CloudWatch CPU + network usage windowed analysis |
 | Redshift cluster without pause/resume | Cluster running 24/7, low overnight CPU | CloudWatch Redshift metrics + scheduling metadata |
+
+A paused Redshift cluster stops on-demand compute billing and keeps billing its
+storage. Reserved nodes are charged whether or not the cluster runs, so a pause
+saves only on nodes that no reservation covers: check the reservation before
+counting a pause as a saving. Pause and resume can be scheduled natively, and a
+cluster whose automated snapshots are turned off cannot be paused
+([pausing and resuming a cluster](https://docs.aws.amazon.com/redshift/latest/mgmt/rs-mgmt-pause-resume-cluster.html),
+read 3 December 2026; [Amazon Redshift pricing](https://aws.amazon.com/redshift/pricing/),
+"Reserved Instance pricing", read 4 December 2026).
 
 ### Fix sequence
 

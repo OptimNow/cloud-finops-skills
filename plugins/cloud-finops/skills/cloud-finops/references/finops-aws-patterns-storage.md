@@ -146,7 +146,7 @@ When replicating an EFS file system across AWS regions (e.g., for disaster recov
 **Delete On Termination Disabled For Ebs Volume**
 Service: AWS EBS | Type: Misconfiguration Leading to Future Orphaned Resource
 
-When EC2 instances are provisioned, each attached EBS volume has a `DeleteOnTermination` flag that determines whether it will be deleted when the instance is terminated. If this flag is set to `false` - often unintentionally in custom launch templates, AMIs, or older automation scripts - volumes persist after termination, resulting in orphaned storage.
+When EC2 instances are provisioned, each attached EBS volume has a `DeleteOnTermination` flag that determines whether it will be deleted when the instance is terminated. If this flag is set to `false` - often unintentionally in custom launch templates, AMIs, or older automation scripts - volumes persist after termination, resulting in orphaned storage. `false` is also the AWS default for a data volume created at launch in the console and for any volume attached after launch, while the root volume created at launch and a data volume created at launch through the CLI default to delete, so a preserved volume is not always a decision anyone made ([preserve data when an instance is terminated](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html), read 3 December 2026).
 
 - Update the instance configuration to set `DeleteOnTermination=true` for non-persistent volumes
 - Modify infrastructure-as-code templates and launch configurations to use the correct flag by default

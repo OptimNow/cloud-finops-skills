@@ -26,6 +26,15 @@ snapshots, there is no recovery utility for orphaned volumes - they just
 bleed money. The rates are illustrative; verify against live pricing before
 sizing a business case.
 
+`DeleteOnTermination=false` is not always a setting someone chose: it is
+also an AWS default. AWS deletes by default the root volume created at
+launch and a data volume created at launch through the CLI. It preserves by
+default a data volume created at launch in the console and any volume
+attached after launch. The AMI's block device mapping sets the value at
+launch unless the launch overrides it
+([preserve data when an instance is terminated](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/preserving-volumes-on-termination.html),
+read 3 December 2026).
+
 ## Symptoms
 
 - Volumes in `available` state for > 30 days
@@ -89,7 +98,10 @@ ORDER BY cost_30d DESC;
    full shape.
 3. Set `DeleteOnTermination=true` in launch templates and Auto Scaling
    Group launch configurations going forward to prevent the pattern at
-   source.
+   source. A launch template does not reach a volume attached after
+   launch, which is preserved by default: change the flag on the running
+   instance with `aws ec2 modify-instance-attribute --block-device-mappings`,
+   and keep `false` on volumes whose data must outlive the instance.
 4. For EKS, configure the CSI driver's `reclaimPolicy: Delete` on
    StorageClasses so PVC deletion releases the underlying EBS volume
    automatically.
