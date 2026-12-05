@@ -12,6 +12,44 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
+## Unreleased
+
+### New and corrected content
+
+- **Claude Managed Agents runs on Amazon Bedrock (correction).** `finops-anthropic.md` no
+  longer says Managed Agents is unavailable on Bedrock: since 1 December 2026 (beta) AWS
+  operates and bills it, with no session-hour charge, so an agent's cost shows up as
+  Bedrock tokens plus AgentCore resources on the AWS bill. `finops-bedrock.md` points to it.
+- **The 30 November Anthropic retirements happened.** Claude Sonnet 4.5 is retired on the
+  platforms Anthropic operates and stays callable as a deprecated model on Bedrock; fast
+  requests to Opus 4.8 now return an error (`finops-anthropic.md`).
+- **Gemini 4 Argon becomes Carbon on 15 December 2026** on the Gemini Developer API, at the
+  same token rates but with possibly more thinking tokens per request: set
+  `thinking_level` and `max_output_tokens` first (`finops-vertexai.md`).
+- **Databricks Genie: a pinned model leaves the free allowance on 15 December 2026.**
+  `finops-databricks.md` explains which Genie requests the free monthly allowance covers,
+  where billed Genie usage lands in `system.billing.usage`, and why to re-baseline Genie
+  spend once the promotions end on 31 January 2027.
+- **EBS Adaptive Volumes and TRIM.** `finops-aws-patterns-storage.md` adds a pattern for
+  large gp3 or io2 volumes with unused space: gp3a and io2a bill stored data, but gp3a
+  includes no free baseline IOPS or throughput, so compare it with gp3 volume by volume.
+  `aws-snapshot-sprawl.md` adds turning on TRIM for high-churn volumes to cut snapshot
+  cost.
+- **AWS AI budgets.** `finops-anomaly-management.md` adds AI cost governance (1 December
+  2026): a dashboard and budgets that react within minutes for Bedrock, AWS Quick and
+  Kiro, where only an account-level Bedrock budget can block new requests.
+  `finops-aws-billing.md` points to it.
+- **Microsoft Fabric on-demand billing and F0 (preview).** `finops-fabric.md` adds how a
+  billing category bills on demand without smoothing, at 1x to 3x the pay-as-you-go CU
+  rate, on an F0 capacity or beside an F-SKU, why its spend limit is not a hard cap, and
+  how OneLake can bill apart from the capacity. Autoscale Billing for Spark is now called
+  On-demand billing for Apache Spark.
+- **GitHub Copilot usage data.** `finops-ai-dev-tools.md` notes per-model token counts in
+  the AI usage REST API, the 24-month limit on the billing usage report API from
+  1 January 2027, and the new `user_id` column that shifts report columns.
+- **What changed digest.** `finops-whats-new.md` is reconciled to 5 December 2026, with
+  the entries above.
+
 ## 1.56.0 (4 December 2026)
 
 ### New and corrected content

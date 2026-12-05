@@ -94,12 +94,14 @@ Source: https://learn.microsoft.com/en-us/fabric/enterprise/throttling
 ### Autoscale - limited, not general-purpose
 
 Fabric does not have a general-purpose autoscale across all workload types.
-**Fabric Autoscale Billing for Spark** exists for Spark-specific overage - Spark
-jobs that would otherwise throttle can be billed as autoscale CU consumption above
-the F-SKU's base capacity. This is opt-in per workspace and bills separately on
-the Azure invoice. Outside Spark, the capacity ceiling is the F-SKU and over-runs
-throttle - unless **capacity overage** (next section) is on, which it is by default
-on new capacities.
+**On-demand billing for Apache Spark** (named Autoscale Billing for Spark until
+30 November 2026; it works and is priced as before) exists for Spark-specific
+overage - Spark jobs that would otherwise throttle can be billed as autoscale CU
+consumption above the F-SKU's base capacity. This is opt-in per workspace and bills
+separately on the Azure invoice. Outside Spark, the capacity ceiling is the F-SKU and
+over-runs throttle - unless **capacity overage** (next section) is on, which it is by
+default on new capacities, or the workload's billing category is on on-demand billing
+(preview, see "On-demand billing and F0 (preview)" below).
 
 Source: https://learn.microsoft.com/en-us/fabric/data-engineering/autoscale-billing-for-spark-overview
 
@@ -146,6 +148,45 @@ has changed, and the 3x rate makes it the most expensive way to buy CU-hours.
 
 Source: https://learn.microsoft.com/en-us/fabric/enterprise/capacity-overage-overview
 (Microsoft Learn, page updated 29 September 2026).
+
+### On-demand billing and F0 (preview)
+
+Since 30 November 2026 (preview) a capacity admin can move a whole **billing category**
+(Data Warehouse or Data Factory, for example) to on-demand billing. Its operations then
+stop drawing CUs from the shared capacity and bill separately on Azure on-demand
+meters, measured in CU-hours **without smoothing**, at a multiplier of the regional
+pay-as-you-go CU price that varies by category from 1x to 3x. Two ways in:
+
+- **F0**, a capacity with zero provisioned CUs and no capacity charge: every supported
+  category bills on demand, and on-demand billing cannot be turned off short of
+  upgrading to a paid SKU. It pauses like any capacity and can move to or from a paid
+  SKU at any time.
+- **Hybrid**: on an F2 or larger capacity, chosen categories go on demand while the rest
+  stay on the provisioned CUs, so one bursty workload stops pushing the whole capacity
+  up a size.
+
+Mechanics that matter:
+
+- **No smoothing.** A burst bills as it happens, so compare a category's on-demand
+  CU-hours at its multiplier with the share of the F-SKU it would otherwise take.
+- **The spend limit is a threshold, not a cap.** It is set per category in CU-hours over
+  a rolling 24-hour window and checked every five minutes. At the limit new operations
+  are rejected, while in-flight ones run to completion and are billed, so consumption can
+  pass it. An unset limit defaults to the category's full quota.
+- **Price the meter, not the multiplier.** The Azure Retail Prices API returns the
+  on-demand meter rate with the multiplier already in it; do not apply it twice.
+- **OneLake.** With on-demand billing for OneLake compute, all OneLake CU usage bills
+  apart from the capacity at the pay-as-you-go CU rate, so pausing or throttling the
+  capacity no longer cuts access to OneLake. An estate that uses OneLake only as the
+  data layer for Databricks or Snowflake can run it on F0, with no capacity at all.
+- Microsoft's own guidance: F0 while requirements are unknown, then a paid SKU, which a
+  reservation can discount, once steady-state consumption is known.
+
+Sources: Fabric Updates blog, [on-demand billing and F0](https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/Fabric-on-demand-billing-and-Zero-provisioned-F0-Capacity/ba-p/5377585)
+and [on-demand billing for OneLake](https://community.fabric.microsoft.com/t5/Fabric-Updates-Blog/On-Demand-Billing-for-OneLake-Pay-Only-for-What-You-Use/ba-p/5428932)
+(30 November 2026, read through the blog's RSS feed), and
+[on-demand billing overview](https://learn.microsoft.com/en-us/fabric/enterprise/on-demand-billing)
+(Microsoft Learn), all read 5 December 2026.
 
 ---
 
@@ -245,8 +286,8 @@ section said 1-year only and per F-SKU; both statements were outdated by October
 2026.)
 
 - **What it covers:** the Fabric capacity meters only. OneLake storage, networking,
-  capacity overage (billed at 3x pay-as-you-go) and Autoscale Billing for Spark are
-  excluded.
+  capacity overage (billed at 3x pay-as-you-go) and On-demand billing for Apache Spark
+  (formerly Autoscale Billing for Spark) are excluded.
 - **Pricing shape (West Europe, Retail Prices API, 15 October 2026, illustrative):**
   pay-as-you-go $0.22 per CU-hour; 1-year reservation $1,146 per CU per year, 40.5%
   below pay-as-you-go; 3-year reservation $3,438 per CU, exactly 3 x the 1-year
@@ -438,6 +479,8 @@ engineering. The metrics that matter:
 - **Background vs interactive split** - background operations (refreshes,
   pipelines) often dominate CU but are easier to schedule off-peak; interactive
   operations are user-perceived and cannot be scheduled.
+- **On-demand compute** tab (preview, since 30 November 2026) - on-demand CU-hours per
+  billing category, the place to watch a category against its spend limit.
 
 Source: https://learn.microsoft.com/en-us/fabric/enterprise/metrics-app
 

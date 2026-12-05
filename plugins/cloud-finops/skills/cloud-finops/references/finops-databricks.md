@@ -149,6 +149,23 @@ routed to a visible "unattributed" line. This turns serverless from an
 attribution-blind cost into a per-team line item. It does not make it a capped
 one.
 
+**Genie: a pinned model leaves the free allowance on 15 December 2026.** Since
+4 December 2026 a user can choose a specific model and reasoning effort in Genie Code,
+Genie One and Genie Agents; Databricks still recommends Auto. On or after 15 December
+2026 only requests on Auto, Cost optimized or Flash draw on the free monthly Genie
+allowance (150 DBUs per user, service principals excluded); a request on a specific
+model is not covered, so it is billed. The current promotions still apply to all
+requests through 31 January 2027: Genie One and Genie Agents usage by users is free,
+and billed Genie usage carries a 25% discount already folded into the metered DBUs.
+Billed Genie usage lands under the Serverless Real-Time Inference SKU, which other
+products share, so filter on `billing_origin_product = 'GENIE'` to isolate it. Keep
+Auto as the default, treat the right to pin a model as a governance setting, and
+re-baseline Genie spend in February 2027 once the promotions end
+([what's coming](https://docs.databricks.com/aws/en/release-notes/whats-coming),
+[December 2026 release notes](https://docs.databricks.com/aws/en/release-notes/product/2026/december),
+[Genie cost](https://docs.databricks.com/aws/en/genie/monitor-cost), all read
+5 December 2026).
+
 Sources: <https://docs.databricks.com/aws/en/admin/usage/budget-policies> and
 <https://docs.databricks.com/aws/en/admin/account-settings/budgets> (both read
 14 October 2026). An earlier version of this section described budget policies

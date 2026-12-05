@@ -469,6 +469,7 @@ Configure at minimum:
 - Account-level monthly cost budget with 80% and 100% alerts
 - Service-level budgets for top 3-5 cost drivers
 - Anomaly detection monitor linked to cost anomaly detection
+- For Bedrock, Quick and Kiro, an AI budget (since 1 December 2026) alerts within minutes and can block new Bedrock requests per account: see `finops-anomaly-management.md`, "AI and token-workload anomalies"
 
 **Recommended alert recipients:** Both the FinOps practitioner and the engineering team
 lead for the relevant account. FinOps-only alerts create a bottleneck; engineering-only

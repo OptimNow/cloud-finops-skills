@@ -96,7 +96,7 @@ describes both meters. Ratios are against Opus 5 (pricing page and hub, read 9 N
 | Claude Sonnet 5.5 | 0.4x | 0.05x | 1M | Launched 28 September 2026 at the Sonnet 5 rate. Carries breaking API changes from Sonnet 5 (thinking-mode and forced-tool-use behaviour), so the upgrade is an engineering change at constant unit cost |
 | Claude Sonnet 5 | 0.4x | 0.1x | 1M | Launched at an introductory rate; Anthropic made it the standard rate in August 2026 and cancelled the scheduled 1 September increase |
 | Claude Sonnet 4.6 | 0.6x | 0.1x | 1M | |
-| Claude Sonnet 4.5 | 0.6x | 0.1x | 200K | Deprecated 30 September 2026; retirement on the Claude API scheduled for 30 November 2026. Plan the migration to Sonnet 5 or 5.5 (0.67x the rate) before then |
+| Claude Sonnet 4.5 | 0.6x | 0.1x | 200K | Retired 30 November 2026 on the platforms Anthropic operates (Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry), where requests to it now return an error. Still callable as a deprecated model on Amazon Bedrock (`bedrock-runtime`), on Bedrock's own schedule ([model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), read 5 December 2026). Recommended replacement Sonnet 5.5, at 0.67x the rate |
 | Claude Haiku 5.5 | 0.02x for prompts up to 100K tokens, 0.1x above | 0.1x | 1M | Released 7 October 2026. Priced by prompt length: a request whose prompt (cache reads and writes included) passes 100K tokens pays 5x on every meter, request by request. On the newer tokenizer, so the same text counts about 30% more tokens than on Haiku 4.5; minimum cacheable prompt 512 tokens. Also on Bedrock (AWS GovCloud and Canada cross-Region inference included) |
 | Claude Haiku 4.5 | 0.2x | 0.1x | 200K | 200K window - the 1M window applies to 4.6-generation and later models only (Opus 4.5, retiring on 22 January 2027, is likewise 200K) |
 
@@ -142,17 +142,17 @@ Fast mode runs the same model at higher output tokens per second, at premium
 pricing. It is **not a general tier** - the scope is narrow enough that it is easy to
 over-plan for. Since 15 October 2026, Opus 5.5 fast mode is out of research preview: it
 needs no beta header and no access request, and has a default fast-mode rate limit in
-the Start, Build and Scale usage tiers. Opus 5 and Opus 4.8 fast mode remain in research
-preview and need the `fast-mode-2026-02-01` beta header; Opus 5 access goes through the
-account manager or the waitlist. Opus 4.8 fast mode was deprecated on 30 October 2026 and
-is removed on 30 November 2026:
+the Start, Build and Scale usage tiers. Opus 5 fast mode remains in research preview and
+needs the `fast-mode-2026-02-01` beta header, with access through the account manager or
+the waitlist. Opus 4.8 fast mode, deprecated on 30 October 2026, was removed on
+30 November 2026:
 
 | Model | Fast mode premium | Status (9 November 2026) |
 |---|---|---|
 | Claude Fable 5.2 | 2x the standard rate | Available since its release on 9 November 2026; Mythos 5.2 the same, on the Claude API |
 | Claude Opus 5.5 | 2x the standard rate | Generally available since 15 October 2026 |
 | Claude Opus 5 | 2x the standard rate | Research preview: beta header, account-manager or waitlist access |
-| Claude Opus 4.8 | 2x the standard rate | Deprecated 30 October 2026, removed 30 November 2026 |
+| Claude Opus 4.8 | None since 30 November 2026 | Removed: a fast request now returns an error (release notes, read 5 December 2026) |
 
 Anthropic states the premium as "a multiplier on standard rates", and 2x is the ratio of
 the published Fast and Standard rates (pricing page read 31 October 2026, unchanged on
@@ -164,18 +164,20 @@ the published Fast and Standard rates (pricing page read 31 October 2026, unchan
   **Opus 4.6** the failure mode is quieter: requests with `speed: "fast"` run at
   standard speed and bill at standard rates, so a misconfigured client pays
   nothing extra but silently loses the latency it thinks it bought.
-- **Opus 4.8 Fast mode is deprecated** (30 October 2026) and removed on 30 November
-  2026. After removal, `speed: "fast"` on `claude-opus-4-8` returns an error and does not
-  fall back to standard Opus 4.8, so a client still pinned to it fails outright. The
-  migration path is Opus 5.5, whose fast mode costs less per token because the same 2x
-  sits on a lower standard rate. Sources:
-  <https://platform.claude.com/docs/en/release-notes/overview> (30 October 2026),
+- **Opus 4.8 Fast mode was removed on 30 November 2026** (deprecated 30 October 2026).
+  Since then, `speed: "fast"` on `claude-opus-4-8` returns an error and does not fall
+  back to standard Opus 4.8, so a client still pinned to it fails outright; leaving
+  `speed` out keeps the request on Opus 4.8 at the standard rate. The migration path is
+  Opus 5.5, whose fast mode costs less per token because the same 2x sits on a lower
+  standard rate. Sources:
+  <https://platform.claude.com/docs/en/release-notes/overview> (30 October and
+  30 November 2026, read 5 December 2026),
   <https://platform.claude.com/docs/en/build-with-claude/fast-mode>, Claude Code
   CHANGELOG 2.1.316.
 - Fast mode pricing applies **across the full context window**, including
   requests over 200K input tokens - there is no separate long-context tier on top.
-- **Claude API**, including Managed Agents, on all three models (Opus 4.8 until 30
-  November 2026); and, for **Opus 5.5
+- **Claude API**, including Managed Agents, on Opus 5.5 and Opus 5 (Opus 4.8 until its
+  removal on 30 November 2026); and, for **Opus 5.5
   only**, Claude in Microsoft Foundry on deployments hosted on Azure (not on Foundry
   deployments hosted on Anthropic), and Claude Models on Google Cloud (Anthropic managed)
   since 22 October 2026. **Fable 5.2** fast mode is on the Claude API, both Google Cloud
@@ -327,7 +329,8 @@ search tools of OpenAI, Google and Microsoft and with a separate search API is i
 > published API surface and, since this section was last revised, **published
 > pricing**: tokens at standard model rates plus a flat session-runtime rate per
 > session-hour. The architecture and billing model below are from Anthropic's
-> documentation.
+> documentation. On Amazon Bedrock (beta since 1 December 2026) AWS operates and bills
+> it, with no session-hour charge: see "Billing model differences from standard API".
 
 ### What Managed Agents are
 
@@ -369,14 +372,25 @@ Three properties change the cost shape versus plain API calls:
 | Tokens | Standard model rates (see pricing table above) | All tokens consumed by the session. Prompt-caching multipliers apply identically; Fast mode premium applies if the agent's `model.speed` is `"fast"`; the 1.1x US-residency multiplier applies if `model.inference_geo` is `"us"` |
 | Session runtime | A flat rate per session-hour (pricing page; the worked example below carries the dated figure) | Metered to the millisecond, and **only while the session status is `running`**. Time spent `idle`, `rescheduling`, or `terminated` is not billed |
 
-Two exclusions matter for cost modelling:
+What changes this model, by platform:
 
 - **The Batch API discount does not apply** - sessions are stateful and interactive;
   there is no batch mode.
-- **Not available on partner-operated cloud platforms** (Bedrock, and the
-  Google-managed Google Cloud route). Claude Models on Google Cloud (Anthropic managed)
-  carries it since 22 October 2026, billed through Google Cloud Marketplace. On Claude
-  Platform on AWS, session charges convert to CCUs at the standard rate.
+- **On Amazon Bedrock, AWS operates and bills it (beta since 1 December 2026), with no
+  Managed Agents or session-hour charge.** You pay Bedrock token rates for the Claude
+  model plus the AWS resources the agent uses. Its built-in tools run in your own AWS
+  account or on your own machine; on Amazon Bedrock AgentCore Runtime each session gets
+  its own container, and MCP tools are reached through AgentCore Gateway. The cost
+  therefore moves from one Anthropic line to Bedrock token lines and AgentCore lines on
+  the AWS bill, and a cost view of one agent has to join the two
+  ([AWS announcement](https://aws.amazon.com/about-aws/whats-new/2026/12/claude-managed-agents-amazon-bedrock-preview/),
+  which calls it a preview, and
+  [Claude docs](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock), both
+  read 5 December 2026).
+- **Not available on the Google-managed Google Cloud route.** Claude Models on Google
+  Cloud (Anthropic managed) carries it since 22 October 2026, billed through Google Cloud
+  Marketplace. On Claude Platform on AWS, session charges convert to CCUs at the
+  standard rate.
 - Session runtime **replaces** the code-execution container-hour billing - you are
   not billed container hours on top of it.
 
@@ -683,7 +697,9 @@ Fast mode's exclusion from Bedrock and Claude Platform on AWS, and its model-by-
 reach on Google Cloud and Foundry (Opus 5.5 not on Vertex AI; Fable 5.2 and Mythos 5.2
 not on Azure-hosted Foundry deployments), is a deliberate channel choice. If your strategy relies on CSP-consolidated billing and commitment vehicles,
 this feature gap introduces spend fragmentation that governance must account for.
-Managed Agents further fragment spend as they represent a distinct service tier.
+Managed Agents further fragment spend as they represent a distinct service tier, except
+on Amazon Bedrock, where they bill as Bedrock tokens and AgentCore usage on the AWS bill
+(see "Billing model differences from standard API").
 
 On Google Cloud the gap has a second route since 22 October 2026. Claude Models on
 Google Cloud (Anthropic managed) is the Claude API operated by Anthropic and reached

@@ -144,6 +144,15 @@ read 14 November 2026).
    can activate it, in the Billing console) to see what the bin still costs
    ([Recycle Bin](https://docs.aws.amazon.com/ebs/latest/userguide/recycle-bin.html),
    read 17 November 2026).
+8. Turn on **TRIM** for high-churn volumes (databases that compact pages or
+   drop temporary tables): since 30 November 2026 EBS leaves blocks the
+   operating system has trimmed out of new snapshots, on every volume type
+   attached to a Nitro instance. It is off by default except on Adaptive
+   Volumes, applies to an existing volume only after a detach and reattach,
+   and does not shrink existing snapshots; outside Adaptive Volumes the
+   volume itself still bills on provisioned size
+   ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-trim-command-all-volume-types/),
+   read 5 December 2026).
 
 ## Anti-pattern
 
