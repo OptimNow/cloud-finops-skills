@@ -12,7 +12,7 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
-## Unreleased
+## 1.57.0 (5 December 2026)
 
 ### New and corrected content
 
@@ -49,6 +49,20 @@ yet tagged.
   1 January 2027, and the new `user_id` column that shifts report columns.
 - **What changed digest.** `finops-whats-new.md` is reconciled to 5 December 2026, with
   the entries above.
+
+### Upgrading
+
+- **Claude directory plugin**: the new content is already there if your copy follows
+  the directory; otherwise update or reinstall the plugin.
+- **Claude Code marketplace** (`cloud-finops@optimnow`): run
+  `/plugin update cloud-finops@optimnow` once this version is tagged.
+- **Hosted connector** (`https://mcp.optimnow.io/mcp`): nothing to do. It serves the
+  changed references and runbooks when this version is deployed, which the release
+  does itself. Its catalogue and its seven tools are unchanged.
+- **PyPI package**: `pip install -U cloud-finops-mcp`.
+- **ChatGPT and Gemini**: run the installer again and re-upload the knowledge files to
+  pick up the changed references and runbooks. There is no new file and
+  `instructions.md` is unchanged since 1.54.0.
 
 ## 1.56.0 (4 December 2026)
 
