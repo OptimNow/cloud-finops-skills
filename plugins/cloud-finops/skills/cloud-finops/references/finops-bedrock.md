@@ -62,6 +62,10 @@ per-generation structure at 6x or more (see `finops-azure-openai.md` for the rat
 generation). Workloads with high output ratios (agentic tasks, long-form generation) carry
 disproportionately higher costs. Size against the multiplier, not the input rate.
 
+**Claude Managed Agents on Bedrock (beta since 1 December 2026) has no session-hour
+charge:** AWS bills its tokens and the AgentCore resources it uses, see
+`finops-anthropic.md`, "Billing model differences from standard API".
+
 **Video models bill per second of input, and some bill outside Bedrock.** TwelveLabs
 Pegasus 1.5 (on Bedrock since 8 October 2026) takes a video and returns text, including
 time-coded segment metadata. It carries two meters: a price per second of video input

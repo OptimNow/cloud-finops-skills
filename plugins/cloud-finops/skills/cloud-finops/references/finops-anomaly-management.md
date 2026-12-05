@@ -320,6 +320,30 @@ usage telemetry, not billing data.** The usage surfaces to watch:
   to 72 hours on pay-as-you-go
   ([Understand Cost Management data](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/understand-cost-mgt-data)).
 
+**AWS AI budgets: a cost control that acts in minutes (since 1 December 2026).** AI
+cost governance in AWS Billing and Cost Management shows Bedrock, AWS Quick and Kiro
+spend by account, Region, service, model and IAM principal (and IAM Identity Center
+user or group) within minutes of usage, and AI budgets alert at chosen thresholds of a
+daily, weekly or monthly limit. That puts a currency-denominated alarm beside Bedrock
+tokens-per-minute quotas and CloudWatch token alarms, unlike the AWS Settings spend
+limit, which rests on Budgets data refreshed hours apart (`finops-aws-billing.md`,
+"Spend limits"). Only an account-level budget blocks, and only Bedrock. Created from
+the management account of an organisation with SCPs turned on, and scoped to all
+Bedrock models (linked accounts are the only filter), it rewrites an AWS-managed SCP at
+100% of the limit to deny new `bedrock:InvokeModel*` (Converse included),
+`bedrock:CreateModelInvocationJob` and `bedrock-mantle:CreateInference` calls in the
+member accounts it covers, untracked request types included. Work already running,
+such as Provisioned Throughput or a batch job already started, is not stopped; the
+management account is never blocked but its spend counts; access returns when the next
+budget period starts or the limit is raised above current spend. Budgets on Quick,
+Kiro, or users and groups (preview) only alert, and user and group budgets track only
+token-priced inference on the Bedrock Runtime endpoint. The dashboard and alerting
+budgets are free; a blocking budget is action-enabled and pays standard AWS Budgets
+pricing ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/12/ai-cost-governance/),
+[blocking Bedrock usage](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-block-bedrock.html),
+[creating an AI cost budget](https://docs.aws.amazon.com/cost-management/latest/userguide/create-ai-cost-budget.html),
+all read 5 December 2026).
+
 **Baseline per workload, on unit signals.** An account total hides a feature-level
 spike: one agent doubling its spend moves a large AI bill by a few points. Baseline
 each workload and owner on ratios that move before the bill does: tokens per request,

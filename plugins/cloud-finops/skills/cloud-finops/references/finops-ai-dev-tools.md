@@ -510,7 +510,16 @@ several models per task; paid plans get 30% off model costs under Fusion through
 by default, billed from November 2026 against the included Actions entitlement, now one
 dollar-based pool shared with CI runners in which each product keeps its own rate: heavy
 agent use can first show up as Actions overage. The billing AI usage report splits AI
-credits by user and model (31 days at most per report).
+credits by user and model (31 days at most per report). Since 1 December 2026 the AI
+credit usage REST endpoints also return six raw token counts per model, before pricing,
+so token unit cost and cache-hit rate no longer need the CSV; export usage older than 24
+months before 1 January 2027, when the billing usage report API stops returning it; and
+parse reports by header name, as a `user_id` column shifted every column after
+`username` (GitHub changelog of 2 December 2026:
+[tokens](https://github.blog/changelog/2026-12-02-per-model-token-breakdown-in-the-ai-usage-rest-api/),
+[24 months](https://github.blog/changelog/2026-12-02-billing-usage-report-api-limited-to-the-past-24-months/),
+[user ID](https://github.blog/changelog/2026-12-02-usage-reports-now-include-a-user-id-column/),
+read 5 December 2026).
 Sources: https://docs.github.com/en/copilot/get-started/whats-changing-with-github-enterprise-and-copilot,
 https://docs.github.com/en/copilot/concepts/models/copilot-fusion,
 https://docs.github.com/en/billing/concepts/product-billing/github-actions,

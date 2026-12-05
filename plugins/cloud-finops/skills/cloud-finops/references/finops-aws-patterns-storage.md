@@ -31,7 +31,7 @@ questions:
 
 ---
 
-## Storage Optimization Patterns (28)
+## Storage Optimization Patterns (29)
 
 **Overprovisioned Throughput In Efs**
 Service: AWS EFS | Type: Explanation
@@ -107,6 +107,7 @@ EBS volumes often remain significantly overprovisioned compared to the actual da
 - If the volume is attached to a running EC2 instance and can tolerate replacement, create a smaller volume of the same type and migrate the data
 - For volumes that cannot be replaced easily, plan to adjust provisioning defaults in AMIs, launch templates, or infrastructure-as-code going forward
 - Document sizing assumptions and consider automated checks to catch overprovisioning at creation time
+- A gp3 volume with more than 250 GB unused, or any io2 volume, can instead move in place to an Adaptive Volume, billed on stored data (see "Large Gp3 Or Io2 Volume With Unused Provisioned Space")
 
 **Suboptimal Lifecycle Policy For Small Files On An S3 Bucket**
 Service: AWS S3 | Type: Inefficient Configuration
@@ -195,6 +196,15 @@ Many environments continue using io1 volumes for high-performance workloads due 
 - Convert high-IOPS io1 volumes to io2 where supported
 - Update provisioning templates to default to io2 for performance-critical workloads
 - Validate application compatibility (typically no changes required)
+
+**Large Gp3 Or Io2 Volume With Unused Provisioned Space**
+Service: AWS EBS | Type: Modernization
+
+Since 30 November 2026, EBS Adaptive Volumes (gp3a and io2a) bill for the data stored on the volume, not the provisioned size, at the same per-GB rates as gp3 and io2, with a lower storage rate (up to 28% lower, per AWS) once the data on a volume passes 500 GB. TRIM is on by default, so blocks the operating system frees stop counting. Performance is billed apart and, unlike gp3, gp3a includes no baseline IOPS or throughput: every IOPS and MB/s is paid, from a 1,000 IOPS minimum, where gp3 includes 3,000 IOPS and 125 MB/s. The gp3a saving is therefore the unused provisioned space minus the performance gp3 gave for free, which can make a small or boot volume dearer. AWS recommends gp3a only for a volume with more than 250 GB of unused space, gp3 below that, and io2a in place of io2 for Provisioned IOPS workloads ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/ebs-adaptive-volumes/), [EBS pricing](https://aws.amazon.com/ebs/pricing/), both read 5 December 2026).
+
+- Find candidates with AWS Compute Optimizer, which flags volumes that would cost less on gp3a, or with OS-level disk usage
+- Model gp3a against gp3 volume by volume: stored GB at the tiered rate plus every IOPS and MB/s the workload needs, against provisioned GB with the gp3 baseline included
+- Switch with Elastic Volumes (gp3 to gp3a, io2 to io2a, no downtime), then track stored data with the `VolumeConsumedBytes` CloudWatch metric
 
 **Underutilized Provisioned Iops On An Ebs Volume**
 Service: AWS EBS | Type: Overprovisioned Resource

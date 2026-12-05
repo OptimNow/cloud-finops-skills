@@ -240,6 +240,18 @@ only needs a write line from that date (Gemini 4 rows of the pricing page, read
 14 November 2026; [release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)
 of 12, 18 and 23 November 2026, read 28 November 2026).
 
+**On the Gemini Developer API, Argon traffic becomes Carbon traffic on 15 December
+2026.** From that date Argon can no longer be selected in AI Studio, and every API
+request to `gemini-4-argon` is routed to `gemini-4-carbon` and billed at Carbon rates,
+which match Argon's on the Standard, Batch, Flex and Priority tiers. The unit rate holds
+but a request can cost more: Carbon can spend more thinking tokens on complex tasks,
+which raises output tokens and latency per request. Set `thinking_level`,
+`max_output_tokens` and client timeouts before the switch, and compare output tokens per
+request across it. The entry covers the Developer API only and says nothing about the
+Agent Platform (Vertex AI) endpoint, so check that model's page there separately
+([Gemini API changelog](https://aistudio.google.com/docs/changelog), entry of
+1 December 2026, read 5 December 2026).
+
 <!-- Maintainer note: remove this subsection after January 2027, once both windows have
 closed and the repricing has landed in actuals. -->
 
