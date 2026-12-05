@@ -12,6 +12,17 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
+## Unreleased
+
+### New and corrected content
+
+- **The companion pricing connector's page covers web search costs.** The OptimNow AI
+  Pricing Hub connector's `estimate-llm-cost` tool can now add web searches to a custom
+  token shape: searches per request, the input tokens one search adds and your own fee per
+  1,000 searches. Each cost line then carries the search fee and the result tokens. The
+  INSTALLATION page lists the three parameters and was re-read against server 0.16.1 on
+  5 December 2026. Nothing changes in the skill or in `cloud-finops-mcp`.
+
 ## 1.57.0 (5 December 2026)
 
 ### New and corrected content
