@@ -22,6 +22,15 @@ yet tagged.
   1,000 searches. Each cost line then carries the search fee and the result tokens. The
   INSTALLATION page lists the three parameters and was re-read against server 0.16.1 on
   5 December 2026. Nothing changes in the skill or in `cloud-finops-mcp`.
+- **AKS cost analysis prerequisites.** `finops-kubernetes.md` now says when the AKS cost
+  views exist at all: Standard or Premium tier, the add-on on every cluster, Enterprise
+  Agreement or Microsoft Customer Agreement subscriptions only (check with your partner
+  under CSP), and about 7,000 containers per cluster.
+- **When an Azure month is final.** `finops-azure-billing.md` explains that Azure closes a
+  billing period up to 72 hours after it ends, that charges can still change until the
+  fifth day, and what that means for when a chargeback run reads the month.
+- **Oracle Java licensing.** `finops-itam.md` adds that Java SE Universal Subscription is
+  counted on all employees and contractors' staff, whether or not they use Java.
 
 ## 1.57.0 (5 December 2026)
 

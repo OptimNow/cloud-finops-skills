@@ -124,9 +124,20 @@ GKE, EKS, and AKS all expose some level of native cost allocation:
   FOCUS-based pipeline joins it back from the CUR (see `finops-focus.md`).
   Sources: https://docs.aws.amazon.com/cur/latest/userguide/split-cost-allocation-data.html,
   https://aws.amazon.com/about-aws/whats-new/2025/09/split-cost-allocation-data-amazon-eks-nvidia-amd-gpu-trainium-inferentia-ec2
-- **AKS Cost Analysis** - per-namespace cost in Azure Cost Management.
-  Less granular than GKE or EKS native; OpenCost or Kubecost typically add
-  meaningful value on top.
+- **AKS Cost Analysis** - per-namespace and per-asset cost in Azure Cost
+  Management, built on OpenCost. Check the prerequisites before relying on
+  it: the cluster must run on the Standard or Premium tier, not Free; the
+  add-on is enabled cluster by cluster; and Microsoft documents the
+  Kubernetes cost views for Enterprise Agreement and Microsoft Customer
+  Agreement subscriptions only ("Other agreement types aren't supported").
+  For a subscription bought through a partner, confirm with the partner
+  first; practitioners report the views missing under CSP. The agent's
+  memory limit caps it at about 7,000 containers per cluster (Microsoft
+  figure, subject to change). Less granular than GKE or EKS native;
+  OpenCost or Kubecost typically add value on top.
+  Sources: https://learn.microsoft.com/en-us/azure/aks/cost-analysis,
+  https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/view-kubernetes-costs
+  (read 7 December 2026)
 
 **When to pick cloud-native:**
 - Single-cloud K8s estate where the native option is mature (GKE Cost
