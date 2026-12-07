@@ -62,6 +62,16 @@ tooling, build on scheduled exports to Azure Storage; the portal is for ad-hoc v
 
 Source for scope rules: https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-improved-exports
 
+**When an Azure month is final.** Open-month data is an estimate: tiered meters are
+estimated at the highest tier, and charges can be rerated until the invoice is issued.
+Azure closes a billing period typically up to 72 hours after it ends, and usage charges
+can still accrue and change until the fifth day after the period ends; the invoice is the
+final figure. A chargeback run should read the month after that point (some teams wait
+until day 7 as a margin), and a pipeline that archives month-to-date exports should not
+freeze a month earlier. Source:
+https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/understand-cost-mgt-data
+(read 7 December 2026).
+
 **FOCUS export support (April 2026):**
 - **Cost Management exports** support a **FOCUS 1.2 preview** dataset, with documented conformance gaps against the published 1.2 spec.
 - **FinOps Toolkit v12 / FinOps Hubs** ingest the preview and provide FOCUS 1.2-aligned analytics on top.
