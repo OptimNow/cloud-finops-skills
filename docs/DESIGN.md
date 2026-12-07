@@ -646,7 +646,9 @@ Three rules follow, and they outlive this feature:
    takes the AWS tool. The description is the only lever before loading, and it
    stands at 998 of 1,024 characters. A variant with a clause for this case was
    built and not measured (the harness account ran out of credit); it is the
-   open item in `docs/ROADMAP.md`.
+   open item in `docs/ROADMAP.md`. (Update 2026-12-07: the description was
+   rewritten and measured, at 904 characters since #426; the clause for
+   operational wordings is still not measured. See the lesson of that date.)
 2. **The connector cannot carry this rule.** The directory review of 6
    November 2026 removed a pointer at a tool outside the server, and the
    conformance test pins it (`FORBIDDEN_PHRASES`, `test_conformance.py`). On
@@ -788,6 +790,61 @@ file and a section exist and not that they are the right ones, and the AWS feed 
 pipeline reads returns fewer items in a window than the JSON API pages the routine
 reads, so an item can be missing from one circuit and present in the other for a
 reason that has nothing to do with filtering.
+
+### Skill loading, measured: the description was not the weak spot, the harness was (2026-12-07)
+
+The model sees only `name` and `description` before it loads the skill, and the
+description had grown into a catalogue of providers and domains. The question was
+whether users' own wordings ("our bill doubled", "is this worth it") load it less than
+wordings that name a product. Headless Claude Code 2.1.332 with Sonnet, the skill as a
+project skill beside five unrelated skills and Claude Code's built-in ones, one
+decision read per run (does the model call the skill), 60 questions written for the
+test: 40 the skill should answer in eight categories, 20 near misses that share
+vocabulary. Split 36 tuning / 24 held-out, 476 runs, 14.23 USD (harness and query set
+maintainer-local, `pipeline/probe-harness/trigger`).
+
+| Description | Tuning recall | Held-out recall | False triggers |
+|---|---|---|---|
+| Catalogue, 998 characters | 90% (65/72) | 100% (48/48) | 0 of 60 runs |
+| User questions first, 904 characters (#426) | 100% (48/48) | 100% (48/48) | 0 of 48 runs |
+
+Four rules follow.
+
+1. **A skill-path probe measures its own context first.** Four confounders were
+   found, none visible in the exit code. `--setting-sources project,local` still
+   loads `~/.claude/CLAUDE.md`, and the maintainer's names a FinOps role: set
+   `CLAUDE_CODE_DISABLE_CLAUDE_MDS=1`. A probe project inside the repository inherits
+   both repository CLAUDE.md files and a working directory named after the skill: put
+   it outside any repository. A `claude -p` started from a desktop-app session
+   inherits that session's variables (entrypoint, effort level, messaging socket):
+   strip every `CLAUDE*` and `MCP_*` variable. `git archive` on a Windows checkout
+   returns CRLF: pass `-c core.autocrlf=false`. Check with a question that asks the
+   model to quote any instruction file it holds (it must answer "NONE") and with the
+   first request's input tokens. The skill-path runs of 2026-11-10 (detection) and
+   2026-11-22 (renewal) had the first two confounders. Both favour loading, so their
+   positive loading counts are probably optimistic and the 0 of 8 of the operational
+   wordings stands.
+2. **Users' vocabulary was not the gap, in Claude Code.** Wordings with no provider,
+   product or domain term of the old description loaded in 91% of runs (68/75), those
+   with one in 100% (45/45). Non-native English, French, German and account-data
+   wordings loaded every time; the last runs against point 5 of the 2026-08-30
+   lesson, which was measured on claude.ai. The misses sat on three questions: a short
+   prepayment question with no technology word, an agent-cost question naming Claude
+   that Claude Code's built-in API skill took alone, and a licence-tier question.
+3. **A "Use when" sentence cost more than it bought.** Two other variants, one ending
+   on "Use when ..." and one written as question shapes, fixed the same three
+   questions and lost an account-data one: the model sent an Explore agent to search
+   the project for reservation data instead of loading the skill. The kept text
+   describes the user's questions and keeps the product nouns.
+4. **A held-out split at the ceiling can only catch a regression.** The old text
+   already loaded on every held-out question, so the gain is shown on the tuning
+   questions only. The next pass needs held-out wordings the current text misses, or
+   a skill list closer to an account with many plugins.
+
+Not measured: claude.ai (three hand probes after the first release that passes
+directory review), models other than Sonnet, operational wordings with an account
+connector present (open row in `docs/ROADMAP.md`), and the nouns the new text drops
+(listed in #426).
 
 ## Roadmap
 

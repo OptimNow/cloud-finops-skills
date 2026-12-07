@@ -454,13 +454,27 @@ model's choice to answer alone; the levers are the tool descriptions, within wha
 directory rule allows, and the plugin. Trigger to revisit: a second connector-alone
 pass that still shows P13 without a call.
 
+**Measured on 2026-12-07: in Claude Code the skill loads on users' own wordings; the
+description now leads with them (#426).** Headless Claude Code, Sonnet, 60 questions
+written for the test, 476 runs. The old 998-character catalogue loaded on 94% of
+should-trigger runs and on none of the near misses; wordings with no product or domain
+word loaded in 91% of runs. The new 904-character text, which opens on the questions
+users ask, loaded on all the tuning questions (90% before) and lost none of the
+held-out ones (100% for both, so that split could only show a regression). The lesson,
+and the four harness confounders that make earlier skill-path counts optimistic, are in
+`docs/DESIGN.md` (entry of 2026-12-07). **Open:** claude.ai was not measured. Trigger
+to revisit: the first release after #426 that passes directory review; then three hand
+probes on claude.ai in a fresh chat with memory off (a short prepayment question with
+no cloud word, an agent-cost question naming Claude, an account-data question on
+expiring reservations), each expected to load the skill.
+
 **Open: detection through a connected account (pilot 2026-11-10).** The rule, the
 reference section and the read-only guard shipped; the lesson and the numbers are in
 `docs/DESIGN.md`. What the pilot did not settle, each with its trigger:
 
 | Not covered | Why | Trigger |
 |---|---|---|
-| The skill does not load on an operational wording ("use the connector to...", "delete the...": 0 natural runs of 8) | The description is the only lever before loading and has 26 characters left | The harness account has credit again: run the built variant (nine runs, D2 to D4, three each) and decide on the trade against the words it displaces |
+| The skill does not load on an operational wording ("use the connector to...", "delete the...": 0 natural runs of 8) | The description is the only lever before loading; it has 120 characters left since #426 (904 of 1,024) | Add the clause to the 904-character text and run D2 to D4 three times each, with the context fixes of the DESIGN lesson of 2026-12-07 (instruction files off, project outside the repository, parent session variables stripped) |
 | The delete order with the skill loaded | One run only (no delete) | Same session: three more runs once loading can be forced reliably |
 | SQL detections (CUR 2.0, FOCUS, BigQuery export) through a query engine | The test account has a billing export and no table over it | A test account with Athena over CUR 2.0, or a user report |
 | Azure and Google Cloud connectors | Only AWS's MCP server was run | A test subscription or project with a connector, or a user report; the rules are written without a vendor name so the section should hold |
