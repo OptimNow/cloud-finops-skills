@@ -32,6 +32,25 @@ yet tagged.
 - **Oracle Java licensing.** `finops-itam.md` adds that Java SE Universal Subscription is
   counted on all employees and contractors' staff, whether or not they use Java.
 
+### Install and listings
+
+- **The skill's description leads with the questions people ask.** Claude decides
+  whether to load the skill from its name and description alone. The description now
+  opens on the questions users ask about technology spend (why a bill rose, whether a
+  commitment is worth it, what an AI workload will cost, where the waste is, how to
+  split shared costs, how to report to finance), then lists the domains, in 904
+  characters instead of 998. Measured in Claude Code with Sonnet on 60 test questions:
+  it loads on the questions the old text missed and loses none of the others. claude.ai
+  is checked by hand after the next release (#426).
+
+### For maintainers
+
+- **Skill-path probes now run in a clean context.** A headless probe still loaded the
+  maintainer's own `~/.claude/CLAUDE.md`, the repository's CLAUDE.md files and the
+  desktop session's variables, all of which push the model towards the skill. The fixes
+  and the measurement are in `docs/DESIGN.md` (lesson of 7 December 2026); earlier
+  skill-path loading counts are probably optimistic.
+
 ## 1.57.0 (5 December 2026)
 
 ### New and corrected content
