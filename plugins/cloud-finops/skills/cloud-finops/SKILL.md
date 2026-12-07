@@ -1,19 +1,17 @@
 ---
 name: cloud-finops
 description: >
-  Expert FinOps guidance for cloud, AI, and SaaS technology spend. Covers AI cost
-  management, agentic FinOps, GenAI capacity planning, self-hosted vs managed inference,
-  Anthropic billing, open-weight vendor APIs (DeepSeek, Qwen, Kimi, GLM), AWS (EC2,
-  Bedrock, SageMaker, Savings Plans, CUR), Azure (reservations, AHB, OpenAI PTUs), GCP
-  (Vertex AI, BigQuery), OCI, on-prem and hybrid, Kubernetes cost allocation, data
-  platforms (Databricks, Fabric F-SKUs, Snowflake), tagging governance, SaaS management
-  (SAM, shadow IT), AI coding tools (Cursor, Claude Code, Copilot, Codex), ITAM,
-  allocation, showback, chargeback, anomaly management, KPIs and benchmarking,
-  forecasting, waste detection playbooks, workload onboarding and M&A, and GreenOps
-  (cloud carbon, CSRD). Use for any technology cost or waste question in your estate -
-  expiring commitments or RIs, NAT gateway bills, idle VMs, snapshot sprawl - and for
-  commitment sizing, rightsizing, or connecting spend to business value. Built by
-  OptimNow.
+  Answers the questions people ask about technology spend: why a cloud bill rose and
+  what drove it; whether a reservation, savings plan or one- or three-year commitment is
+  worth it and how much to commit; what an AI workload, agent or model API will cost and
+  how to lower token spend; where the waste is (idle VMs, NAT gateways, snapshots,
+  over-provisioned clusters); how to split shared costs between teams; how to report
+  spend and forecasts to finance. Covers AWS (EC2, Bedrock, SageMaker, Savings Plans,
+  CUR), Azure (reservations, AHB, OpenAI PTUs), Google Cloud (Vertex AI, BigQuery), OCI,
+  on-prem; Anthropic and open-weight model APIs, self-hosted inference, GPUs;
+  Kubernetes; Databricks, Snowflake, Fabric; SaaS, ITAM, shadow IT, AI coding tools
+  (Copilot, Cursor, Claude Code); tagging, allocation, showback, chargeback, anomalies,
+  KPIs, rightsizing, M&A, GreenOps (carbon, CSRD). Built by OptimNow.
 ---
 
 # FinOps - Expert Guidance
