@@ -39,6 +39,7 @@
 #   plugins/cloud-finops/skills/cloud-finops/references/*.md
 #   plugins/cloud-finops/skills/cloud-finops/playbooks/*.md (README included)
 #   plugins/cloud-finops/skills/cloud-finops/SKILL.md and POWER.md
+#   plugins/cloud-finops/skills/<entry-point>/*.md (the skills beside cloud-finops)
 #
 # Usage:
 #   ./scripts/check-style.sh    Report every finding; exit 1 if any.
@@ -114,6 +115,9 @@ for name in ("SKILL.md", "POWER.md"):
     p = skill_dir / name
     if p.exists():
         files.append(p)
+# The entry-point skills beside cloud-finops (bill-review, commitment-check, ...):
+# every markdown file in each sibling skill folder.
+files += sorted(p for p in skill_dir.parent.glob("*/*.md") if p.parent != skill_dir)
 
 if not files:
     print(f"FAIL: no content files found under {skill_dir}", file=sys.stderr)

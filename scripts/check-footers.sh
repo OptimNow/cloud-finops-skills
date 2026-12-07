@@ -26,6 +26,7 @@
 #                                          the same Playbook footer)
 #   plugins/cloud-finops/skills/cloud-finops/SKILL.md          (entry point, same footer shape)
 #   plugins/cloud-finops/skills/cloud-finops/POWER.md          (ditto)
+#   plugins/cloud-finops/skills/<entry-point>/*.md             (the skills beside cloud-finops)
 #
 # What it does NOT check: that the footer text is byte-identical across files,
 # that the licence URL resolves, or anything about the body above the footer.
@@ -64,6 +65,12 @@ done
 for f in "$SKILL_DIR/SKILL.md" "$SKILL_DIR/POWER.md"; do
   [[ -f "$f" ]] && files+=("$f")
 done
+# The entry-point skills beside cloud-finops: every markdown file in each sibling
+# skill folder carries the same footer.
+while IFS= read -r f; do
+  files+=("$f")
+done < <(find "$(dirname "$SKILL_DIR")" -mindepth 2 -maxdepth 2 -name '*.md' -type f \
+           -not -path "$SKILL_DIR/*" | LC_ALL=C sort)
 
 if [[ ${#files[@]} -eq 0 ]]; then
   echo "FAIL: no content files found under $SKILL_DIR - update this script." >&2
