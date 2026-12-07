@@ -1,0 +1,33 @@
+name: Doc follows change
+
+# A pull request that edits a workflow or a guard script also edits CLAUDE.md or
+# docs/DESIGN.md, or says why not with a "no-doc: <reason>" line in its
+# description (scripts/check-doc-follows-change.sh, docs/DESIGN.md "Lessons
+# learned", entry of 2026-12-07). It is its own workflow rather than a step of
+# ci.yml so that editing the description re-runs this check alone.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  doc-follows-change:
+    name: Workflow or guard change carries its doc
+    runs-on: ubuntu-latest
+    steps:
+      # The pull request is checked out as its merge commit; depth 2 brings its
+      # first parent, the base branch, so HEAD^1..HEAD is exactly the change.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 2
+
+      # The description reaches the script through the environment, never
+      # through the command line, so its text is never run as shell.
+      - name: Workflow or guard change also edits CLAUDE.md or docs/DESIGN.md
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: bash scripts/check-doc-follows-change.sh HEAD^1

@@ -50,6 +50,11 @@ yet tagged.
   desktop session's variables, all of which push the model towards the skill. The fixes
   and the measurement are in `docs/DESIGN.md` (lesson of 7 December 2026); earlier
   skill-path loading counts are probably optimistic.
+- **A pull request that changes a workflow or a guard script carries its documentation.**
+  The new `doc-follows-change` check fails when such a change edits neither CLAUDE.md nor
+  `docs/DESIGN.md`; a line `no-doc: <reason>` in the description lets a change through
+  that needs no documentation. Why, and what thirty days of sessions showed, is in
+  `docs/DESIGN.md` (lesson of 7 December 2026, transcript review).
 
 ## 1.57.0 (5 December 2026)
 

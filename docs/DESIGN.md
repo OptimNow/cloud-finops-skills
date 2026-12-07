@@ -846,6 +846,39 @@ directory review), models other than Sonnet, operational wordings with an accoun
 connector present (open row in `docs/ROADMAP.md`), and the nouns the new text drops
 (listed in #426).
 
+### Thirty days of session transcripts: what the maintainer had to repeat (2026-12-07)
+
+The Claude Code transcripts of this repository from 7 November to 7 December 2026 were
+read in full: 34 local sessions (cloud sessions are not stored on the laptop), 327
+messages from the maintainer, about 6,900 tool calls. The question was which
+corrections came back more than twice, which commands kept failing, and which sessions
+cost the most. The script is maintainer-local (`pipeline/transcript-review/`), so the
+same reading can be repeated.
+
+| What came back | Times | What was done |
+|---|---|---|
+| Writes from a worktree into the main checkout's `pipeline/`, refused by the isolation hook, then a request to copy the files by hand | 6 refusals in 4 sessions, 3 requests | Rule in CLAUDE.md: write in the worktree, end with the `Copy-Item` command. A memory note existed from 14 November and did not stop the refusal of 22 November or the missing command of 7 December |
+| Windows scheduled tasks created, changed or only listed by the agent, refused by the auto-mode classifier | 4 in 3 sessions, one of them a retry by another route classed as a bypass | Rule in CLAUDE.md: the maintainer's, give the command |
+| A request at the end of a session to bring CLAUDE.md up to date with what it changed | 4 between 10 and 12 November | `scripts/check-doc-follows-change.sh`, its own workflow: CLAUDE.md already said where a decision goes, not when, and that was not applied unasked |
+| A file body (script, Markdown, pull request text) inlined in a Bash heredoc, failing with `unexpected EOF while looking for matching` | 12 in 8 sessions, commands of 68 to 515 lines | A rule in the maintainer's user-level CLAUDE.md, since it holds for every repository on the laptop: write the file, then run it |
+| "Explain what you did", "I do not understand the question" | 9 in 7 sessions | A user-level rule: a question names what is at stake and what each answer changes, without file, rule or pull request names |
+
+Three findings did not need a rule. `gh pr merge` was refused to the agent three
+times; since 4 December the agent hands the maintainer the command and it has worked
+each time. Remote branches the maintainer asked to delete were already deleted by the
+repository setting `delete_branch_on_merge`. The browser's limit of 25 actions per
+batch and relative paths after a `cd` each cost one call and say so in their error.
+
+Cost, at public API list prices: about 1,130 USD over the 30 days. One session of five
+days and about fifteen subjects took 38% of it, at a median context of about 414,000
+tokens per call against 110,000 to 150,000 when a session starts; Fable models took 76%;
+read-only verification sub-agents ran on the most expensive model of the session. A
+subject that has nothing to do with the open one belongs in a new session.
+
+The check was replayed on the 112 commits of `main` in the window: one would have
+failed, the move of the pinned actions to Node.js 24 (#403), which is what the
+`no-doc:` line is for.
+
 ## Roadmap
 
 Moved to [`docs/ROADMAP.md`](ROADMAP.md): deliberately-deferred work, the reasoning
