@@ -239,7 +239,12 @@ cloud-finops-skills/
 │                             - all twenty-seven run by the `CI` workflow, and
 │                             check-marketplace-version additionally has its
 │                             own path-filtered `marketplace-version-check`
-│                             workflow. Two scripts are not CI guards:
+│                             workflow. check-doc-follows-change runs in its
+│                             own `doc-follows-change` workflow, on pull
+│                             requests only: a change to a workflow or a
+│                             guard also edits CLAUDE.md or docs/DESIGN.md,
+│                             or the description says `no-doc:` and why.
+│                             Two scripts are not CI guards:
 │                             check-hosted-connector.py calls the hosted
 │                             connector and compares its version and its two
 │                             catalogues with a checkout; the release chain and

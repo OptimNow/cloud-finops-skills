@@ -39,7 +39,11 @@ Full annotated tree, every reference file, CI-gated: [`docs/STRUCTURE.md`](docs/
 - `docs/` - `DESIGN.md` (rules, checklist), `ROADMAP.md`, `CONCEPTS.md`, `OVERLAYS.md`, `STRUCTURE.md`
 - Root: `INSTALLATION.md`, `README.md`, `llms.txt`, `DEPENDENCIES.md`, `CHANGELOG.md`
 - `pipeline/` - gitignored and private: the content pipeline, the probe battery and its harnesses, and
-  `provenance-check/`, which tells whether a third-party connector or skill reuses this library with credit
+  `provenance-check/`, which tells whether a third-party connector or skill reuses this library with credit.
+  It exists only in the main checkout, and a hook refuses writes there from a worktree: write in the
+  worktree's own `pipeline/`, then end with the one-line PowerShell `Copy-Item` command that moves the files
+- The laptop's Windows scheduled tasks (the Saturday scan of `pipeline/`) are the maintainer's: never create,
+  change or list them yourself; give the PowerShell command and read the output pasted back
 
 ---
 
