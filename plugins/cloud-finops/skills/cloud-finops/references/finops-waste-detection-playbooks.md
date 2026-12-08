@@ -372,6 +372,13 @@ ORDER BY estimated_monthly_savings DESC;
   stabilise.
 - **Ignoring volume-type modernisation**. gp2 → gp3 is the cheapest
   optimisation in most accounts; there is rarely a reason not to do it.
+- **Resizing an IaC-managed resource in the console**. The next plan or
+  apply treats the change as drift and restores the declared size, so the
+  saving disappears without anyone deciding it. Make the change in the
+  module or variable, through the owning team's pull request, and count
+  the saving only once it has survived a deployment. Source: HashiCorp,
+  [Manage resource drift](https://developer.hashicorp.com/terraform/tutorials/state/resource-drift)
+  (read 8 December 2026).
 
 ---
 

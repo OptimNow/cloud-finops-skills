@@ -16,6 +16,13 @@ yet tagged.
 
 ### New and corrected content
 
+- **DynamoDB item-size rounding.** `finops-aws-patterns-databases.md` explains that
+  DynamoDB rounds every write up to the next 1 KB and every read to the next 4 KB,
+  counts attribute names in the item size and charges each affected global secondary
+  index its own writes, so an item a few bytes over 1 KB costs twice as much to write.
+- **Right-sizing through infrastructure as code.** `finops-waste-detection-playbooks.md`
+  adds an anti-pattern: a console resize of a resource managed by Terraform or similar is
+  drift, and the next deployment puts the old size back, so make the change in the code.
 - **The companion pricing connector's page covers web search costs.** The OptimNow AI
   Pricing Hub connector's `estimate-llm-cost` tool can now add web searches to a custom
   token shape: searches per request, the input tokens one search adds and your own fee per

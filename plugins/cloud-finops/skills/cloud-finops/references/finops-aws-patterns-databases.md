@@ -394,6 +394,24 @@ uncompressed size of the source files. Sources:
 and the [DynamoDB on-demand pricing page](https://aws.amazon.com/dynamodb/pricing/on-demand/)
 (both read 15 November 2026); rates are on the pricing page.
 
+## DynamoDB bills item size in steps, not bytes
+
+A write is rounded up to the next 1 KB and a read to the next 4 KB (half for an
+eventually consistent read); transactional reads and writes cost twice the units. Item
+size counts attribute names as well as values. UpdateItem is charged on the larger of
+the item before and after the update, whatever attributes it changed, and each global
+secondary index the write affects is charged its own write units on the size of its
+entry, two when an index key changes. An item that grows from 1,020 to 1,030 bytes
+therefore doubles its write cost, and a put on a table with three affected indexes
+consumes up to four times the table's own write units. Before buying capacity or
+reserved capacity, compare the average item size with the 1 KB boundary: short
+attribute names, compact formats, and KEYS_ONLY or INCLUDE projections are design
+changes that lower every future write. Sources: DynamoDB developer guide,
+[read and write operations](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/read-write-operations.html),
+[item sizes and formats](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/CapacityUnitCalculations.html)
+and [global secondary indexes](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GSI.html)
+(read 8 December 2026).
+
 ---
 
 ## Databases Optimization Patterns (33)
