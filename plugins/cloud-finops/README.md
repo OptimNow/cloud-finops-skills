@@ -7,6 +7,35 @@ money is wasted, how to commit, allocate and forecast, and how to run the practi
 It is written from enterprise delivery experience, aligned with the FinOps Foundation
 framework, and updated weekly from the providers' own documentation.
 
+## Start here
+
+Four entry points each do one job. In claude.ai chat and in Cowork, type `/` in the
+message box, or select **+**, and pick one. In Claude Code, type
+`/cloud-finops:bill-review` (or the other names), or ask for it by name.
+
+- **bill-review.** Paste or attach a cost export (AWS Cost Explorer or CUR, Azure Cost
+  Management, a GCP billing export, or a FOCUS file) and get the three main cost
+  drivers, the likely waste and the next steps. It works on what you paste and never
+  asks for access to your account; mask account numbers and resource names before
+  pasting. With no export at hand, it offers a synthetic sample bill.
+- **commitment-check.** A few questions about your usage, then whether to buy a
+  reservation, Savings Plan or committed use discount, how much, for which term, and
+  what to check first.
+- **ai-cost-estimate.** Describe an AI workload (an agent, a chatbot, a batch job) and
+  get a monthly estimate with the arithmetic, the assumptions and the levers that lower
+  it.
+- **where-to-start.** Five questions that place your FinOps maturity, then the first
+  three workstreams.
+
+Or paste one of these as it is:
+
+- *"Our cloud bill grew faster than revenue this year. Which three decisions should I
+  ask my team to bring me?"*
+- *"Half of our spend has no owner tag. How do we reach an allocation finance will
+  accept before the next budget cycle?"*
+- *"Our Kubernetes clusters use a third of the CPU they request. Where do I start to
+  bring the bill down without risk to production?"*
+
 ## Who it is for
 
 You do not need to know the vocabulary. Ask the question the way you would ask a
@@ -47,7 +76,9 @@ answer that used the library took it from the plugin.
 
 ## What the plugin contains
 
-Text files only, under `skills/cloud-finops/`:
+Text files only, under `skills/`. Each of the four entry points above is one short
+`SKILL.md` that loads the main skill and names the guides it needs; `bill-review` also
+holds `sample-bill.md`, a synthetic bill. The main skill, under `skills/cloud-finops/`:
 
 - `SKILL.md`, the entry point: how to reason about a cost question, which guide answers
   which topic, and the rule on price figures (mechanics are durable, absolute prices

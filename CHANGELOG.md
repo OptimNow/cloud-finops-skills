@@ -23,6 +23,17 @@ yet tagged.
 - **Right-sizing through infrastructure as code.** `finops-waste-detection-playbooks.md`
   adds an anti-pattern: a console resize of a resource managed by Terraform or similar is
   drift, and the next deployment puts the old size back, so make the change in the code.
+- **Four entry points in the "/" menu.** Beside the main skill, the plugin now carries
+  four short task skills that show up as jobs to pick: `bill-review` (paste or attach a
+  bill export and get the three main cost drivers, the likely waste and next steps; a
+  synthetic sample bill is included for a first try), `commitment-check` (whether to buy
+  a reservation, Savings Plan or committed use discount, how much and for which term),
+  `ai-cost-estimate` (the monthly cost of an AI workload, with the arithmetic shown) and
+  `where-to-start` (five questions, a maturity reading and the first three workstreams).
+  Each one loads the main skill and the guides it names; none adds a mechanic or a price.
+  In Claude Code they are `/cloud-finops:bill-review` and so on. On claude.ai they arrive
+  with the next plugin version the directory accepts. The installer and the other tool
+  integrations do not carry them yet.
 - **The companion pricing connector's page covers web search costs.** The OptimNow AI
   Pricing Hub connector's `estimate-llm-cost` tool can now add web searches to a custom
   token shape: searches per request, the input tokens one search adds and your own fee per
@@ -62,6 +73,10 @@ yet tagged.
   `docs/DESIGN.md`; a line `no-doc: <reason>` in the description lets a change through
   that needs no documentation. Why, and what thirty days of sessions showed, is in
   `docs/DESIGN.md` (lesson of 7 December 2026, transcript review).
+- **The checks cover the entry-point skills.** The style, footer and size checks read the
+  four new skill folders too, and `check-docs-drift.sh` fails when an entry-point skill
+  names a reference or playbook that no longer exists, or is missing from the
+  `docs/STRUCTURE.md` tree.
 
 ## 1.57.0 (5 December 2026)
 

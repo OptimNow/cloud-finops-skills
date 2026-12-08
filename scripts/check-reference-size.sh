@@ -42,6 +42,9 @@ CHARS_PER_TOKEN = 4
 
 budgets = [
     ("SKILL.md", [skill / "SKILL.md"], 6_000, 8_000),
+    # Entry-point skills beside cloud-finops: each file loads whole, like SKILL.md.
+    ("entry-point skill", sorted(p for p in skill.parent.glob("*/*.md") if p.parent != skill),
+     6_000, 8_000),
     ("reference", sorted((skill / "references").glob("*.md")), 15_000, 30_000),
     ("playbook", sorted((skill / "playbooks").glob("*.md")), 15_000, 30_000),
 ]

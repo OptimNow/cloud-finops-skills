@@ -1297,6 +1297,29 @@ from how the directory works:
   the cloud half grows fastest. The choice between a size budget that each content
   batch keeps, a split, and a reviewer on each version waits on Anthropic's answer
   about that budget.
+- **Entry-point skills (decision of 2026-12-07).** Four task skills sit beside
+  `cloud-finops`: `bill-review`, `commitment-check`, `ai-cost-estimate` and
+  `where-to-start`, so the "/" menu in chat and Cowork offers four jobs instead of one
+  name. Reason: the measurement of the same day (lesson "Skill loading, measured")
+  found Claude Code loads `cloud-finops` on nearly every cost question, so what is left
+  is the user who does not know what to ask. A task skill loads `cloud-finops` and
+  names the references and playbooks it needs; it restates no mechanic, quotes no
+  price and names no service, and `check-docs-drift.sh` fails when a path it names is
+  gone. Frontmatter is `name` and `description` only: a claude.ai upload rejects any
+  key outside `allowed-tools`, `compatibility`, `description`, `license`, `metadata`
+  and `name`, so the Claude Code fields `disable-model-invocation` and
+  `user-invocable` cannot make a task skill menu-only, and its description competes
+  with the main one for every question. A body writes USD, not a dollar sign (`$5`
+  can be read as an argument). A description must not say what the skills cannot
+  see: with "Works on what you share, never on your account." in `bill-review`'s,
+  Claude Code loaded nothing in 6 of 7 runs of a test question asking which of the
+  user's own resources lack an owner tag, and searched the project for data instead
+  (7 of 7 loads without the task skills); without the sentence, 3 of 5. Tested in headless Claude Code with Sonnet:
+  each skill did its job in 15 of 15 runs and `bill-review` found every planted
+  finding; with the five skills present, the 60 loading questions loaded a skill of
+  the family on 39 of 40 cost questions and on none of 17 near-miss runs (bar: 94% and
+  0; `cloud-finops` alone: 100% and 0). Harness maintainer-local,
+  `pipeline/probe-harness/entry-points`.
 
 ---
 
