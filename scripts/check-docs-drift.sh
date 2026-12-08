@@ -13,11 +13,13 @@
 # to drift, and it is intentionally not checked. If AGENTS.md ever starts
 # listing individual reference files, extend this script to cover it.
 #
-# Three checks, the first two mirroring check-llms-txt.sh:
+# Four checks, the first two mirroring check-llms-txt.sh:
 #   1. Every plugins/cloud-finops/skills/cloud-finops/references/*.md appears in the docs/STRUCTURE.md tree.
 #   2. Every reference filename in that tree block exists on disk.
 #   3. Every plugins/cloud-finops/skills/cloud-finops/playbooks/*.md appears in the catalogue table
 #      of playbooks/README.md, and every catalogue entry exists on disk.
+#   4. Every reference or playbook path named in an entry-point skill beside
+#      cloud-finops exists, and each entry-point folder is in the tree.
 #
 # Check 3 exists because SKILL.md and POWER.md carry representative examples
 # only and defer to playbooks/README.md "for the full list". That deferral was
@@ -123,3 +125,35 @@ if [[ $errors -gt 0 ]]; then
   exit 1
 fi
 echo "OK: $PB_README catalogues all $pb_count playbooks, no stale entries."
+
+# ---- Check 4: entry-point skills ---------------------------------------------
+# The task skills beside cloud-finops (bill-review, commitment-check, ...) hold no
+# mechanics of their own: each names the references and playbooks it loads, as
+# `references/<name>.md` or `playbooks/<name>.md`, relative to the cloud-finops
+# folder. A renamed or removed file would leave the skill pointing at nothing and
+# nothing else would notice, so every named path must exist, and every entry-point
+# folder must appear in the docs/STRUCTURE.md tree.
+SKILL_DIR="plugins/cloud-finops/skills/cloud-finops"
+ep_count=0
+for skill in plugins/cloud-finops/skills/*/SKILL.md; do
+  dir="$(dirname "$skill")"
+  [[ "$dir" == "$SKILL_DIR" ]] && continue
+  ep_count=$((ep_count + 1))
+  name="$(basename "$dir")"
+  grep -qF "$name/" "$TREE_DOC" || {
+    echo "MISSING: entry-point skill $name is not in the $TREE_DOC tree" >&2
+    errors=$((errors + 1))
+  }
+  while IFS= read -r path; do
+    [[ -f "$SKILL_DIR/$path" ]] || {
+      echo "STALE: $skill names $path, which does not exist under $SKILL_DIR" >&2
+      errors=$((errors + 1))
+    }
+  done < <(grep -oE '`(references|playbooks)/[A-Za-z0-9._-]+\.md`' "$skill" | tr -d '`' | sort -u)
+done
+
+if [[ $errors -gt 0 ]]; then
+  echo "FAIL: $errors entry-point skill error(s). Fix the path or the $TREE_DOC tree." >&2
+  exit 1
+fi
+echo "OK: $ep_count entry-point skills, every named reference and playbook exists."

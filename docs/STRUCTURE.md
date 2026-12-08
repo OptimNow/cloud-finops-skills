@@ -160,6 +160,16 @@ cloud-finops-skills/
 │                                Anti-pattern/See also format) +
 │                                README.md index. RAG-friendly chunks routed from
 │                                SKILL.md / POWER.md "named waste pattern" rows
+├── plugins/cloud-finops/skills/<entry-point>/  <- Four task skills beside the main one,
+│   │                            shown as jobs in the "/" menu. Each SKILL.md loads
+│   │                            cloud-finops and names the references and playbooks
+│   │                            it needs; it restates no mechanic. Paths it names are
+│   │                            checked by scripts/check-docs-drift.sh
+│   ├── bill-review/SKILL.md       <- Pasted bill to top three drivers, likely waste, next steps
+│   ├── bill-review/sample-bill.md <- Synthetic FOCUS bill for a first try (three planted findings)
+│   ├── commitment-check/SKILL.md  <- Commit or not, how much, which term
+│   ├── ai-cost-estimate/SKILL.md  <- Monthly cost of an AI workload, with the arithmetic shown
+│   └── where-to-start/SKILL.md    <- Five questions, maturity, first three workstreams
 ├── mcp_server/            <- `cloud-finops-mcp` PyPI package (seven MCP tools:
 │                             faceted retrieval over references + playbooks,
 │                             and get_live_figures, the one open-world tool,

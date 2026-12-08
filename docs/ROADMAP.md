@@ -539,6 +539,15 @@ longer frontmatter block, since the `description` field was banned for rendering
 
 ## Planned distribution
 
+- **The four entry-point skills outside Claude (added 2026-12-07).** `bill-review`,
+  `commitment-check`, `ai-cost-estimate` and `where-to-start` ship in the plugin only,
+  so they reach the Claude directory and the `cloud-finops@optimnow` install. The
+  cross-tool installer reads `plugins/cloud-finops/skills/cloud-finops/` alone, and the Kiro power, the
+  Cursor rules and the grouped ChatGPT and Gemini bundles do not carry them. Each
+  tool would need its own form: a prompt file, a rule or a section of the grouped
+  instructions. Trigger: the manual checks on claude.ai show people start from the
+  "/" menu, or someone asks for them in another tool.
+
 - **A live feed for the "what changed" digest (phase 2, deferred 2026-11-10).** The
   digest ships as a reference: current at merge on the Claude directory plugin, at the
   tagged release on the connector, the package and the marketplace install. A live
