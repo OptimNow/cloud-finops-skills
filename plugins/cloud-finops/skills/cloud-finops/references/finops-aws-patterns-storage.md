@@ -169,6 +169,7 @@ While moving objects to colder storage classes like Glacier or Infrequent Access
 - Use S3 Storage Lens or CUR data to analyse per-object or per-prefix access frequency before applying lifecycle transitions
 - Apply intelligent-tiering selectively where access patterns are unpredictable
 - Avoid bulk transitions to IA or Glacier for data with unclear or variable access characteristics
+- Count the restore, not only the retrieval fee: a restore from Glacier Flexible Retrieval or Deep Archive creates a temporary copy for the number of days you set, and you pay for the copy and the archived object together for that time; a permanent copy needs a separate copy operation. Objects in the Intelligent-Tiering Archive Access and Deep Archive Access tiers move back to Frequent Access instead, with no retrieval charge for Standard or Bulk restores ([Restoring an archived object](https://docs.aws.amazon.com/AmazonS3/latest/userguide/restoring-objects.html), read 9 December 2026)
 
 **Unexpired Non Current Object Versions In S3**
 Service: AWS S3 | Type: Missing Lifecycle Policy

@@ -224,6 +224,18 @@ Choosing the denominator is the actual work:
   with the capacity tier, the TCO model or the unit of compute; open with the
   unit the room already counts.
 
+**A middle layer needs no business data.** Between efficiency KPIs (share of
+gp2, snapshot age) and business unit cost sits infrastructure unit cost: cost
+divided by usage for one usage family, such as cost per GB-month stored or per
+normalised instance hour. On AWS, CUR 2.0 carries
+`line_item_normalized_usage_amount`, usage multiplied by the size-flexible
+normalisation factor, so hours of different sizes in one EC2 or RDS family add
+up ([CUR 2.0 line item columns](https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-cur2-line-item.html),
+read 9 December 2026). A business unit cost that moves can be traced to this
+layer before anyone asks Product for a denominator, and the blended-rate caveat
+below applies to it. Layering after Yuriy (AWS Cloud Intelligence Dashboards),
+FinOps Weekly podcast, March 2025.
+
 **Pricing a feature that is code, not a resource.** Resource-level allocation stops at
 the service: a feature that changes behaviour inside shared, monolithic services has
 no resource of its own to tag. Meta's product teams price it from data they already

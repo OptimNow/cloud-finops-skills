@@ -72,15 +72,21 @@ aws ec2 describe-volumes \
 1. Convert every gp2 volume at or under 1,000 GB:
    `aws ec2 modify-volume --volume-id vol-XXXX --volume-type gp3`.
    The volume stays attached and serving IO throughout; the state is
-   visible in `describe-volumes-modifications`. One modification per
-   volume per 6 hours, so batch scripts should tolerate the cooldown.
-2. For gp2 volumes **over 1,000 GB**, match performance before
-   converting: their gp2 baseline exceeds 3,000 IOPS (3 IOPS/GB), so
-   set `--iops` to the current baseline and `--throughput` if the
-   workload is sequential (gp2 reaches 250 MB/s on large volumes; gp3
-   defaults to 125). Provisioned extra IOPS and throughput carry their
-   own small per-unit rates - the conversion usually still wins, but
+   visible in `describe-volumes-modifications`. Each modification must
+   reach `completed` before the next one starts, and a volume accepts at
+   most four modifications in a rolling 24 hours. A 1 TiB volume can
+   take up to six hours to finish, so batch scripts should poll
+   `describe-volumes-modifications` rather than assume a fixed wait.
+2. For gp2 volumes **over 1,000 GB**, decide the performance instead of
+   inheriting it. With no `--iops` or `--throughput`, EBS provisions the
+   higher of the source gp2 performance (3 IOPS/GB, up to 250 MB/s on
+   large volumes) and the gp3 baseline (3,000 IOPS, 125 MB/s), and every
+   IOPS and MB/s above the baseline is billed at its own per-unit rate.
+   Read the CloudWatch volume metrics and set lower values only where the
+   workload does not use them. The conversion usually still wins, but
    compute it rather than assume it.
+   Source: [Modify an EBS volume using Elastic Volumes](https://docs.aws.amazon.com/ebs/latest/userguide/ebs-modify-volume.html),
+   read 9 December 2026.
 3. Fix the source: change `gp2` to `gp3` in launch templates,
    CloudFormation/Terraform defaults, and AMI build pipelines, or the
    fleet regrows.
@@ -89,11 +95,11 @@ aws ec2 describe-volumes \
 
 ## Anti-pattern
 
-- Blind-converting > 1,000 GB volumes without setting IOPS and
-  throughput. The volume lands on gp3 baseline (3,000 / 125) and a
-  database that was quietly using its 9,000-IOPS gp2 baseline slows
-  down - the saving gets blamed for an incident it did not need to
-  cause.
+- Assuming a blind conversion of a volume over 1,000 GB saves the full
+  per-GB difference. EBS keeps the gp2 performance and bills the IOPS
+  and throughput above the gp3 baseline, so the saving is smaller than
+  the per-GB comparison suggests. The conversion no longer slows the
+  volume down; it is the cost model that misleads.
 - Converting io1/io2 volumes with the same script "while at it".
   Provisioned-IOPS volumes exist for latency-sensitive workloads;
   their migration is a rightsizing decision, not a default.
