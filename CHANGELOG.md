@@ -16,6 +16,21 @@ yet tagged.
 
 ### New and corrected content
 
+- **gp2 to gp3 conversion, two corrections.** `playbooks/aws-gp2-to-gp3.md` now says
+  that a volume accepts up to four modifications in a rolling 24 hours, each finishing
+  before the next, instead of one every six hours. A gp2 volume converted without IOPS or
+  throughput values keeps its gp2 performance rather than dropping to the gp3 baseline,
+  so the risk of a blind conversion of a large volume is paying for that performance,
+  not a slowdown.
+- **S3 archive restores bill twice for a while.** `finops-aws-patterns-storage.md` adds
+  that a Glacier Flexible Retrieval or Deep Archive restore creates a temporary copy, for
+  the number of days you set, billed alongside the archived object.
+- **Infrastructure unit cost.** `finops-kpis-benchmarking.md` names the layer between
+  efficiency KPIs and business unit cost (cost per GB-month, per normalised instance
+  hour), which needs only billing data.
+- **Compute Optimizer and GPU instances.** `playbooks/aws-gpu-instance-oversized.md`
+  explains that Compute Optimizer analyses the CloudWatch agent's NVIDIA metrics only
+  when they carry the `InstanceId` and `index` dimensions.
 - **DynamoDB item-size rounding.** `finops-aws-patterns-databases.md` explains that
   DynamoDB rounds every write up to the next 1 KB and every read to the next 4 KB,
   counts attribute names in the item size and charges each affected global secondary

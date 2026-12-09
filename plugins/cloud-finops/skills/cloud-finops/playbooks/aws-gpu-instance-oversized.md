@@ -76,6 +76,15 @@ Note: `nvidia_smi_utilization_gpu` is the `nvidia-smi` `GPU-Util` figure and
 overestimates real compute usage for the reason described above. Treat any
 value < 30% as "investigate further", not "definitely oversized".
 
+The same agent data feeds AWS Compute Optimizer, which analyses
+`nvidia_smi_utilization_gpu`, `nvidia_smi_memory_used` and the encoder
+metrics on EC2 GPU instances, but only when the `CWAgent` namespace carries
+the `InstanceId` and `index` dimensions. A missing or renamed dimension
+leaves the instance with no GPU analysis. Its recommendation is a triage
+signal with the same GPU-Util caveat, not a substitute for the DCGM tier
+below ([EC2 instance metrics](https://docs.aws.amazon.com/compute-optimizer/latest/ug/ec2-metrics-analyzed.html),
+read 9 December 2026).
+
 (On SageMaker the equivalent metric *is* native: `GPUUtilization` in the
 `/aws/sagemaker/Endpoints` namespace. That is a different playbook - see
 `aws-sagemaker-idle-endpoint.md`.)
