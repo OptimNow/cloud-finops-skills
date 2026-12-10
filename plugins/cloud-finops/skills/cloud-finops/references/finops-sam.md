@@ -338,8 +338,27 @@ they cite come from vendor documentation, in the files linked.
 4. **Budget and track each part on its own line.** The seat, the credit balance and the
    overage behave differently (ChatGPT Enterprise above; Microsoft Copilot Credits below,
    which land in the Azure reconciliation files, not on the seat invoice). A prepaid
-   credit balance is a commitment with an expiry date: the detection and the fixes are in
+   credit balance is a commitment with an expiry date: the vendor rules are below, and
+   the forfeit projection and the fixes are in
    `playbooks/cross-cloud-expiring-prepaid-ai-credits.md`.
+
+### Prepaid credit balances by vendor
+
+What lapses, and where each vendor shows the balance, the expiry and the burn (all read
+10 December 2026). Most expose no API for the balance or the expiry date: the purchase
+receipt is the record.
+
+| Product | What lapses | Balance and expiry | Burn |
+|---|---|---|---|
+| Claude paid plans: usage credits ([plans](https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans), [Team and Enterprise](https://support.claude.com/en/articles/12005970-manage-usage-credits-for-team-and-seat-based-enterprise-plans), [consumer terms](https://www.anthropic.com/legal/consumer-credit-terms)) | Pro, Max and Ultra purchases from 7 December 2026 expire 12 months after purchase (earlier purchases do not; Japan six months, Canada and Taiwan no expiry), earliest expiry used first. Team purchases expire 12 months after purchase; the pages do not state an expiry for self-serve Enterprise credits. Non-refundable; usable only with an active paid plan | Settings > Usage on individual plans, which also emails before expiry; Organization settings > Usage on Team and self-serve Enterprise. No API: the Admin API is not available on Team | Same pages. Seat-based Enterprise bills credits in arrears, so there is no balance to lose |
+| Claude Console: API credits ([billing](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage), [included credits](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)) | Purchased credits expire one year after purchase and cannot be extended. Monthly API credits included with Max, Ultra and Team expire at the end of each cycle, and are spent before purchased credits | Billing page (Admin or Billing role) lists each credit with amount and expiry; expired grants appear in Invoice history. No API returns the balance | Admin API cost report; its amounts are before credits |
+| OpenRouter ([terms](https://openrouter.ai/terms), [credits API](https://openrouter.ai/docs/api/api-reference/credits/get-remaining-credits)) | OpenRouter reserves the right to expire credits 365 days after purchase; refunds only within 24 hours | `GET /api/v1/credits` (organisation-scoped management key): purchased minus used. No expiry date in any API: date each purchase from its receipt | `GET /api/v1/activity`: last 30 completed UTC days |
+| Cursor, now Grok Build ([usage limits](https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits), [prepaid balance](https://docs.grok.com/x-subscription/prepaid-balance), [pricing policy](https://cursor.com/terms/pricing)) | Top-ups expire 365 days after purchase. The weekly included pool does not roll over, and Teams seats do not share pools. Enterprise precommitted usage does not roll over, and the unused part is invoiced at the end of the term | Billing & invoices > Additional usage credits (billing admins); expiry dates are shown for credit grants, not for top-ups. No API returns the prepaid balance; Enterprise `POST /organizations/pooled-usage` returns the pool's remaining amount and contract end date | Admin API `GET /v2/teams/billing-items`, items with `usageType` `credits` (from 1 September 2026) |
+| GitHub Copilot AI credits ([billing](https://docs.github.com/en/copilot/concepts/billing-and-usage/organizations-and-enterprises/billing), [usage API](https://docs.github.com/en/enterprise-cloud@latest/rest/billing/usage)) | Business includes 1,900 and Enterprise 3,900 AI credits per user per month, pooled across the organisation or enterprise and forfeited at month end; removing seats mid-cycle does not shrink the pool until the next cycle. No self-serve prepaid balance (invoiced enterprises can arrange prepaid credits through Sales) | No figure or field gives the pool's size or remainder: compute it as seats x credits per user | AI credit usage report: the `discount*` fields are the part drawn from the included pool |
+| Gemini API prepay in AI Studio ([billing](https://aistudio.google.com/docs/billing), [paid credit terms](https://cloud.google.com/terms/supplemental-paid-credit)) | Credits expire 12 months after purchase (or when the agreement ends), are neither refundable nor extendable, and are forfeited if the billing account closes. New accounts start on Prepay | AI Studio Billing, "Available credits"; the Cloud console "How you pay" page shows the Prepay balance too. No API returns it | Usage cost reaches the Cloud Billing export to BigQuery |
+| Google Cloud promotional credits on Vertex AI ([credits page](https://docs.cloud.google.com/billing/docs/how-to/resolve-issues#view-promo-credits), [export schema](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables/standard-usage), [pricing](https://cloud.google.com/model-garden/pricing)) | Each credit has its own end date: programme credits 12 months by default; the 50% Provisioned Throughput credit expires 30 days after issue | Billing > Credits lists remaining and original value, start and end date per credit. The export carries no balance or end date | Query below: `credits` of type `PROMOTION` |
+| Microsoft Copilot Credits ([capacity packs](https://learn.microsoft.com/en-us/microsoft-copilot-studio/faq-billing-licensing), [Pre-Purchase Plan](https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/copilot-credit-p3), [Flex Plan](https://learn.microsoft.com/en-us/azure/cost-management-billing/benefits/flex-plan/flex-plan-overview), [capacity report](https://learn.microsoft.com/en-us/power-platform/admin/manage-copilot-studio-copilot-credits-capacity), [balance API](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/cost-management/overview)) | Capacity packs: 25,000 credits per pack per month, pooled across the tenant; unused capacity does not carry over, and the month resets on the first. Copilot Credit Pre-Purchase Plan (P3) and Agent Pre-Purchase Plan: one-year term from purchase, unused balance forfeited, purchases final; from 1 January 2027, new P3 purchases only through eligible Enterprise Agreements, and no renewals. Flex Plan: unused balance forfeited at term end. Draw order: packs, then P3, then pay-as-you-go | Power Platform admin center > Licensing > Copilot Studio: prepaid capacity available, assigned and consumed. Microsoft 365 admin center > Copilot > Cost Management folds P3 into the pay-as-you-go card and does not show Agent P3. Graph beta `getTenantCreditBalance` returns `remainingQuantity` but no end date, and beta is not supported in production: date each P3 from its purchase. Flex Plan balance and term in the Azure portal | Power Platform licensing reports (preview, delegated sign-in only): capacity-pack credits consumed per environment |
+| Salesforce Agentforce Flex Credits ([pricing](https://www.salesforce.com/agentforce/pricing/), [rate card](https://www.salesforce.com/en-us/wp-content/uploads/sites/4/assets/pdf/Flex-Credits-Rate-Card-12.2.26.pdf), [Digital Wallet](https://help.salesforce.com/s/articleView?id=sf.wallet_monitor_usage.htm&language=en_US&type=5)) | Credits must be used before the Order End Date, with no rollover; this covers Pre-Purchase and the credits included with some Salesforce products (Usage Details table on the Order Form). Pre-Commit bills in arrears with a true-up at term end for usage below the commitment | Digital Wallet (App Launcher, "View Consumption" permission): each consumption card shows Credits Remaining, Total Credits and the End Date of the contract behind it ("Multiple" when several contracts feed one card). The monthly statement is the record | Credits Consumed on the same cards; data lake objects `TenantDailyEntitlementConsumption` and `TenantEntitlementTransaction` (field names not checked) |
 
 ---
 
@@ -365,21 +384,31 @@ by usage, on top of the seat. For new Copilot Business purchases through CSP
 of scope), Microsoft makes this usage-based billing on by default from its FY27 Q3,
 January to March 2027, in all markets, France included (moved from 1 December 2026 on
 3 November 2026). At purchase, Partner Center creates the Azure plan, subscription and
-resource group and a default spending policy of 4,000 credits per user per month for
-all users, and a new purchase also turns it on for the Copilot Business licences
-already in the tenant. Three rules for whoever owns the SaaS budget:
+resource group and a default spending policy (a tenant limit of 1,200,000 credits and at
+least 4,000 credits per user per month), and a new purchase also turns it on for the
+Copilot Business licences already in the tenant. No default policy is created, and
+usage-based billing is not turned on at purchase, when the customer already has a
+spending policy, is served by more than one CSP partner, buys online from Microsoft or
+has enterprise SKUs. Microsoft marks the page as describing features not yet released,
+so re-read it before acting. Four rules for whoever owns the SaaS budget:
 
-- **It cannot be switched off once configured.** Set the limit to zero to stop spend;
-  deleting the policy is the only way to stop it entirely.
+- **The partner can switch it off.** Partners can change the tenant and per-user limits,
+  set the policy to Enabled or Disabled, or delete it. In the Microsoft 365 admin
+  center, an identity-based policy takes a user limit of at least 2,000 credits per
+  month, so zero is not an option there.
 - **The least restrictive policy wins.** When several policies cover a user, the
   highest limit applies, and an unlimited one always does.
 - **The charge lands in the Azure reconciliation files,** as consumption separate from
   the seat line, so a SaaS licence review that reads only seat invoices misses it.
+- **Adding seats is ambiguous.** The page says licences added to an existing
+  subscription do not turn usage-based billing on by themselves, and also that a seat
+  addition can turn it on for the whole tenant.
 
-Ask the CSP partner who sets and reviews the limits before the next purchase or seat
-addition. Sources: [usage-based billing for Copilot Business](https://learn.microsoft.com/en-us/partner-center/pricing/usage-based-billing-copilot)
+Ask the CSP partner who sets and reviews the limits, and which rule applies, before the
+next purchase or seat addition. Sources: [usage-based billing for Copilot Business](https://learn.microsoft.com/en-us/partner-center/pricing/usage-based-billing-copilot)
+(updated 4 December 2026), [spending policies in the admin center](https://learn.microsoft.com/en-us/copilot/implement/usage-based-billing-manage-copilot-credits)
 and the [Partner Center November 2026 announcements](https://learn.microsoft.com/en-us/partner-center/announcements/2026-november),
-both read 10 November 2026.
+read 10 December 2026.
 
 **Digital sovereignty (European context):**
 

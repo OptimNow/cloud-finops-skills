@@ -105,13 +105,14 @@ are a template for evaluating any seat + usage tool.
 Cursor has two cost layers: a fixed subscription and variable usage-based token charges.
 
 **Current plans (read 17 October 2026).** Cursor is now sold through the X
-Subscription, and each paid plan includes one usage pool shared across Cursor and Grok.
+Subscription and now trades as Grok Build (its pages redirect to grok.com, read
+10 December 2026); each paid plan includes one usage pool shared with Grok.
 Two changes alter the cost shape, not only the price:
 
 - **The pool covers Cursor's own models only** (Grok and Composer). Claude, GPT and
   Gemini sit outside it: on Premium and above they bill at API list price from the first
   request, paid from prepaid credit, and on Teams and Enterprise at API list price plus a
-  Cursor Token Rate, a flat surcharge per million tokens (read 17 October 2026). Plus has no
+  Token Rate, a flat surcharge per million tokens. Plus has no
   third-party models at all. A team that relies on Claude or GPT inside Cursor has moved
   from a seat with an included allowance to metered spend from token one.
 - **The pool resets weekly, not monthly.** Usage reports and forecasts built on a
@@ -123,18 +124,18 @@ Two changes alter the cost shape, not only the price:
 | Premium | 4x | API list price from first request |
 | Super | 15x | API list price from first request |
 | Ultra | 50x | API list price from first request |
-| Teams (a Premium, Super or Ultra seat) | Matches the seat tier | API list price plus Cursor Token Rate |
-| Enterprise | Pooled usage | API list price plus Cursor Token Rate |
+| Teams (a Premium, Super or Ultra seat) | Matches the seat tier | API list price plus Token Rate |
+| Enterprise | Pooled usage | API list price plus Token Rate |
 
-On Teams and Enterprise, Cursor Router's Balance and Intelligence modes choose a Cursor or
+On Teams and Enterprise, the Router's Balance and Intelligence modes choose a Cursor or
 a third-party model per request; a route to a third-party model bills as third-party
 usage, so the router can create spend nobody chose. Cost mode always draws from the
 pool. Prepaid credit pays for third-party models and for Cursor-model use beyond the
-pool, Auto Top-up refills it below a threshold, and a monthly additional-usage limit
-caps paid usage whatever the credit balance. Sources:
-[models and pricing](https://cursor.com/docs/models-and-pricing),
-[pricing](https://cursor.com/pricing) (read 17 October 2026, lineup and pool ratios unchanged
-on 9 November 2026; no start date stated).
+pool, and each top-up expires 365 days after purchase; Auto Top-up refills it below a
+threshold, and a monthly additional-usage limit caps paid usage whatever the credit
+balance. Sources: [models and pricing](https://docs.grok.com/build/agents-window/models-and-pricing),
+[pricing](https://grok.com/pricing) (read 17 October 2026, lineup and pool ratios unchanged
+on 10 December 2026; no start date stated).
 
 **Legacy plans keep working as they are.** Hobby, Start, Pro, Pro+, Ultra and Teams
 Standard and Premium seats keep two monthly pools (Cursor Models and Other Models) and
@@ -194,12 +195,13 @@ Four dimensions explain what is behind a Cursor invoice:
 
 ### Built-in cost tracking and its limits
 
-Cursor's Admin API (Enterprise only) provides structured data by model, token type, and
+Cursor's Admin API (Enterprise in its API overview, Team and Enterprise on its dashboard
+page; read 10 December 2026) provides structured data by model, token type, and
 developer email. This is useful raw data, but it is not a cost management tool:
 
 - No trending (month-over-month spend changes)
-- No alerting (usage spike detection)
-- No team grouping (developer emails only, no cost-centre rollup)
+- No alerting in the API; dashboard email spend alerts do not stop usage
+- Team grouping only through Enterprise billing groups; otherwise developer emails
 - No cross-provider view (Cursor spend is isolated from cloud and direct API spend)
 
 For small teams, pulling Admin API data into a spreadsheet may be sufficient. For
@@ -443,8 +445,8 @@ seat prices.*
 | Pro | Individual baseline | Monthly AI credits worth 1.5x the seat price (a base allotment plus a variable flex top-up) |
 | Pro+ | About 4x Pro | Premium models; credits worth about 1.8x the seat price |
 | Max | 10x Pro | Top individual tier; credits worth 2x the seat price |
-| Business | About 2x Pro, per seat | Admin controls, audit logs, IP indemnity |
-| Enterprise | About 2x Business, per seat | Requires GitHub Enterprise Cloud, itself about half the Enterprise seat again; ~3,900 credits/user |
+| Business | About 2x Pro, per seat | Admin controls, audit logs, IP indemnity; 1,900 credits/user |
+| Enterprise | About 2x Business, per seat | Requires GitHub Enterprise Cloud, itself about half the Enterprise seat again; 3,900 credits/user |
 
 **Six models retire on 14 December 2026** across all Copilot experiences: Claude Fable 5,
 Claude Haiku 4.5, Gemini 3.8 Flash, Gemini 4 Argon, Grok 4.6 and Kimi K3. The suggested
@@ -457,8 +459,8 @@ annual-plan subscribers
 read 14 November 2026).
 
 Overage beyond the monthly allocation used to be charged at a flat $0.04 per premium
-request until 1 June 2026. That rate is retired - see the transition note below before
-quoting it.
+request until 1 June 2026. That rate is retired, except for annual Pro and Pro+
+subscribers until their plan expires - see the transition note below before quoting it.
 
 **GitHub AI Credits - transition date passed 1 June 2026.** GitHub moved Copilot
 overage from the fixed `$0.04 per premium request` rate to usage-based billing in
@@ -488,7 +490,7 @@ default enablement. Under AI Credits the credit cost per request follows the mod
 the swap moves per-developer spend with no change in behaviour; check which replacement
 each team lands on, because the two GPT options sit at different points on the rate
 card. Opus 4.8 stays for individual subscribers on annual plans.
-Sources: https://docs.github.com/en/copilot/how-tos/manage-and-track-spending/prepare-for-your-move-to-usage-based-billing,
+Sources: https://docs.github.com/en/copilot/concepts/billing-and-usage/organizations-and-enterprises/billing,
 [GitHub changelog, 15 October 2026](https://github.blog/changelog/2026-10-15-upcoming-deprecation-of-selected-github-copilot-models-in-mid-november).
 
 On Copilot Enterprise seats, total cost of ownership is the Copilot seat plus the required
@@ -507,7 +509,8 @@ With no budget left, completions and next edit suggestions keep working; Chat, c
 and Copilot in the cloud need budget. *Copilot Fusion* (GA) bills each model it uses at
 that model's standard rate, with no Fusion charge, and its High and Max levels can call
 several models per task; paid plans get 30% off model costs under Fusion through
-30 November 2026, so re-baseline in December. Cloud agent sessions run in a cloud sandbox
+31 December 2026 (read 10 December 2026), so re-baseline in January. Cloud agent
+sessions run in a cloud sandbox
 by default, billed from November 2026 against the included Actions entitlement, now one
 dollar-based pool shared with CI runners in which each product keeps its own rate: heavy
 agent use can first show up as Actions overage. The billing AI usage report splits AI
@@ -645,9 +648,10 @@ investigate whether usage patterns can be adjusted. If included usage is consist
 underconsumed, you may be over-provisioned on seats.
 
 **Usage caps on credit-funded plans** - where a tool funds overage from prepaid credit
-(current Cursor plans), set the monthly additional-usage limit and the Auto Top-up
-threshold deliberately; together they are the only hard ceiling on third-party model
-spend, and an Auto Top-up with no monthly limit has none.
+(current Cursor plans), set the monthly additional-usage limit (on Teams, also the
+per-member default) and the Auto Top-up threshold deliberately; together they are the
+only hard ceiling on third-party model spend, and an Auto Top-up with no monthly limit
+has none.
 
 **Seat hygiene** - audit active vs licensed seats quarterly. Offboard promptly. Identify
 developers who have not used the tool in 30+ days and reclaim seats.

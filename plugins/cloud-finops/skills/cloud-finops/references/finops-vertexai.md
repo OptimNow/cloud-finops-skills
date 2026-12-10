@@ -99,8 +99,8 @@ swap that looks cheaper on the input rate can be more expensive in production.
 The Gemini 3 and 2.5 rows were read on 20 September 2026 and not recomputed since; the
 tier multipliers below were confirmed on 15 November 2026.
 
-Sources: https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing,
-https://ai.google.dev/gemini-api/docs/pricing
+Sources: https://cloud.google.com/model-garden/pricing,
+https://aistudio.google.com/docs/pricing
 
 ---
 
@@ -115,7 +115,7 @@ character-billed Gemini SKU remains on the current pricing page. If you encounte
 character-based line items in an old billing export, that is the era they date from -
 do not carry character-math into current capacity planning.
 
-Source: https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing
+Source: https://cloud.google.com/model-garden/pricing
 
 No minimum spend, no upfront commitment.
 
@@ -207,25 +207,30 @@ jobs and CI. A 1.8x multiplier applied to a nightly evaluation run is pure waste
 workloads are exactly the Flex and Batch case. This is the same control problem as
 Anthropic's service tiers; see `finops-anthropic.md`.
 
-Sources: https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing,
+Sources: https://cloud.google.com/model-garden/pricing,
 https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/priority-paygo,
 https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/flex-paygo
 
 ### Introductory pricing on the 3.x Flash SKUs - a dated forecasting item
 
-Gemini 3.8 Flash, 3.7 Flash and 3.6 Flash (and CodeMender using those models) bill at
-**50% of their standard rate through 31 December 2026**; standard pricing applies from
-**1 January 2027**. At constant volume, the January 2027 bill for these SKUs is **twice**
-December's. That is a budget event, not a price rise to negotiate, and it lands in the
-first month of many organisations' financial years.
+Gemini 3.8 Flash, 3.7 Flash and 3.6 Flash (and CodeMender using those models) carry
+introductory pricing **through 31 December 2026**, which the pricing table's footnote
+says is delivered as **50% credits back on net spend**, not as a lower rate (read 10
+December 2026); the page gives no issue date or expiry for that credit, so check that it
+lands. Standard pricing, with no credit, applies from **1 January 2027**. At constant
+volume, the January 2027 net cost for these SKUs is **twice** December's. That is a
+budget event, not a price rise to negotiate, and it lands in the first month of many
+organisations' financial years.
 
 Separately, from **13 August 2026 through 31 December 2026** Google injects a monthly
 billing credit equal to 50% of net eligible Provisioned Throughput spend on those three
-models. Two details decide whether it is worth anything: the credit is issued on the 7th
-of the following month and **expires 30 days after issuance**, and it is applied against
-on-demand spend on those models plus Provisioned Throughput across all models. A credit
-that expires in 30 days only converts to savings if you have matching spend in that
-window - treat it as a discount on continuing usage, not as a rebate.
+models, and did the same on Gemini 4 Argon from 13 October to 30 November 2026 (Cyber
+Permissive excluded). Two details decide whether it is worth anything: the credit is
+issued on the 7th of the following month and **expires 30 days after issuance**, and it
+is applied against on-demand spend on those models (and on-demand Argon) plus Provisioned
+Throughput across all models. A credit that expires in 30 days only converts to savings
+if you have matching spend in that window - treat it as a discount on continuing usage,
+not as a rebate.
 
 Neither mechanism alters Provisioned Throughput commitment burndown rates.
 
@@ -255,7 +260,7 @@ Agent Platform (Vertex AI) endpoint, so check that model's page there separately
 <!-- Maintainer note: remove this subsection after January 2027, once both windows have
 closed and the repricing has landed in actuals. -->
 
-Source: https://cloud.google.com/gemini-enterprise-agent-platform/generative-ai/pricing
+Source: https://cloud.google.com/model-garden/pricing
 
 ---
 
@@ -386,17 +391,18 @@ grounding, has narrowed to the older models:
   1 December 2026 rerouting above), but not on the current Pro preview SKU. Free-tier content is **used to improve Google products**;
   paid-tier content is not.
 - **Billing** runs through a Cloud Billing account linked in AI Studio. Since
-  **23 March 2026** there is a choice of **prepay** (buy credits, bounded purchase size)
-  or **postpay**.
-- **Usage tiers 1 to 3**, each with a monthly spend cap. An account qualifies for a
-  higher tier by cumulative payment and account age; the cap rises with the tier. Cap
-  amounts change - read them from the billing doc rather than from a figure written
-  down here.
-- **Hitting the cap pauses service for every project linked to that billing account**,
-  until the start of the next billing cycle (the 1st of the month).
-- **Project-level caps can be set lower** in AI Studio, on the Spend page. Billing data
-  can lag by around 10 minutes, so a batch job can overshoot its project cap before the
-  cap registers.
+  **23 March 2026** new accounts start on **prepay** (buy credits, bounded purchase size,
+  expiring 12 months after purchase), existing **postpay** accounts are being moved to
+  prepay, and invoiced accounts stay on postpay (read 10 December 2026; the prepaid
+  balance is tracked in `finops-sam.md`, "Prepaid credit balances by vendor").
+- **Usage tiers 1 to 3**, each with a monthly spend cap. On prepay, the tier follows the
+  total credits bought, with no waiting period; on postpay, cumulative payment and
+  account age decide it. The cap rises with the tier. Cap amounts change - read them from
+  the billing doc rather than from a figure written down here. - **Hitting the cap pauses
+  service for every project linked to that billing account**, until the start of the next
+  billing cycle (the 1st of the month). - **Project-level caps can be set lower** in AI
+  Studio, on the Spend page. Billing data can lag by around 10 minutes, so a batch job
+  can overshoot its project cap before the cap registers.
 
 **FinOps reading.** The tier cap is a free budget guardrail and an availability risk in
 the same mechanism. One shared billing account across prototypes and a production key
@@ -424,8 +430,8 @@ Both doors bill to Cloud Billing, so **one BigQuery billing export covers both**
 unified analysis path does not fork. The AI Cost Summary Agent described below spans
 Gemini API and Vertex AI services for the same reason.
 
-Sources: https://ai.google.dev/gemini-api/docs/pricing,
-https://ai.google.dev/gemini-api/docs/billing
+Sources: https://aistudio.google.com/docs/pricing,
+https://aistudio.google.com/docs/billing
 
 ### Project-level spend caps for agent workloads
 
@@ -447,8 +453,9 @@ seats. Five mechanics decide whether it works as a guardrail:
   account with large credits or committed use discounts hits the cap well before its
   net spend reaches it. Size the cap on gross cost.
 - **It also pauses committed capacity.** While enforced, the cap blocks usage covered by
-  CUDs and Provisioned Throughput, so a cap on a project with PT stops requests the
-  commitment already pays for. It does not stop persistent resources, which keep
+  CUDs, so a cap on a project with a commitment stops requests the commitment already
+  pays for. The page no longer names Provisioned Throughput (read 10 December 2026): test
+  a capped project with PT before relying on either outcome. It does not stop persistent resources, which keep
   accruing.
 - **A manual lift switches it off for the month.** Lifting an enforced cap restores
   calls, and the cap will not trigger again that period unless the amount is raised.
