@@ -84,6 +84,7 @@ in its frontmatter.
 |---|---|---|---|
 | [cross-cloud-agent-loop-burn](cross-cloud-agent-loop-burn.md) | Agent-Loop Flat-Line Burn | ai-ml-inefficiency | likely |
 | [cross-cloud-coding-agent-token-waste](cross-cloud-coding-agent-token-waste.md) | Coding-Agent Token Waste | ai-ml-inefficiency | likely |
+| [cross-cloud-expiring-prepaid-ai-credits](cross-cloud-expiring-prepaid-ai-credits.md) | Expiring or Unused Prepaid AI Credits | commitment-mismatch | likely |
 | [cross-cloud-schedule-blindness](cross-cloud-schedule-blindness.md) | Schedule Blindness (non-production 24/7) | schedule-blindness | obvious |
 | [cross-cloud-untagged-spend-drift](cross-cloud-untagged-spend-drift.md) | Untagged Spend Drift | orphaned | likely |
 
@@ -96,7 +97,10 @@ its detection is the same coverage-gap query (On-Demand spend with no
 commitment behind it) and Spot is the first layer of the rate strategy. Azure
 adds `azure-hybrid-benefit-unclaimed`: a licence under Software Assurance is
 a commitment already paid for, and the pattern is the same mismatch between
-it and the usage that should consume it.
+it and the usage that should consume it. Cross-cloud adds
+`cross-cloud-expiring-prepaid-ai-credits`: a prepaid AI credit balance is a
+commitment held in the AI vendor's console rather than the cloud provider's,
+and it lapses at a dated expiry in the same way.
 
 Object-storage lifecycle is served by the same split on every provider: a
 garbage-collection playbook at `likely` (retained versions, soft-deleted

@@ -67,7 +67,8 @@ are consumed, and what cost data to expose through dashboards or APIs.
 **Consequence for FinOps:** your cost visibility is limited to what the vendor chooses to
 surface. You cannot inject metadata at the request level. Attribution depends on the
 vendor's admin tools, which are typically basic - raw data by developer email, no native
-team grouping, no trending, no alerting.
+team grouping, no trending, no alerting. To judge a vendor's credit or token price
+against the model maker's API, see `finops-sam.md`, "Credit-priced AI products".
 
 ### BYOK / API-direct
 
@@ -870,11 +871,22 @@ framing this approximates.
 The two billing architectures above have very different blast radii, and budgets break on
 the wrong side of the line from where governance attention usually goes:
 
-- **Subscription / seat plans are self-capping.** A Cursor seat, a Copilot seat, or a
-  Claude Code Max plan has a ceiling: once the included usage is consumed, the developer
-  hits a rate limit, not an overage cliff. The worst case is a bounded, predictable
-  monthly number. This is the safe side, and it draws most of the governance attention
-  because the invoice is legible.
+- **Subscription / seat plans cap spend within a plan period, on two conditions.** A
+  Cursor seat, a Copilot seat, or a Claude Code Max plan has a ceiling: once the included
+  usage is consumed, the developer hits a rate limit, not an overage cliff. That holds
+  only while paid usage past the allowance is off: third-party models on Cursor's current
+  plans, Claude usage credits and Copilot AI Credits paid usage all bill past it (see each
+  tool's section). It also holds only until the vendor changes the plan. A flat price
+  over a cost that moves with usage leaves the margin risk with the vendor, and this file
+  records four plan changes that moved usage onto metered billing or a tighter allowance:
+  Cursor's third-party models, Copilot's move to AI credits, Windsurf's quotas and Fable
+  outside Claude plan limits. Treat the seat line as bounded for the current period only,
+  re-baseline at each plan change, and on an enterprise agreement ask for a price lock and
+  a notice period before the allowance or a model's credit cost changes. (The margin
+  explanation is a16z's assessment, without published data: Makarov and Borecky,
+  [Whose Revenue Is It?](https://www.a16z.news/p/whose-revenue-is-it-tokens-credits),
+  9 December 2026.) Within those limits this is the safe side, and it draws most of the
+  governance attention because the invoice is legible.
 - **API-direct (BYOK) and agentic consumption is where budgets break.** A raw
   API key with no proxy has no ceiling. An agent looping on that key (see the
   [cross-cloud-agent-loop-burn](../playbooks/cross-cloud-agent-loop-burn.md) playbook) or

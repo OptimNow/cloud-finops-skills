@@ -401,6 +401,7 @@ mechanics live in `finops-aws-commitments.md`,
 | Savings Plan utilisation < 80% | Cost Explorer Savings Plans utilisation report | SP utilisation query |
 | Eligible spend not covered by SP | On-demand spend in regions/families that an SP would cover | Coverage gap analysis |
 | ElastiCache without reserved coverage | Long-running clusters, no reserved nodes | ElastiCache + Reservations cross-reference |
+| Prepaid AI credits expiring unused | Balance above 30-day burn x days to expiry | Vendor console or credits API; `playbooks/cross-cloud-expiring-prepaid-ai-credits.md` |
 
 ### Detection example (RI utilisation gap)
 

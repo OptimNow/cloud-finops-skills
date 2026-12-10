@@ -19,6 +19,10 @@ questions:
     section: "SAM Governance Model"
   - q: "Which SaaS metrics should we track to prove the programme pays?"
     section: "Key metrics"
+  - q: "Our AI support tool sells credits. Is one credit a fair price versus calling the model API ourselves?"
+    section: "Credit-priced AI products"
+  - q: "A vendor offers unlimited AI usage for a flat fee. What is the risk?"
+    section: "Credit-priced AI products"
   - "Combien d'outils SaaS payons-nous, et comment trouver ceux que personne n'utilise ?"
 ---
 
@@ -290,6 +294,52 @@ R = Responsible, A = Accountable, C = Consulted, I = Informed. This is illustrat
 | ITAM/FinOps alignment | Separate teams, no coordination | Regular collaboration meetings | Integrated practice, shared KPIs |
 
 Always assess maturity before recommending solutions. A Crawl organisation needs a basic inventory before it can meaningfully optimise licenses. Recommending an enterprise SMP to a team that has never audited its SaaS estate is premature.
+
+---
+
+## Credit-priced AI products
+
+A credit is the vendor's unit; a token is the model maker's. Pricing in credits lets the
+vendor set its price apart from its model cost, so it can change models and hold its
+margin while model prices move. The framing comes from an analysis written for AI
+vendors on how to book this revenue (Makarov and Borecky, a16z,
+[Whose Revenue Is It?](https://www.a16z.news/p/whose-revenue-is-it-tokens-credits),
+9 December 2026). The buyer-side steps below are this file's, and the vendor mechanics
+they cite come from vendor documentation, in the files linked.
+
+1. **Decide what you are buying.** If the vendor chooses the model and can replace it,
+   you buy a product: compare its price per outcome (a resolved ticket, a processed
+   document) with the alternative, including the cost to build and run it yourself. If
+   you choose from a menu of named models, you buy model access through an
+   intermediary: compare with the model maker's own API rate, read live from the AI
+   Pricing Hub (<https://optimtoken.optimnow.io>), and ask what the difference buys (an
+   SLA, a data-processing location, a supplier already approved; see
+   `finops-open-weight-vendors.md`, "The three buying channels"). Your own API key
+   (BYOK) is a fair benchmark only in this second case, and it adds the gateway, key
+   management and support you then run yourself.
+2. **Convert the credit as far as the documentation allows.** The price of a credit and
+   the credits each action consumes give a cost per action. A cost per token is possible
+   only where the vendor names the model and publishes what it charges for it: GitHub AI
+   credits bill each model at its own model cost, and Cursor bills third-party models at
+   API list price, plus a per-token surcharge on Teams and Enterprise
+   (`finops-ai-dev-tools.md`; Cursor now trades as Grok Build, and its pages redirect to
+   [docs.grok.com](https://docs.grok.com/build/agents-window/models-and-pricing), read
+   10 December 2026). Where neither is published, measure credits per outcome from a
+   month of usage exports, and make those exports a contract term.
+3. **Watch the conversion, not the credit price.** A vendor can change how many credits a
+   model or an action consumes without changing the price of a credit, and a forced model
+   swap does the same: Copilot bills each replacement model at its own cost. Ask for the
+   conversion table in the contract or a linked rate card, a notice period before it
+   changes, a price lock for the term, and usage exports by user, model and action. A
+   flat-fee or "unlimited" plan carries the same risk in other forms: fair-use limits,
+   the models the fee includes, and plan changes at renewal. Get the included models and
+   the fair-use thresholds in writing (`finops-ai-dev-tools.md`, "The governance gap",
+   records four such plan changes).
+4. **Budget and track each part on its own line.** The seat, the credit balance and the
+   overage behave differently (ChatGPT Enterprise above; Microsoft Copilot Credits below,
+   which land in the Azure reconciliation files, not on the seat invoice). A prepaid
+   credit balance is a commitment with an expiry date: the detection and the fixes are in
+   `playbooks/cross-cloud-expiring-prepaid-ai-credits.md`.
 
 ---
 

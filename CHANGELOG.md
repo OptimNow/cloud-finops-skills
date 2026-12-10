@@ -71,6 +71,22 @@ yet tagged.
   fifth day, and what that means for when a chargeback run reads the month.
 - **Oracle Java licensing.** `finops-itam.md` adds that Java SE Universal Subscription is
   counted on all employees and contractors' staff, whether or not they use Java.
+- **Credit-priced AI products.** `finops-sam.md` adds how to judge a vendor's AI credit
+  against the model maker's API: decide whether the vendor or the buyer picks the model,
+  convert the credit where the documentation allows, watch the conversion rate rather than
+  the credit price, and budget the seat, the credits and any overage on separate lines.
+  It also covers the risk of a flat-fee "unlimited" AI plan.
+- **Expiring prepaid AI credits.** New playbook
+  `playbooks/cross-cloud-expiring-prepaid-ai-credits.md`: how to project the part of a
+  prepaid AI credit balance that will lapse at expiry, and where Claude, OpenRouter,
+  Cursor (now Grok Build), GitHub Copilot, the Gemini API, Google Cloud promotional
+  credits, Salesforce Agentforce and Microsoft Copilot Credits show the balance, the
+  expiry and the burn. It separates a purchased balance from an included allowance that
+  resets each period, which needs a seat or tier fix, not more usage.
+- **Seat plans cap spend only on two conditions.** `finops-ai-dev-tools.md` no longer
+  calls subscription and seat plans self-capping: the cap holds only while paid usage past
+  the allowance is off and until the vendor changes the plan, and the file already
+  records four such changes.
 
 ### Install and listings
 

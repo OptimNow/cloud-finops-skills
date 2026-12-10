@@ -238,7 +238,7 @@ detection query you run in your own account, the fix in safest-first order, and 
 mistake to avoid. The library files them by provider and by waste category, and each
 one carries a confidence level that says whether a single signal is enough to act.
 
-![Waste runbook coverage: 49 runbooks across 8 waste categories and 4 scopes](assets/playbook-coverage.svg)
+![Waste runbook coverage: 50 runbooks across 8 waste categories and 4 scopes](assets/playbook-coverage.svg)
 
 ---
 
