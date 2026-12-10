@@ -427,7 +427,9 @@ observation from practice, not a measured benchmark.
 
 Consumption-based SaaS products (where billing is tied to usage units rather than fixed
 seats) require specific monitoring to prevent overage charges. This is distinct from
-seat-based SaaS sprawl management covered in `finops-sam.md`.
+seat-based SaaS sprawl management covered in `finops-sam.md`. When the unit is an AI
+credit, judge its price against the model maker's API with `finops-sam.md`,
+"Credit-priced AI products".
 
 ### The risk
 

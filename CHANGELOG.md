@@ -71,6 +71,44 @@ yet tagged.
   fifth day, and what that means for when a chargeback run reads the month.
 - **Oracle Java licensing.** `finops-itam.md` adds that Java SE Universal Subscription is
   counted on all employees and contractors' staff, whether or not they use Java.
+- **Credit-priced AI products.** `finops-sam.md` adds how to judge a vendor's AI credit
+  against the model maker's API: decide whether the vendor or the buyer picks the model,
+  convert the credit where the documentation allows, watch the conversion rate rather than
+  the credit price, and budget the seat, the credits and any overage on separate lines.
+  It also covers the risk of a flat-fee "unlimited" AI plan.
+- **Expiring prepaid AI credits.** New playbook
+  `playbooks/cross-cloud-expiring-prepaid-ai-credits.md`: how to project the part of a
+  prepaid AI credit balance that will lapse at expiry, with read-only queries where a
+  vendor exposes one. It separates a purchased balance from an included allowance that
+  resets each period, which needs a seat or tier fix, not more usage. `finops-sam.md`,
+  "Prepaid credit balances by vendor", gives what lapses and where Claude, OpenRouter,
+  Cursor (now Grok Build), GitHub Copilot, the Gemini API, Google Cloud promotional
+  credits, Microsoft Copilot Credits and Salesforce Flex Credits show the balance, the
+  expiry and the burn.
+- **Seat plans cap spend only on two conditions.** `finops-ai-dev-tools.md` no longer
+  calls subscription and seat plans self-capping: the cap holds only while paid usage past
+  the allowance is off and until the vendor changes the plan, and the file already
+  records four such changes.
+- **Microsoft 365 Copilot Business usage billing, corrected.** `finops-sam.md` no longer
+  says the spending policy cannot be switched off: Microsoft's page now lets the partner
+  disable or delete it, and the admin center sets a per-user floor of 2,000 credits, so a
+  zero limit is not an option there. It adds the default tenant limit, the cases where no
+  policy is created at purchase, and a conflict on seat additions to ask the partner about.
+- **Cursor is now Grok Build.** `finops-ai-dev-tools.md` notes the rename and points its
+  sources at the new pages. It adds the 365-day expiry of top-ups and the Teams per-member
+  limit, and corrects the Admin API limits: dashboard spend alerts and Enterprise billing
+  groups now exist, and the vendor's pages disagree on whether Teams get the API.
+- **GitHub Copilot, four corrections.** `finops-ai-dev-tools.md` now says the Fusion
+  discount runs through 31 December 2026 (re-baseline in January, not December), that
+  annual Pro and Pro+ subscribers keep premium-request pricing until their plan expires,
+  and that Business includes 1,900 AI credits per user. A redirected source link is
+  replaced.
+- **Vertex AI and Gemini API, corrected.** `finops-vertexai.md` now says the 3.x Flash
+  introductory pricing is paid as 50% credits back rather than a lower rate, adds Gemini 4
+  Argon to the Provisioned Throughput credit (13 October to 30 November 2026), says new
+  Gemini API accounts start on prepay with tiers set by credits bought, and notes that
+  the spend-cap page no longer names Provisioned Throughput. Redirected source links are
+  replaced.
 
 ### Install and listings
 

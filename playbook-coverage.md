@@ -18,26 +18,25 @@ the token and agent playbooks and understates AI coverage.
 | orphaned | 4 | 5 | 2 | 1 | 12 |
 | idle | 5 | 4 | 1 | - | 10 |
 | overprovisioned | 7 | 3 | 3 | - | 13 |
-| commitment-mismatch | 2 | 2 | 1 | - | 5 |
+| commitment-mismatch | 2 | 2 | 1 | 1 | 6 |
 | schedule-blindness | - | - | - | 1 | 1 |
 | modernization | 3 | 1 | - | - | 4 |
 | ai-ml-inefficiency | - | - | - | 2 | 2 |
 | egress | 2 | - | - | - | 2 |
-| **total** | 23 | 15 | 7 | 4 | 49 |
+| **total** | 23 | 15 | 7 | 5 | 50 |
 
 ## Confidence distribution
 
 | confidence | playbooks |
 |---|---|
 | obvious | 18 |
-| likely | 24 |
+| likely | 25 |
 | possible | 7 |
 
 ## Gaps (zero cells)
 
 - idle x cross-cloud
 - overprovisioned x cross-cloud
-- commitment-mismatch x cross-cloud
 - schedule-blindness x aws
 - schedule-blindness x azure
 - schedule-blindness x gcp
