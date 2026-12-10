@@ -16,6 +16,13 @@ yet tagged.
 
 ### New and corrected content
 
+- **DynamoDB capacity mode break-even.** `finops-aws-patterns-databases.md` now gives the
+  test before moving a table to provisioned capacity: a fully used provisioned unit costs
+  about 0.29 of on-demand, so provisioned wins only above about 29% average utilisation
+  (about 31% under a Database Savings Plan), and AWS now recommends on-demand in most cases.
+- **Lambda runtime version.** `finops-aws-patterns-compute.md` adds that a faster runtime
+  shortens billed duration, but only Python 3.11 has a documented speed-up (10-60% over
+  3.10); a fixed saving claimed for 3.12 or 3.13 needs a benchmark first.
 - **gp2 to gp3 conversion, two corrections.** `playbooks/aws-gp2-to-gp3.md` now says
   that a volume accepts up to four modifications in a rolling 24 hours, each finishing
   before the next, instead of one every six hours. A gp2 volume converted without IOPS or
