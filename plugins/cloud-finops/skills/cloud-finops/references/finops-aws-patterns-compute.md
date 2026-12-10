@@ -337,6 +337,8 @@ Lambda functions default to the x86\_64 architecture, which is more expensive th
 - For functions using architecture-neutral runtimes or dependencies, migrate to Arm64 via configuration update
 - Ensure CI/CD pipelines and IaC templates default to Arm64 for new functions
 
+Runtime version is a duration lever too, to be measured, not assumed. Lambda bills duration from the start of execution, rounded up to the nearest 1 ms, at a rate set by allocated memory, so a faster interpreter lowers the bill with no configuration change. The Python release notes quantify one step only: 3.11 is 10-60% faster than 3.10, 1.25x on average on their benchmark suite. The 3.12 and 3.13 notes claim no comparable general speed-up (the 3.13 JIT is off by default and its gains are described as modest). Treat a fixed saving claimed for moving to 3.12 or later as unconfirmed, and benchmark the function's own payload before counting savings. Sources: [AWS Lambda pricing](https://aws.amazon.com/lambda/pricing/), [What's New in Python 3.11](https://docs.python.org/3/whatsnew/3.11.html) and [3.13](https://docs.python.org/3/whatsnew/3.13.html), read 10 December 2026.
+
 **Inefficient File Format And Layout For Athena Queries**
 Service: AWS Athena | Type: Suboptimal Data Layout or Format
 
