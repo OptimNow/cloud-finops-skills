@@ -253,12 +253,19 @@ Optimization report (March 2026) shows typical clusters running at 8% CPU and
 
 ### Tooling
 
-- **VPA (Vertical Pod Autoscaler)** in recommendation-only mode is the
-  default tool for generating rightsizing suggestions. Do not enable
+- **VPA (Vertical Pod Autoscaler)** in `updateMode: "Off"` (recommendation-only)
+  is the default tool for generating rightsizing suggestions. Do not enable
   auto-update mode in production - the auto-update behaviour can cause
   pod restarts at inopportune moments
 - **Kubecost / OpenCost** rightsizing recommendations are based on the
   same VPA logic with extra context (cost impact per recommendation)
+- **VPA is not part of core Kubernetes.** Unlike the HPA, it is installed
+  separately in the cluster (preconfigured on AKS Automatic, optional on AKS
+  Standard); check it is there before planning on its recommendations. `Auto`
+  mode is deprecated since VPA 1.4.0 and is an alias for `Recreate`. Sources:
+  https://kubernetes.io/docs/concepts/workloads/autoscaling/vertical-pod-autoscale/
+  and https://learn.microsoft.com/en-us/azure/aks/vertical-pod-autoscaler (read
+  11 December 2026)
 - **StormForge / CAST AI / PerfectScale** are commercial alternatives
   that include load-based recommendations and integration with HPA. Worth
   evaluating at scale (>100 workloads); overkill for smaller clusters
@@ -335,7 +342,7 @@ What follows for rightsizing:
   workloads on EC2 nodes, where one DaemonSet pod serves the whole node.
 - **No Compute Optimizer recommendation.** Compute Optimizer rightsizes
   Amazon ECS services on Fargate, not EKS pods on Fargate. Use the Vertical
-  Pod Autoscaler in `Auto` or `Recreate` mode, which redeploys a pod at a new
+  Pod Autoscaler in `Recreate` mode (`Auto` is a deprecated alias), which redeploys a pod at a new
   combination, and confirm the result in the `CapacityProvisioned` annotation.
 
 Sources: [Fargate Pod configuration](https://docs.aws.amazon.com/eks/latest/userguide/fargate-pod-configuration.html),
@@ -666,6 +673,14 @@ own. It belongs to the Platform team's budget, not the application teams'.
 - **Rightsizing without autoscaling.** The bill does not change because
   you reduce pod requests; the cluster still has the same nodes. Pair the
   two.
+- **A peak-event replica floor left in place.** The HPA scales down without
+  extra configuration: the default scale-down stabilisation window is 300
+  seconds, and it can remove every replica above `minReplicas`. The cost that
+  remains after a peak is a `minReplicas` (or KEDA `minReplicaCount`, or
+  node-pool minimum) raised for the event and never lowered. Put an end date on
+  every temporary floor. Source:
+  https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/
+  (read 11 December 2026)
 
 ---
 

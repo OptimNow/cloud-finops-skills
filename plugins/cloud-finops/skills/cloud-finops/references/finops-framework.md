@@ -192,6 +192,13 @@ October 2026).
 - Automated cost anomaly detection in staging environments
 - Cost-based approval workflows for resource provisioning
 - Developer cost budgets with real-time tracking
+- **Budgets as code.** Declare the approved budget for a new workload in the IaC that
+  provisions it (`AWS::Budgets::Budget` in CloudFormation, `Microsoft.Consumption/budgets`
+  in ARM or Bicep, the Cloud Billing Budget API on Google Cloud), so its thresholds and
+  recipients are reviewed in the pull request and retire with the workload. Sources:
+  https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-budgets-budget.html
+  and https://docs.cloud.google.com/billing/docs/how-to/budget-api-overview (read 11
+  December 2026)
 - Cost optimisation suggestions in code reviews
 
 ---
