@@ -79,7 +79,7 @@ live indicators; past that, attention fragments.
 |---|---|---|---|
 | Crawl | Measurement coverage | % spend allocated, % tagged (mandatory set), % spend under anomaly monitoring | The measurement system is being built |
 | Walk | Efficiency mechanics | Commitment coverage %, commitment utilisation %, effective savings rate (the Foundation definition, in `finops-aws-commitments.md`), realised savings ($, cumulative), waste backlog burn-down, % spend on modern generations, AWS cost efficiency score (below) | The practice removes waste and manages rate |
-| Walk | Engagement | Time-to-action on anomaly alerts, % findings actioned within SLA, forecast variance and forecast drift (monthly; measures in `finops-forecasting.md`), shift-left prevention rate (`finops-framework.md`) | The organisation responds to the signal |
+| Walk | Engagement | Time-to-action on anomaly alerts, % findings actioned within SLA, forecast variance and forecast drift (monthly; measures in `finops-forecasting.md`), shift-left prevention rate (`finops-framework.md`), policy adherence score per business unit (how far each unit meets each written cost policy, such as Azure Hybrid Benefit on eligible VMs, the production commitment coverage target or non-production shutdown schedules, averaged per unit and tracked over time) | The organisation responds to the signal |
 | Run | Unit economics | Cost per customer / order / tenant / 1K API calls / inference, gross-margin impact of cloud COGS, cost per business transaction by product | Spend scales sub-linearly with the business |
 
 Mechanics worth pinning down per KPI, once, in writing: the data source
