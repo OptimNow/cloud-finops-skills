@@ -16,6 +16,16 @@ yet tagged.
 
 ### New and corrected content
 
+- **Kubernetes autoscaler modes, corrected.** `finops-azure.md` and `finops-kubernetes.md`
+  now name the Vertical Pod Autoscaler mode that only recommends (`updateMode: "Off"`; there
+  is no `recommendation` mode), say that `Auto` is deprecated since VPA 1.4.0 and behaves as
+  `Recreate`, and that VPA is installed separately, not part of core Kubernetes.
+- **HPA after a peak.** `finops-kubernetes.md` adds that the HPA scales down by itself
+  (300-second default window); the cost left after a peak event is a `minReplicas` floor
+  raised for the event and never lowered.
+- **Budgets as code.** `finops-framework.md` adds declaring a workload's approved budget in
+  the same IaC that provisions it (CloudFormation, ARM or Bicep, the Google Cloud Billing
+  Budget API), so it is reviewed and retired with the workload.
 - **DynamoDB capacity mode break-even.** `finops-aws-patterns-databases.md` now gives the
   test before moving a table to provisioned capacity: a fully used provisioned unit costs
   about 0.29 of on-demand, so provisioned wins only above about 29% average utilisation

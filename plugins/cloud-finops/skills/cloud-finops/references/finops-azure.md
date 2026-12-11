@@ -691,8 +691,11 @@ Node pool rightsizing only goes as deep as the pods running on it. Pod requests 
 limits drive the bin-packing:
 
 - **VPA (Vertical Pod Autoscaler)** - recommends or sets `requests` and `limits`
-  based on observed usage. Run in `recommendation` mode first to gather data, then
-  switch select workloads to `auto` mode. VPA cannot run alongside HPA on the same
+  based on observed usage. Start with `updateMode: "Off"` (recommendations computed, pods
+  untouched), then move select workloads to `Initial`, `Recreate` or, on AKS 1.34+,
+  `InPlaceOrRecreate`; `Auto` is deprecated since VPA 1.4.0 and behaves as `Recreate`
+  ([AKS VPA](https://learn.microsoft.com/en-us/azure/aks/vertical-pod-autoscaler), read
+  11 December 2026). VPA cannot run alongside HPA on the same
   metric (CPU) - this is a common collision.
 - **HPA (Horizontal Pod Autoscaler)** - scales replica count based on CPU, memory,
   or custom metrics. Default targets 80% CPU which is usually right.
