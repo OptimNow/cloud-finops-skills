@@ -12,7 +12,7 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
-## Unreleased
+## 1.58.0 (12 December 2026)
 
 ### New and corrected content
 
@@ -206,6 +206,8 @@ yet tagged.
   Gemini API accounts start on prepay with tiers set by credits bought, and notes that
   the spend-cap page no longer names Provisioned Throughput. Redirected source links are
   replaced.
+- **What changed digest.** `finops-whats-new.md` is reconciled to 12 December 2026, with
+  the dated entries above.
 
 ### Install and listings
 
@@ -216,7 +218,35 @@ yet tagged.
   split shared costs, how to report to finance), then lists the domains, in 904
   characters instead of 998. Measured in Claude Code with Sonnet on 60 test questions:
   it loads on the questions the old text missed and loses none of the others. claude.ai
-  is checked by hand after the next release (#426).
+  is checked by hand after this release (#426).
+- The Claude Code marketplace description counts 50 runbooks; it still said 49.
+- **The grouped ChatGPT build indexes the new runbook.** In that build every runbook sits
+  in one file and the installer's list of named waste patterns is its only index. The
+  list now carries expiring prepaid AI credits.
+
+### Upgrading
+
+- **Claude directory plugin**: the new content, the GitHub Copilot guide and the new
+  runbook are already there if your copy follows the directory; otherwise update or
+  reinstall the plugin. The four entry-point skills come with the next plugin version
+  the directory accepts.
+- **Claude Code marketplace** (`cloud-finops@optimnow`): run
+  `/plugin update cloud-finops@optimnow` once this version is tagged. The four
+  entry-point skills then show in the "/" menu, as `/cloud-finops:bill-review` and the
+  three others.
+- **Hosted connector** (`https://mcp.optimnow.io/mcp`): nothing to do. The new guide
+  `finops-github-copilot` and the new runbook `cross-cloud-expiring-prepaid-ai-credits`
+  appear in its catalogue when this version is deployed, which the release does itself.
+  Its seven tools are unchanged.
+- **If you call a guide by name**: the GitHub Copilot section left `finops-ai-dev-tools`
+  for `finops-github-copilot`. A saved `get_reference` call that names
+  `finops-ai-dev-tools` with the section "GitHub Copilot" now gets a short summary that
+  points to the new guide, not the full text: name the new guide, or let
+  `find_references` route the question.
+- **PyPI package**: `pip install -U cloud-finops-mcp`.
+- **ChatGPT and Gemini**: run the installer again and re-upload the knowledge files,
+  which now include the GitHub Copilot guide and the new runbook. On ChatGPT, paste the
+  new `instructions.md` too: its AI coding tools row names the new guide.
 
 ### For maintainers
 
