@@ -279,6 +279,12 @@ month, so it scales with the buckets and tables in scope, not with identities. B
 charge at setup and then on the first day of each month: switching an analyzer off
 between reviews saves whole months only, and recreating it mid-month triggers a new
 setup charge ([Access Analyzer pricing](https://aws.amazon.com/iam/access-analyzer/pricing/)).
+One unused access analyzer can be free for a while: since 11 December 2026 an account
+that disables role manager gets a no-cost one for 120 days (90 before), once per
+account. AWS then removes it with its findings, and continuing means creating an
+analyzer at the standard price, so the charge starts with that decision, not on its own
+([AWS What's New, 11 December 2026](https://aws.amazon.com/about-aws/whats-new/2026/12/iam-extends-no-cost-analyzer/),
+read 12 December 2026).
 
 ---
 

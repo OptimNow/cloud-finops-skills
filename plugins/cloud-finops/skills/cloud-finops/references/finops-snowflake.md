@@ -61,6 +61,16 @@ These cost drivers do not appear in warehouse credit consumption and are frequen
 | **Snowpipe** | High-frequency ingestion of small files | Per-file overhead charge regardless of file size; 10,000 small files >> 10 equivalent large files |
 | **Search Optimization Service** | Enabled and forgotten | Ongoing storage and maintenance cost with no query benefit if access patterns change |
 | **Materialized Views** | Stale or low-usage MVs left active | Refresh costs persist even when the MV is rarely queried |
+| **Parquet Direct data registration** | Table creation, manual refresh and auto-refresh on Parquet Direct tables | Billed since 2 December 2026 on the bytes of Parquet data each operation adds, on top of the serverless compute auto-refresh already uses |
+
+Data registration is charged on added bytes only: deleted or unchanged files cost
+nothing, so the driver is how much new Parquet lands, not how often the table refreshes.
+It has its own line, `SERVICE_TYPE = 'ICEBERG_DATA_REGISTRATION'` in `METERING_HISTORY`
+and `METERING_DAILY_HISTORY`, and the `ACCOUNT_USAGE.ICEBERG_DATA_REGISTRATION_HISTORY`
+view gives credits, bytes and rows per operation. A forecast built on November 2026
+metering for these tables misses the line; the rate is in the Service Consumption Table
+([Snowflake release note, 2 December 2026](https://docs.snowflake.com/en/release-notes/2026/other/2026-12-02-parquet-direct-data-registration-billing),
+read 12 December 2026).
 
 ### Commitment model vs. IaaS reserved capacity
 
