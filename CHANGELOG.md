@@ -16,6 +16,28 @@ yet tagged.
 
 ### New and corrected content
 
+- **Auto Scaling and Capacity Reservations, corrected.** `finops-aws-commitments.md` said
+  an Auto Scaling group fills Capacity Reservations first by default. It does not: the
+  default keeps Availability Zones balanced and can launch On-Demand while a reservation
+  sits empty in another zone. Filling reservations first is the `reservations-then-balanced`
+  setting, with the reservations named.
+- **Cost Explorer limits, re-read.** `finops-aws-billing.md` now says that hourly
+  granularity is the paid data option (billed per usage record hosted), that resource-level
+  daily data shows the 5,000 most costly resources per service and is switched off after
+  three months unused, and gives the exact dates of the OpenSearch and ElastiCache Extended
+  Support steps.
+- **FOCUS 1.5 is published.** `finops-focus.md` and `finops-for-ai.md` no longer call it
+  unratified: the model-identity and token properties and the SKU Price dataset are in the
+  published specification, to be used as the vocabulary for AI cost attribution while no
+  provider export carries them yet.
+- **Snowflake Parquet Direct data registration.** `finops-snowflake.md` adds the charge
+  billed since 2 December 2026 on the bytes each table creation and refresh adds, and where
+  to read it in the metering views.
+- **BigQuery routing by job label.** `finops-gcp.md` adds conditional reservation
+  assignments and precedence (Preview): which rule wins, and why a project-level `none`
+  can fail to send jobs to on-demand.
+- **IAM Access Analyzer.** `finops-aws-patterns-other.md` adds the 120-day no-cost unused
+  access analyzer and what happens when it ends.
 - **Databricks: cost after discounts and cost per query, natively.** `finops-databricks.md`
   adds two Beta system tables: `system.billing.cost`, which gives each usage record's cost
   at list price and after promotional and contractual discounts, and

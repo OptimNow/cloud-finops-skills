@@ -107,7 +107,7 @@ invocation. Minimum required fields:
 - Feature or product name
 - User or session identifier
 - Model name and version (map each channel's model string to one canonical developer,
-  family and version; FOCUS 1.5, not yet ratified, proposes `ModelDeveloper`,
+  family and version; FOCUS 1.5, published by 12 December 2026, defines `ModelDeveloper`,
   `ModelFamily`, `ModelId` and `ModelVersion` as the vocabulary, see `finops-focus.md`,
   "The version ladder")
 - Prompt template version or ID

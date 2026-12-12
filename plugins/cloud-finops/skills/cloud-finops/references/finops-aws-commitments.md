@@ -118,21 +118,26 @@ Source: https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.htm
    Plan coverage ([SageMaker training plans](https://docs.aws.amazon.com/sagemaker/latest/dg/reserve-capacity-with-training-plans.html),
    read 23 November 2026).
 
-   **EC2 Auto Scaling reservations-first placement (as of July 2026).** EC2 Auto
-   Scaling now defaults to a reservations-then-balanced strategy: it prioritises
-   consuming existing Capacity Reservations (ODCRs, Capacity Blocks, and
-   Interruptible Capacity Reservations) before balancing new capacity across
-   Availability Zones. This improves reservation utilisation automatically and
-   reduces the risk of idle reserved capacity when Auto Scaling groups scale up
-   and down. For teams managing Capacity Reservations and ODCR sharing across
-   accounts, this is a relevant governance and optimisation detail: reserved
-   capacity is now more likely to be consumed by ASG-launched instances without
-   manual placement configuration, which affects how you track capacity
-   utilisation. **Sourcing note:** this behaviour is reported by a secondary
-   newsletter source and has not been confirmed against AWS documentation. Verify
-   against the EC2 Auto Scaling docs before relying on it in a commitment-coverage
-   model - if ASGs do not in fact prioritise reservations, idle-reservation risk is
-   higher than this section implies.
+   **EC2 Auto Scaling fills reservations first only when told to (as of December
+   2026).** By default an Auto Scaling group prioritises Availability Zone balance
+   when it consumes Capacity Reservations: with On-Demand fallback it spreads
+   instances evenly and launches On-Demand in a zone that has no reserved capacity
+   left, even while reservations sit empty in another zone. Filling reservations
+   first is a setting, the `reservations-then-balanced` Availability Zone
+   distribution strategy: the group launches into the reservations it targets (one
+   Capacity Reservation ID or a Capacity Reservation resource group, which must be
+   named), spreads only the remainder evenly, and on scale-in removes instances
+   outside a reservation first. It covers On-Demand Capacity Reservations, Capacity
+   Blocks and interruptible Capacity Reservations. Separately, the group's
+   Capacity Reservation preference (`capacity-reservations-first`,
+   `capacity-reservations-only`, `none`, or `default`, which follows the launch
+   template) decides whether reserved capacity is used at all. For an idle ODCR or
+   Capacity Block behind an Auto Scaling group, check both settings before
+   concluding that demand is missing. An earlier version of this paragraph said
+   reservations-first was the default; AWS's pages say it is not. Sources:
+   [Target Capacity Reservations](https://docs.aws.amazon.com/autoscaling/ec2/userguide/target-capacity-reservations.html)
+   and [Availability Zone distribution](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-availability-zone-balanced.html),
+   read 12 December 2026.
 
 4. **Convertible RIs provide mid-term liquidity.** EC2 Instance Savings Plans offer
    similar flexibility at equal or better discount depth, but they are locked for

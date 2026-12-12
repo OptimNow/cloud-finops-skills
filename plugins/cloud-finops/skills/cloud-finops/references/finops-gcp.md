@@ -566,6 +566,25 @@ https://docs.cloud.google.com/bigquery/docs/reservations-monitoring and the
 and the [options list](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language),
 read 28 November 2026.
 
+**Routing by job label, and precedence between assignments (Preview, 9 December
+2026).** An assignment can carry a condition, a CEL expression on the job's labels or
+its short job ID, and a numeric precedence. This lets one project send labelled jobs
+to a dedicated reservation and the rest to a shared one, and a conditional assignment
+to `none` sends the matching query jobs to on-demand billing. Two rules decide the
+bill. Precedence is read before the resource hierarchy and the higher number wins
+(default 0), so a project-level `none` at 0 does not beat a folder or organisation
+assignment with a positive precedence: the jobs stay on reserved slots until the
+`none` is given a higher number. And a job with no matching label does not match, so
+unlabelled jobs fall to the unconditional assignment. It applies to Enterprise and
+Enterprise Plus reservations and flat-rate commitments, not to Standard; during the
+Preview it is set through SQL DDL, the bq CLI or the Reservation API, not the console
+or Terraform, with 100 conditional assignments per assignee per location by default
+and about two minutes for a change to reach new jobs. A job label becomes a billing
+decision here, so treat label hygiene as cost control
+([reservation assignments](https://docs.cloud.google.com/bigquery/docs/reservations-assignments)
+and the [BigQuery release notes](https://docs.cloud.google.com/bigquery/docs/release-notes),
+9 December 2026 entry, read 12 December 2026).
+
 #### Cross-cloud queries - cache the remote reads
 
 A BigQuery query over data left in Amazon S3 or Azure storage pays the other cloud's

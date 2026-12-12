@@ -176,26 +176,30 @@ Cost Explorer provides pre-built visualisations and the Cost Explorer API for
 programmatic access. It is the right tool for quick analysis and reporting; CUR is the
 right tool for detailed attribution and custom tooling.
 
-**Cost Explorer capabilities and limitations (as of April 2026):**
-- 24-48 hour data lag (unacceptable for real-time AI cost management)
-- **Hourly granularity** is now an opt-in feature in Cost Explorer (no longer API-only).
-  Enable per management account; data retained 14 days. Source:
+**Cost Explorer capabilities and limitations (as of December 2026):**
+- Data refreshes at least once every 24 hours, and some upstream billing data
+  arrives later: too slow for real-time AI cost management. Source:
+  https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html
+- **Hourly granularity** is an opt-in setting in Cost Management preferences (no
+  longer API-only), covers the past 14 days and appears within 48 hours of being
+  enabled. It is the paid data option: billed daily per usage record hosted (a
+  line item with a specific resource and usage type), so the charge grows with
+  the number of resources, not with how often anyone looks. Sources:
   https://docs.aws.amazon.com/cost-management/latest/userguide/ce-services-hourly.html
-- **Resource-level daily granularity** is also an opt-in feature - exposes per-resource
-  daily cost without requiring the legacy "resource-level data" paid tier. Retention
-  and limits documented per service. Source:
+  and https://aws.amazon.com/aws-cost-management/aws-cost-explorer/pricing/
+- **Resource-level daily granularity** is also opt-in, per chosen service, for the
+  past 14 days. Cost Explorer shows the 5,000 most costly resources per service
+  (others are reachable by resource ID, or in CUR), the data does not feed the
+  Savings Plans and reservation utilisation and coverage reports, and AWS switches
+  it off for the organisation when nobody has opened it for three consecutive
+  months. Source:
   https://docs.aws.amazon.com/cost-management/latest/userguide/ce-resource-daily.html
-- API queries are charged ($0.01 per request), per source on a custom billing view,
-  and that includes each one an agent or MCP server makes (`finops-agentic.md`, "AWS
-  Billing and Cost Management MCP server")
-- For programmatic deep analysis, CUR / Data Exports remain the right tool - Cost
-  Explorer is for visualisation and pre-built recommendations
+- API queries are charged ($0.01 per request), per source on a custom
+  billing view, and that includes each one an agent or MCP server makes
+  (`finops-agentic.md`, "AWS Billing and Cost Management MCP server")
 
-**Useful Cost Explorer features:**
-- **Rightsizing recommendations** - EC2 rightsizing based on CloudWatch utilisation
-- **Savings Plans recommendations** - commitment purchase recommendations based on usage
-- **Cost anomaly detection** - ML-based anomaly alerts (set up before you need them)
-- **Cost categories** - virtual tags for billing-layer cost allocation
+**Useful Cost Explorer features:** rightsizing and Savings Plans recommendations, cost
+anomaly detection (set it up before you need it), cost categories, and:
 - **Bedrock product attributes** (since 8 October 2026) - group and filter Bedrock cost
   by model, model provider, inference type and feature in Cost Explorer, Budgets and
   Dashboards; the attribute keys, the 1 September 2026 data start and the known gaps
@@ -214,7 +218,7 @@ than list prices. It produces two kinds of estimate:
 | Who can run it | Standalone, management and member accounts | Management and standalone accounts only |
 | Commitments | Cannot model new commitments; can apply existing coverage | Add, change or remove EC2 RIs and Compute or EC2 Instance Savings Plans without touching the real bill |
 | Speed | Immediate | 20 minutes to 12 hours per run |
-| Cost (as of October 2026) | Free | 5 free per month, then $2 each |
+| Cost (as of December 2026) | Free | 5 free per account per calendar month, then $2 each |
 
 Workload estimates are priced at one of three **rate types**: before discounts, after
 discounts (the organisation's volume and pricing discounts, and tiering), or after
@@ -568,18 +572,20 @@ and `finops-aws-patterns-databases.md` (OpenSearch, ElastiCache).
 Make version audits a recurring FinOps action item:
 - Audit Amazon OpenSearch Service domains for legacy Elasticsearch (1.5-7.8) and
   OpenSearch (1.0-1.2, 2.3-2.9) versions still incurring Extended Support charges.
-- As of August 2026, AWS extended Extended Support patch coverage for these legacy
-  versions by 12 months to November 2027, but from November 2026 the Extended Support
-  surcharge rises to equal 100% of instance pricing (a 2x effective compute cost for
-  domains still on old versions). Newer versions (ES 6.8/7.9/7.10, OpenSearch 1.3,
+- In August 2026 AWS extended patch coverage for these legacy versions to
+  7 November 2027 (Elasticsearch 5.6: 7 November 2028, on its existing charge). Since
+  7 November 2026 the surcharge on them equals the instance price, a 2x effective
+  compute cost; storage is unchanged. Newer versions (ES 6.8/7.9/7.10, OpenSearch 1.3,
   2.11-2.19) have their own Standard/Extended Support windows ranging 1-3 years.
 - Audit ElastiCache caches on Redis OSS 4 and 5 (paid Extended Support since
-  1 February 2026) and 6 (from 1 February 2027). Reserved nodes do not discount the
-  charge; see `finops-aws-patterns-databases.md`.
+  1 February 2026, year-2 premium from 1 February 2027, year-3 from 1 February 2028)
+  and 6 (from 1 February 2027). Reserved nodes do not discount the charge; see
+  `finops-aws-patterns-databases.md`.
 - AWS revises these support windows periodically - always check the current support
   dates before budgeting rather than relying on a cached table.
 
-Source: https://aws.amazon.com/about-aws/whats-new/2026/08/amazon-opensearch-service-additional-upgrade-runway-support-dates
+Sources (re-read 12 December 2026): https://aws.amazon.com/about-aws/whats-new/2026/08/amazon-opensearch-service-additional-upgrade-runway-support-dates,
+https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/extended-support-versions.html
 
 **RDS for MySQL and PostgreSQL, and Aurora: prevent the charge at creation.** RDS
 Extended Support charges begin "the day after the RDS end of standard support
