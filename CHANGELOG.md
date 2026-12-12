@@ -33,6 +33,11 @@ yet tagged.
 - **A pointer that led nowhere.** `finops-ai-dev-tools.md` sent ChatGPT Enterprise
   readers to a title of `finops-sam.md` that is not a section; it now names the section,
   "SaaS Sprawl Patterns", and the pattern inside it.
+- **A Copilot Business question reaches the right guide.** The routing row of
+  `finops-sam.md` now says "Microsoft 365 Copilot Business usage billing". A question
+  about the GitHub Copilot Business plan no longer matches it word for word, and goes to
+  `finops-github-copilot.md`. The coding-tools row names its five tools and says "costs"
+  once, which makes the room.
 - **Outdated passages removed.** Ten references lose text that no longer helps an
   answer: the cancelled Sonnet 5 price rise, notes describing what an earlier version of a
   section got wrong, promotions and free trials that have ended. `finops-focus.md` and
