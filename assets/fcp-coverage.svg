@@ -9,7 +9,7 @@
 <text x="422" y="90" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">3 primary + 3 secondary</text>
 <rect x="24" y="103" width="14" height="14" rx="3" fill="#2C2C2C"/>
 <text x="48" y="114" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#2C2C2C">Allocation</text>
-<text x="422" y="114" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">4 primary + 7 secondary</text>
+<text x="422" y="114" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">4 primary + 8 secondary</text>
 <rect x="24" y="127" width="14" height="14" rx="3" fill="#C1C1C1" stroke="#C1C1C1"/>
 <text x="48" y="138" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#2C2C2C">Reporting &amp; Analytics</text>
 <text x="422" y="138" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">secondary only (6)</text>
@@ -38,13 +38,13 @@
 <text x="422" y="366" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">3 primary + 21 secondary</text>
 <rect x="24" y="379" width="14" height="14" rx="3" fill="#2C2C2C"/>
 <text x="48" y="390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#2C2C2C">Usage Optimization</text>
-<text x="422" y="390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">18 primary + 11 secondary</text>
+<text x="422" y="390" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">19 primary + 11 secondary</text>
 <rect x="24" y="403" width="14" height="14" rx="3" fill="#2C2C2C"/>
 <text x="48" y="414" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#2C2C2C">Rate Optimization</text>
 <text x="422" y="414" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">11 primary + 9 secondary</text>
 <rect x="24" y="427" width="14" height="14" rx="3" fill="#2C2C2C"/>
 <text x="48" y="438" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#2C2C2C">Licensing &amp; SaaS</text>
-<text x="422" y="438" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">2 primary + 3 secondary</text>
+<text x="422" y="438" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">2 primary + 4 secondary</text>
 <rect x="24" y="451" width="14" height="14" rx="3" fill="#2C2C2C"/>
 <text x="48" y="462" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#2C2C2C">Sustainability</text>
 <text x="422" y="462" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="10.5" fill="#2C2C2C" text-anchor="end">1 primary</text>

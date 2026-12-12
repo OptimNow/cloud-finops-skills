@@ -151,8 +151,10 @@ Safest first.
 
 - `references/finops-sam.md` - "Credit-priced AI products": how to judge a credit's price
   against the model maker's API, and the vendor table of balances, expiry and burn
-- `references/finops-ai-dev-tools.md` - seat and usage billing for Cursor, Copilot and
-  Claude Code, and the governance gap between seat plans and metered use
+- `references/finops-ai-dev-tools.md` - seat and usage billing for Cursor and Claude
+  Code, and the governance gap between seat plans and metered use
+- `references/finops-github-copilot.md` - GitHub Copilot plans, AI credits and usage
+  reports
 - `references/finops-for-ai.md` - gateway credits (OpenRouter, Cloudflare) booked as
   prepayments
 - `references/finops-oci.md` - "Universal Credits": burn tracking and the optimisation
