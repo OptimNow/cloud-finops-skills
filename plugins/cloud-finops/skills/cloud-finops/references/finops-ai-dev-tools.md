@@ -310,6 +310,9 @@ per-developer AWS cost attribution. v2.1.319 added `admin.pooled_conflict_rule` 
 `admin.pooled_priority_order`: when a developer belongs to several groups with pooled
 budgets, these set which group's budget pays first, so set them explicitly or overlapping
 groups will draw down in an order nobody chose.
+**Self-hosted runners** (v2.1.340, 8 December 2026, breaking): sessions use the cloud
+provider and sign-in command in `managed-settings.json` and bill to that provider's
+account, so check the file before updating.
 For gateway users the practical effect is that ClaudeXray and LiteLLM are no longer
 needed *purely* for budget-cap visibility; they remain valuable for metadata injection,
 cross-tool aggregation and analytics. Sources:
@@ -448,26 +451,19 @@ seat prices.*
 | Business | About 2x Pro, per seat | Admin controls, audit logs, IP indemnity; 1,900 credits/user |
 | Enterprise | About 2x Business, per seat | Requires GitHub Enterprise Cloud, itself about half the Enterprise seat again; 3,900 credits/user |
 
-**Six models retire on 14 December 2026** across all Copilot experiences: Claude Fable 5,
-Claude Haiku 4.5, Gemini 3.8 Flash, Gemini 4 Argon, Grok 4.6 and Kimi K3. The suggested
-replacements (Fable 5.2, Haiku 5.5, Gemini 4 Hydrogen, Gemini 4 Carbon, Grok 4.7; none yet
-for Kimi K3) switch on automatically on Business and Enterprise unless default
-enablement is off, and each bills at its own model cost under AI credits, so re-baseline
-credit burn for teams that pinned a retiring model. Haiku 4.5 stays for individual
-annual-plan subscribers
-([GitHub changelog, 13 November 2026](https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december),
-read 14 November 2026).
-
-Overage beyond the monthly allocation used to be charged at a flat $0.04 per premium
-request until 1 June 2026. That rate is retired, except for annual Pro and Pro+
-subscribers until their plan expires - see the transition note below before quoting it.
+**Copilot retires models on about a month's notice** (16 November and 14 December
+2026; the models are listed in `finops-whats-new.md`). On Business and Enterprise the
+suggested replacement switches on automatically unless default enablement is off, and
+bills at its own model cost under AI credits, so re-baseline credit burn for teams that
+pinned a retired model and check which replacement each lands on
+([changelog, 13 November 2026](https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december)).
 
 **GitHub AI Credits - transition date passed 1 June 2026.** GitHub moved Copilot
-overage from the fixed `$0.04 per premium request` rate to usage-based billing in
-GitHub AI Credits, where requests are priced against their underlying model token
-cost with the provider margin in the credit rate. **Verify the current rate card
-before quoting any per-request figure** - the $0.04 above is the legacy rate and is
-retained here only because a customer's historical invoices will show it.
+overage from a flat `$0.04 per premium request` to usage-based billing in GitHub AI
+Credits, where requests are priced against their underlying model token cost with the
+provider margin in the credit rate. The flat rate survives only for annual Pro and Pro+
+subscribers until their plan expires, and on historical invoices: **verify the current
+rate card before quoting any per-request figure**.
 
 The FinOps consequence is a change in cost *shape*, not just rate: a flat
 per-request price made Copilot overage forecastable from request volume alone,
@@ -481,17 +477,8 @@ concentrated in whoever routes to the most expensive models; (2) check whether
 Enterprise admin model-routing controls are set, rather than left at
 default; (3) confirm the variable-spend line is budgeted in the right cost centre,
 since a usage-based charge often lands differently from a per-seat one;
-(4) re-baseline after a forced model swap. On 16 November 2026 Copilot retires Claude
-Opus 4.8, Claude Opus 5 and GPT-5.6 Terra from every surface (chat, inline edits, ask
-and agent modes, completions). The suggested replacements are Claude Opus 5.5 for both
-Opus models and GPT-6.1 Sol or GPT-6 Luna for GPT-5.6 Terra, and on Business and
-Enterprise they are switched on automatically unless an administrator turned off the
-default enablement. Under AI Credits the credit cost per request follows the model, so
-the swap moves per-developer spend with no change in behaviour; check which replacement
-each team lands on, because the two GPT options sit at different points on the rate
-card. Opus 4.8 stays for individual subscribers on annual plans.
-Sources: https://docs.github.com/en/copilot/concepts/billing-and-usage/organizations-and-enterprises/billing,
-[GitHub changelog, 15 October 2026](https://github.blog/changelog/2026-10-15-upcoming-deprecation-of-selected-github-copilot-models-in-mid-november).
+(4) re-baseline after a forced model swap (retirements, above).
+Source: https://docs.github.com/en/copilot/concepts/billing-and-usage/organizations-and-enterprises/billing.
 
 On Copilot Enterprise seats, total cost of ownership is the Copilot seat plus the required
 GitHub Enterprise Cloud seat, about 1.5x the Copilot seat alone at the August 2026 list
@@ -545,6 +532,11 @@ raise spend, so choose Member or Organization in the enterprise or organisation 
 policy before that date (accounts without AI Credits paid usage, under a billing lock
 or with no billable customer are set to Member)
 ([GitHub changelog, 25 November 2026](https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization), read 28 November 2026).
+Image generation (GA 10 December 2026) bills separately from the session's model, in
+text and image tokens that draw on AI credits; an organisation or enterprise owner can
+disable its model in the model policy
+([GitHub Docs](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/image-generation),
+read 12 December 2026).
 
 ### Windsurf (now "Devin Desktop")
 
@@ -599,6 +591,13 @@ tokens per client, broken down by model with `model_selection_mode` (`user_selec
 Credits (`ai_credits_used` is in per-user reports only, with no split by surface). Use
 it to find overlap with direct API keys, not to reconcile the invoice. Source:
 <https://github.blog/changelog/2026-10-23-usage-metrics-api-adds-usage-from-tools-like-opencode>
+
+**Grok Build agents on shared surfaces bill whoever steers them.** Since 7 December
+2026 a cloud agent started from Slack, Microsoft Teams, Linear, GitHub or Jira runs
+under a team-owned service account and bills each step to the teammate steering it,
+not to the person who started it. Charge back by mapping users to teams, not by agent
+owner, and expect a per-user limit to be reached by work someone else began
+([changelog](https://cursor.com/changelog), read 12 December 2026).
 
 ### For BYOK tools (Claude Code, Codex in API key mode)
 
@@ -712,6 +711,10 @@ lower the ceiling with `CLAUDE_CODE_MAX_OUTPUT_TOKENS` in a managed settings `en
 ([environment variables](https://code.claude.com/docs/en/env-vars)); a ceiling below what
 a turn needs ends that turn early. Turning reservation off stops the refusals but lets
 concurrent requests overshoot the cap, as LiteLLM documents.
+
+**Effort ceiling** (Claude Code, seats and API keys alike) - `maxEffortLevel` or
+`lockedEffortLevel` in managed settings caps or fixes the effort level, hence output
+tokens, for the organisation (`finops-anthropic.md`, "Modifiers").
 
 **Context window management** - the 200K repricing cliff applied to older Claude models
 that reached 1M context via a beta header; the current generation prices flat across a

@@ -99,7 +99,13 @@ comfortably large (roughly >= 1 MiB), **Intelligent-Tiering** is the
 lower-evidence alternative: its monitoring fee is the trade for not
 needing the access study. Between ~128 KiB and ~240 KiB average object
 size the monitoring fee can exceed the IA-tier saving - check the
-arithmetic with current rates before defaulting to it.
+arithmetic with current rates before defaulting to it. Since 29 November
+2026 a general purpose bucket can make Intelligent-Tiering its default
+storage class, so objects written without a storage-class header land
+there with no lifecycle rule and no change to upload code; objects
+already stored are not moved
+([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-intelligent-tiering-default-storage-class/),
+read 12 December 2026).
 
 ## Fix
 

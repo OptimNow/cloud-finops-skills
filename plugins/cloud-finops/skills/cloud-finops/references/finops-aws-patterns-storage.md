@@ -72,10 +72,23 @@ Some S3 lifecycle policies are configured to transition objects from Standard st
 - Review how new objects are placed into those buckets - determine whether they are uploaded directly into Intelligent-Tiering or initially stored in S3 Standard and later moved to Intelligent-Tiering via a Lifecycle Policy
 - Evaluate whether the delay provides any functional or operational benefit, or if it is a legacy configuration
 
+Since 29 November 2026 a general purpose bucket can set S3 Intelligent-Tiering as its
+default storage class. A PUT without the `x-amz-storage-class` header then lands in
+Intelligent-Tiering directly, with no change to upload code or client applications, so
+new objects no longer wait in S3 Standard for a lifecycle rule. It does not move objects
+already stored, which still need a transition, and a request that names a class,
+`STANDARD` included, behaves as before. Check two things first: objects under 128 KB are not monitored or tiered and stay
+in the Frequent Access tier, and each monitored object carries a monthly monitoring and
+automation charge, so a bucket of small objects, or of objects deleted within 30 days,
+gains nothing from it
+([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-intelligent-tiering-default-storage-class/);
+[S3 Intelligent-Tiering](https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering-overview.html),
+read 12 December 2026).
+
 **Infrequently Accessed Objects Stored In S3 Standard Tier**
 Service: AWS S3 | Type: Inefficient Configuration
 
-S3 Standard is the default storage class and is often used by default even for data that is rarely accessed. Keeping large volumes of infrequently accessed data in S3 Standard leads to unnecessary costs.
+S3 Standard is the default storage class unless the bucket sets another, and is often used by default even for data that is rarely accessed. Keeping large volumes of infrequently accessed data in S3 Standard leads to unnecessary costs. Where the upload code cannot be changed, the bucket's default storage class (see "Delayed Transition Of Objects To Intelligent Tiering In An S3 Bucket") sends new objects to Intelligent-Tiering without touching it.
 
 - Identify buckets or prefixes where large volumes of data are stored in the S3 Standard tier
 - Assess whether the data is actively accessed or retained for archival, compliance, or backup purposes

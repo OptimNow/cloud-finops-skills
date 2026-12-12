@@ -243,7 +243,10 @@ a cache-write meter on **12 January 2027**, at 1.25x the standard input rate by 
 with longer retention priced higher, so a cost model that priced their caching as reads
 only needs a write line from that date (Gemini 4 rows of the pricing page, read
 14 November 2026; [release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)
-of 12, 18 and 23 November 2026, read 28 November 2026).
+of 12, 18 and 23 November 2026, read 28 November 2026). That does not
+cover Carbon and Argon, which show no cache-write price on the Agent Platform pricing
+page (read 12 December 2026). On the Gemini Developer API the same meter covers every
+Gemini 4 model, Carbon included ("Gemini Developer API specifics" below).
 
 **On the Gemini Developer API, Argon traffic becomes Carbon traffic on 15 December
 2026.** From that date Argon can no longer be selected in AI Studio, and every API
@@ -305,6 +308,17 @@ and can switch between models within that publisher's portfolio.
   rarely reconcile cleanly. Sources:
   https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/use-provisioned-throughput,
   https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/supported-models
+- **Cached tokens draw on the same quota, at the cache discount.** Provisioned
+  Throughput serves context caching on supported models, and a cached token burns down
+  in line with the caching discount or premium: where cached input is 95% off, a cached
+  input token burns 0.05 of a token, while input under the model's cache minimum burns
+  at the standard rate. Size GSUs on a measured cache-hit rate, not a hoped-for one: an
+  optimistic rate under-provisions, and the shortfall leaves as whole requests on
+  pay-as-you-go spillover. The page ties burndown to a caching premium as well as a
+  discount, so check how cache writes burn once the Gemini 4 write meter starts on
+  12 January 2027
+  ([supported models, "Context caching"](https://docs.cloud.google.com/gemini/platform/models/consumption-options/provisioned-throughput/supported-models#context-caching),
+  read 12 December 2026).
 - **Capacity guarantee:** a Vertex AI reservation guarantees capacity availability for
   models within the reserved publisher family.
 
@@ -332,6 +346,7 @@ and can switch between models within that publisher's portfolio.
 
 - [ ] Confirm workload has run stably for 90+ days before committing
 - [ ] Load-test to validate vendor TPM estimate against actual input/output token mix
+      and the measured cache-hit rate (cached input burns at the cache discount)
 - [ ] Calculate break-even utilization (provisioned unit cost ÷ on-demand equivalent)
 - [ ] Verify reserved publisher matches the model families your workloads will use
 - [ ] Decide the overflow policy explicitly: default spillover bills overage as PAYG;
@@ -355,9 +370,13 @@ families, including the long-context bands, the 1.8x Priority multiplier, the 50
 Flex/Batch discount and the 90% cache-read discount. The choice is a governance and
 capacity decision, not a rate one.
 
-Two real differences sit underneath the identical headline rates, and a third, on
+Three real differences sit underneath the identical headline rates, and a fourth, on
 grounding, has narrowed to the older models:
 
+- **From 12 January 2027, Gemini 4 cache writes differ by door**: billed on every
+  Gemini 4 model on the Developer API, with a per-request opt-out, and only on
+  Hydrogen, Neon and Neon for cyber on the Agent Platform ("Gemini Developer API
+  specifics" below).
 - **Explicit cache storage is cheaper on the Developer API until 1 January 2027.** On
   the 3.8 / 3.7 / 3.6 Flash SKUs it bills at half the Agent Platform rate per token-hour
   through 31 December 2026, then converges. A cache-heavy workload is cheaper
@@ -387,6 +406,21 @@ grounding, has narrowed to the older models:
   models. The Vertex AI pricing page still lists both 2.5 models. Source:
   [Gemini API changelog](https://aistudio.google.com/docs/changelog), entry of
   2 November 2026, read 7 November 2026.
+- **Cache writes bill on every Gemini 4 model from 12 January 2027, and a request can
+  opt out.** On the Developer API the write meter, 1.25x the service tier's base input
+  rate, covers all Gemini 4 models. The Agent Platform pricing page lists a cache-write
+  price only for Neon, Neon for cyber and Hydrogen, and "N/A" for Carbon and Argon
+  (read 12 December 2026), so the same Carbon workload can carry a write line through
+  one door and not the other: re-read both pages before that date. Caching stays on by
+  default, with a 5-minute minimum TTL for the 0.05x read. A request that sends
+  `cache_control` with `mode: "off"` writes nothing new and pays 1.0x, while still
+  reading prefixes already cached; the field can be sent now and takes effect on that
+  date, and on the Interactions API it is not inherited, so send it on every turn. Set
+  it on single-turn and unique-prompt workloads, which otherwise pay 1.25x on cacheable
+  input for no later read. Batch jobs keep free implicit caching for now. Sources:
+  [caching](https://aistudio.google.com/docs/caching#gemini-4-caching-pricing-changes)
+  and the [Gemini API changelog](https://aistudio.google.com/docs/changelog), entry of
+  11 December 2026, read 12 December 2026.
 - **A free tier** on the Flash and Flash-Lite SKUs and on Gemini 2.5 Pro (until the
   1 December 2026 rerouting above), but not on the current Pro preview SKU. Free-tier content is **used to improve Google products**;
   paid-tier content is not.
@@ -604,7 +638,8 @@ the pricing shape differs:
   implicit hit rate, at zero storage cost.
 - Cache write: charged at **standard input-token rates** - unlike Anthropic and
   Bedrock, there is no write premium. One exception starts on 12 January 2027, for
-  Gemini 4 Hydrogen and later models (next bullet but one).
+  Gemini 4 Hydrogen and later models (next bullet but one), and for every Gemini 4
+  model on the Gemini Developer API.
 - Cache **storage** (explicit only): bills per hour the cache is held, per cached token.
   The rate is flat across prompt size but varies by model class: **Pro SKUs cost 4.5x
   the Flash and Flash-Lite rate** per token-hour. This is the cost component to watch,
@@ -619,9 +654,12 @@ the pricing shape differs:
   which ends "no write premium" for them. Hydrogen and Neon take no explicit cache:
   caching is implicit, with durable caching on by default for shared prefixes of 4,096
   tokens or more. Until cache control with a TTL arrives on that date, their only
-  caching lever is prefix ordering; from that date, a prefix written and not read
+  caching lever on the Agent Platform is prefix ordering; from that date, a prefix written and not read
   again costs more than an uncached prompt ([release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)
-  of 12, 18 and 23 November 2026, read 28 November 2026).
+  of 12, 18 and 23 November 2026, read 28 November 2026). Carbon and Argon show no
+  write price on the Agent Platform pricing page (read 12 December 2026). The Gemini Developer API applies the meter to every Gemini 4
+  model and documents a per-request opt-out ("Gemini Developer API specifics"); check
+  the Agent Platform caching page for its equivalent before that date.
 - TTL: default **60 minutes**, extendable through the API. Minimum lifetime 1 minute,
   no maximum. Maximum cacheable blob or text payload 10 MB.
 - **Minimum cache size is now model-dependent** - the old flat 2,048-token floor only

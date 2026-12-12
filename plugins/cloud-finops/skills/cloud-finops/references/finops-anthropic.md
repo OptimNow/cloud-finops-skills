@@ -272,6 +272,15 @@ share. It is soft guidance, not a token budget. Three mechanics move a forecast:
   because the value is rendered into the prompt. Hold it constant in a cached session,
   or use a per-message effort change (beta), which keeps the cache.
 
+In Claude Code the level is each developer's choice unless an administrator sets it,
+on subscription seats as on API keys. `maxEffortLevel` in managed settings caps it, for
+every model or per model and on every provider, and the lowest cap from any scope
+applies (v2.1.267 or later); `lockedEffortLevel` (v2.1.340, 8 December 2026) fixes it
+for the organisation. That makes it the organisation-level lever on output tokens
+([settings](https://code.claude.com/docs/en/settings) and
+[changelog](https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md), read
+12 December 2026; `lockedEffortLevel` was in the changelog only that day).
+
 This is why the per-token ratios above do not rank models by cost. At 2x the Opus 5.5
 token rate, Anthropic reports Fable 5.2 at roughly half the cost per task of Opus 5.5
 at `high` effort on one coding benchmark, and under a tenth at `low` on another
@@ -655,6 +664,18 @@ dimensions:
   Enterprise seat model with usage-based billing
 - Admin controls, spend caps, and usage analytics are available as part of business plans
 - Managed Agents have separate billing and may require additional enterprise agreements
+- **Project tags are the native chargeback key for Claude Enterprise.** An organisation
+  owner creates a tag key in claude.ai (`cost_code`, for example), reports then group
+  usage and cost by its values, and since 10 December 2026 the Admin API (beta, header
+  `ce-project-tags-2026-10-09`, eligible organisations) lets your own system set each
+  project's value from the CMDB or finance system. A project can carry several tags,
+  with one value per tag key. Usage counts toward the value the project had when the usage occurred, so a
+  retag does not restate past spend: tag projects before usage starts, and read a retag
+  as effective from its date. Console organisations have no project tags and break cost
+  down by workspace. Sources:
+  [project tags](https://platform.claude.com/docs/en/manage-claude/project-tags) and
+  [release notes](https://platform.claude.com/docs/en/release-notes/overview), read
+  12 December 2026.
 - **Linked billing (beta, 17 November 2026) moves a customer's token cost off your
   invoice.** A company building on Claude lets a customer link its own Claude
   organisation, then names the payer on each `/v1/messages` or `/v1/chat/completions`
