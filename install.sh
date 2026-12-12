@@ -676,7 +676,7 @@ Use these knowledge files for the following query types:
 | GenAI capacity planning, provisioned vs shared, spillover | finops-genai-capacity.md |
 | Self-hosted vs managed inference, vLLM, GPU rental | finops-ai-self-hosted-vs-managed.md |
 | Open-weight vendor APIs (DeepSeek, Qwen, Kimi, GLM), time-based pricing, licensing | finops-open-weight-vendors.md |
-| AI coding tools (Cursor, Copilot, Claude Code, Codex, Windsurf) | finops-ai-dev-tools.md |
+| AI coding tools (Cursor, Claude Code, Codex, Windsurf) | finops-ai-dev-tools.md (Copilot: finops-github-copilot.md) |
 | Databricks (system.billing.usage, DBCU, allocation, Photon) | finops-databricks.md |
 | Microsoft Fabric (F-SKUs, CU smoothing, pause/resume, governance trap) | finops-fabric.md |
 | Snowflake (query attribution, Budgets, Cortex, resource monitors) | finops-snowflake.md |
@@ -817,6 +817,7 @@ build_gemini_grouped_knowledge() {
     "$refs/finops-gcp.md" "$refs/finops-gcp-patterns.md" "$refs/finops-vertexai.md"
   cat_required "$outdir/ai.md" \
     "$refs/finops-for-ai.md" "$refs/finops-anthropic.md" "$refs/finops-ai-dev-tools.md" \
+    "$refs/finops-github-copilot.md" \
     "$refs/finops-genai-capacity.md" "$refs/finops-ai-value-management.md" \
     "$refs/finops-ai-self-hosted-vs-managed.md" \
     "$refs/finops-open-weight-vendors.md" \

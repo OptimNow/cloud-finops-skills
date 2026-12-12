@@ -1141,7 +1141,8 @@ a `description` field for the Claude.ai upload skill loader (see "Content rules"
   example genuinely needs a number to be legible, keep one, mark it illustrative, and
   date it inline. Since 9 November 2026 (maintainer decision) the AI model and AI tool
   price tables carry no absolute figure at all: `finops-anthropic.md`,
-  `finops-open-weight-vendors.md` and `finops-ai-dev-tools.md` give the tier structure,
+  `finops-open-weight-vendors.md`, `finops-ai-dev-tools.md` and `finops-github-copilot.md`
+  (split from it on 12 December 2026) give the tier structure,
   the multipliers and the ratios between tiers and point once per section to the AI
   Pricing Hub (or, for a seat price or a model the hub does not list, to the vendor's
   pricing page with its read date), while the exception for one dated figure in a worked

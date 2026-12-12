@@ -16,6 +16,14 @@ yet tagged.
 
 ### New and corrected content
 
+- **GitHub Copilot has its own guide.** `finops-ai-dev-tools.md` stood just under its
+  size budget, and its Copilot section is the part that grows every week. That section moves,
+  unchanged, to `finops-github-copilot.md` (about 2,600 tokens): plan structure, AI
+  credits, Copilot access, code review billing, model retirements and usage reports.
+  `finops-ai-dev-tools.md` keeps the cross-tool comparisons, a short Copilot summary and a
+  pointer, and drops to about 13,300 tokens. A question about Copilot alone is routed to
+  the new guide, so it loads about 2,600 tokens where it loaded about 15,000. The Copilot
+  changes listed below under `finops-ai-dev-tools.md` now live in the new guide.
 - **Outdated passages removed.** Ten references lose text that no longer helps an
   answer: the cancelled Sonnet 5 price rise, notes describing what an earlier version of a
   section got wrong, promotions and free trials that have ended. `finops-focus.md` and

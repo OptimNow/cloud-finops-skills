@@ -322,7 +322,8 @@ they cite come from vendor documentation, in the files linked.
    only where the vendor names the model and publishes what it charges for it: GitHub AI
    credits bill each model at its own model cost, and Cursor bills third-party models at
    API list price, plus a per-token surcharge on Teams and Enterprise
-   (`finops-ai-dev-tools.md`; Cursor now trades as Grok Build, and its pages redirect to
+   (`finops-github-copilot.md` and `finops-ai-dev-tools.md`; Cursor now trades as Grok
+   Build, and its pages redirect to
    [docs.grok.com](https://docs.grok.com/build/agents-window/models-and-pricing), read
    10 December 2026). Where neither is published, measure credits per outcome from a
    month of usage exports, and make those exports a contract term.

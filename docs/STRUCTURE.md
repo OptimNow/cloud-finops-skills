@@ -102,6 +102,8 @@ cloud-finops-skills/
 │       ├── finops-ai-self-hosted-vs-managed.md  <- Self-host vs managed inference
 │       ├── finops-open-weight-vendors.md    <- Open-weight vendor APIs (DeepSeek, Qwen, Kimi, GLM)
 │       ├── finops-ai-dev-tools.md          <- Cursor / Claude Code / Copilot / Windsurf / Codex
+│       ├── finops-github-copilot.md        <- GitHub Copilot plans, AI credits, billing changes
+│       │                                     (split from finops-ai-dev-tools.md 2026-12-12)
 │       ├── finops-anthropic.md             <- Anthropic billing
 │       ├── finops-aws.md                   <- AWS usage (rightsizing, SageMaker, databases, CloudFront, S3 Files)
 │       ├── finops-aws-billing.md           <- AWS billing data, allocation, SCPs, Budgets,
