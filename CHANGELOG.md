@@ -16,6 +16,37 @@ yet tagged.
 
 ### New and corrected content
 
+- **Databricks: cost after discounts and cost per query, natively.** `finops-databricks.md`
+  adds two Beta system tables: `system.billing.cost`, which gives each usage record's cost
+  at list price and after promotional and contractual discounts, and
+  `system.billing.attributed_cost`, which estimates each SQL warehouse query's share of
+  the warehouse bill. The second is at list price and leaves idle warehouse time out, so
+  the guide says how to report the remainder.
+- **Gemini 4 cache writes differ by door.** `finops-vertexai.md` now says that from
+  12 January 2027 the Gemini Developer API bills cache writes at 1.25x on every Gemini 4
+  model, while the Agent Platform lists a write price for Neon, Neon for cyber and
+  Hydrogen but not for Carbon or Argon, and that a request can opt out of new writes and
+  pay the base rate.
+- **Provisioned Throughput and caching on Vertex AI.** `finops-vertexai.md` adds that
+  cached tokens burn down the same quota at the cache discount, so a reservation is sized
+  on a measured cache-hit rate.
+- **Claude Enterprise project tags.** `finops-anthropic.md` adds project tags as the
+  chargeback key for Claude Enterprise, settable through the Admin API (beta), with the
+  rule that a retag does not restate past spend.
+- **Claude Code effort ceiling.** `finops-anthropic.md` and `finops-ai-dev-tools.md` name
+  the managed settings that cap or lock the effort level for an organisation, and the
+  breaking change of v2.1.340 for self-hosted runners, whose sessions now bill to the
+  cloud provider named in managed settings.
+- **S3 default storage class.** `finops-aws-patterns-storage.md` adds that a bucket can
+  default to S3 Intelligent-Tiering, which removes the wait in S3 Standard for new
+  objects without a change to upload code, and the two checks to make first (objects
+  under 128 KB, the monitoring charge). `playbooks/aws-s3-cold-data-in-standard.md`
+  carries the same pointer.
+- **AI coding tools: two attribution changes.** `finops-ai-dev-tools.md` adds that a Grok
+  Build cloud agent on a shared surface bills the teammate steering it, not the person
+  who started it, and that Copilot image generation is a separate draw on AI credits. To
+  make room, the two paragraphs on the November and December Copilot model retirements
+  are now one, with the model lists left to `finops-whats-new.md`.
 - **Kubernetes autoscaler modes, corrected.** `finops-azure.md` and `finops-kubernetes.md`
   now name the Vertical Pod Autoscaler mode that only recommends (`updateMode: "Off"`; there
   is no `recommendation` mode), say that `Auto` is deprecated since VPA 1.4.0 and behaves as

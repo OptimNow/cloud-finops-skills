@@ -91,6 +91,17 @@ on workload type).
 - List-price USD is the published price, not the customer's negotiated rate. For
   effective cost, multiply by your contract discount or join to `system.billing.list_prices`
   for historical price rate-card.
+- **`system.billing.cost` (Beta, 4 December 2026) carries the effective cost.** Once an
+  account admin enables the preview in the account console, each usage record has its
+  cost in US dollars at list price (`list_cost`) and after discounts (`effective_cost`),
+  with the promotional and contractual discounts named and add-on charges, such as the
+  security and compliance add-on, on rows of their own. It holds cost only: join it to
+  `system.billing.usage` on `related_usage_record_id = record_id` for workspace, job or
+  tag, and sum every row of a record, because add-ons and corrections add rows. Check
+  that `effective_cost` is populated before reporting from it (it is null where the
+  table shows list cost only); where the preview is off, the multiplier above remains
+  the method ([cost system table](https://docs.databricks.com/aws/en/admin/system-tables/cost),
+  read 12 December 2026).
 - Usage records appear with a typical 24-48 hour lag; do not use this for real-time
   alerting (use cluster-level metrics for that).
 
@@ -586,8 +597,24 @@ and route untagged queries to a visible "unattributed" line rather than to the
 warehouse owner. Tags do not appear in `system.billing.usage`; the join is by warehouse
 and time window.
 
+**`system.billing.attributed_cost` does this split natively (Beta, 8 December 2026).**
+One row per query that ran on a SQL warehouse, with its estimated share of the
+warehouse's billed usage in DBUs and in dollars, who ran it, the dashboard, job,
+notebook, alert or Genie space it came from, and its query tags
+(`granular_tags.query_tags`). Prefer it to the hand-built apportionment where it is
+available, and state three limits with the numbers. It covers SQL warehouses only during
+Beta. Its dollar figure is list price: discounts and commitments are not applied, so
+before charging back, scale it by the ratio of effective to list cost that
+`system.billing.cost` gives for the same warehouse and period, or by your contract
+discount. And it leaves out the time the warehouse was up with no query running, so the
+rows of a warehouse add up to less than its bill: show that remainder, scaled the same
+way, as the "unattributed" line or spread it by a published rule, as above.
+
 Sources: <https://docs.databricks.com/aws/en/release-notes/product/2026/september>,
-<https://docs.databricks.com/aws/en/sql/user/queries/query-tags> (read 2 October 2026).
+<https://docs.databricks.com/aws/en/sql/user/queries/query-tags> (read 2 October 2026);
+[attributed cost system table](https://docs.databricks.com/aws/en/admin/system-tables/attributed-cost)
+and the [December 2026 release notes](https://docs.databricks.com/aws/en/release-notes/product/2026/december)
+(read 12 December 2026).
 
 ### The Azure VM Reservation vs DBU clarification
 
