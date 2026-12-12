@@ -94,9 +94,9 @@ describes both meters. Ratios are against Opus 5 (pricing page and hub, read 9 N
 | Claude Opus 4.6 | 1x | 0.1x | 1M | |
 | Claude Opus 4.5 | 1x | 0.1x | 200K | Deprecated 23 November 2026 (`claude-opus-4-5-20251101` and the undated `claude-opus-4-5`); retirement on the Claude API scheduled for 22 January 2027, recommended replacement Opus 5.5 (0.8x the rate, 1M window). The date covers the platforms Anthropic operates, Microsoft Foundry included; Amazon Bedrock and Google-managed Claude on Google Cloud set their own ([model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), read 28 November 2026). A prompt that had to fit 200K can grow on the 1M window, so re-check context-heavy cost estimates at migration |
 | Claude Sonnet 5.5 | 0.4x | 0.05x | 1M | Launched 28 September 2026 at the Sonnet 5 rate. Carries breaking API changes from Sonnet 5 (thinking-mode and forced-tool-use behaviour), so the upgrade is an engineering change at constant unit cost |
-| Claude Sonnet 5 | 0.4x | 0.1x | 1M | Launched at an introductory rate; Anthropic made it the standard rate in August 2026 and cancelled the scheduled 1 September increase |
+| Claude Sonnet 5 | 0.4x | 0.1x | 1M | |
 | Claude Sonnet 4.6 | 0.6x | 0.1x | 1M | |
-| Claude Sonnet 4.5 | 0.6x | 0.1x | 200K | Retired 30 November 2026 on the platforms Anthropic operates (Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry), where requests to it now return an error. Still callable as a deprecated model on Amazon Bedrock (`bedrock-runtime`), on Bedrock's own schedule ([model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), read 5 December 2026). Recommended replacement Sonnet 5.5, at 0.67x the rate |
+| Claude Sonnet 4.5 | 0.6x | 0.1x | 200K | Retired 30 November 2026 on the platforms Anthropic operates (Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry), where requests to it now return an error. Still callable as a deprecated model on Amazon Bedrock (`bedrock-runtime`), on Bedrock's own schedule ([model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), re-read 12 December 2026). Recommended replacement Sonnet 5.5, at 0.67x the rate |
 | Claude Haiku 5.5 | 0.02x for prompts up to 100K tokens, 0.1x above | 0.1x | 1M | Released 7 October 2026. Priced by prompt length: a request whose prompt (cache reads and writes included) passes 100K tokens pays 5x on every meter, request by request. On the newer tokenizer, so the same text counts about 30% more tokens than on Haiku 4.5; minimum cacheable prompt 512 tokens. Also on Bedrock (AWS GovCloud and Canada cross-Region inference included) |
 | Claude Haiku 4.5 | 0.2x | 0.1x | 200K | 200K window - the 1M window applies to 4.6-generation and later models only (Opus 4.5, retiring on 22 January 2027, is likewise 200K) |
 
@@ -128,14 +128,6 @@ current and the target model with the token counting endpoint (free, rate-limite
 compare `input_tokens`; do not reuse counts measured on the older model, and do not
 apply 30% to the bill, because output length changes with the model too.
 
-**The Sonnet 5 introductory rate became the standard rate.** The launch rate was
-announced as temporary, with a 50% increase scheduled for 1 September 2026.
-Anthropic cancelled the increase before it took effect (pricing page, checked
-9 September 2026: the previously scheduled increase "will not occur"). Two
-consequences: budgets built on the introductory rate stay valid, and Sonnet 5 now
-sits at 0.4x Opus rather than 0.6x, which widens the payoff from tiered routing.
-Verify the current figure on the pricing page or the live hub before quoting it.
-
 ### Fast mode pricing
 
 Fast mode runs the same model at higher output tokens per second, at premium
@@ -144,8 +136,7 @@ over-plan for. Since 15 October 2026, Opus 5.5 fast mode is out of research prev
 needs no beta header and no access request, and has a default fast-mode rate limit in
 the Start, Build and Scale usage tiers. Opus 5 fast mode remains in research preview and
 needs the `fast-mode-2026-02-01` beta header, with access through the account manager or
-the waitlist. Opus 4.8 fast mode, deprecated on 30 October 2026, was removed on
-30 November 2026:
+the waitlist:
 
 | Model | Fast mode premium | Status (9 November 2026) |
 |---|---|---|
@@ -368,11 +359,8 @@ Three properties change the cost shape versus plain API calls:
 
 ### Billing model differences from standard API
 
-> **Corrected against primary documentation (August 2026).** An earlier version of
-> this section listed speculative cost drivers - session-persistence storage,
-> CPU/memory resource tiers, data-transfer charges, and idle-time costs - sourced
-> from pre-pricing community reporting. Anthropic's published billing model has
-> exactly **two dimensions**, and the docs contradict the idle-cost claim directly.
+Anthropic's published billing model has exactly **two dimensions**, and idle time is
+not billed.
 
 *Managed Agents pricing page, read 9 November 2026:*
 
@@ -417,19 +405,11 @@ What changes this model, by platform:
 
 ## Fast mode: key FinOps risks
 
-> **Corrected against primary documentation (June 2026).** An earlier version of this
-> section carried a 6x premium multiplier and per-model Fast tiers for Sonnet and
-> Haiku, sourced from Finout reporting rather than Anthropic's own docs. Both were
-> wrong: the premium is **2x**, and Fast mode is **Opus-tier only**. The claim that
-> switching speed triggers "retroactive context repricing" was also unsupported -
-> the documented behaviour is that changing `speed` **invalidates the prompt cache**,
-> which raises the cost of the next request rather than repricing earlier ones. The
-> practical governance consequence is similar; the mechanism is not, and the
-> distinction matters when explaining a bill to a customer.
->
-> The governance posture below stands: Anthropic's cost-governance release (model
-> entitlements, spend dashboard, threshold alerts) is primary-source confirmation
-> that admin-level spend controls are first-class.
+The premium is **2x** and Fast mode exists only on the models listed in the pricing
+section. Changing `speed` **invalidates the prompt cache**, which raises the cost of the
+next request; it does not reprice earlier ones, and the distinction matters when
+explaining a bill to a customer. Anthropic's cost-governance release (model entitlements,
+spend dashboard, threshold alerts) makes admin-level spend controls first-class.
 
 ### What Fast mode is
 

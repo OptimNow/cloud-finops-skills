@@ -602,10 +602,9 @@ read 14 November 2026).
 
 #### Daily token quotas for generative AI SQL functions - native spend guardrail
 
-On 31 August 2026 BigQuery restored **daily token quotas** for its generative AI
-functions (`AI.GENERATE_TEXT`, `AI.CLASSIFY` and the other Gemini-based inference
-functions; embedding functions such as `AI.EMBED` are excluded). The quotas went GA
-on 8 June 2026, were disabled a week later, and came back at the end of August.
+BigQuery enforces **daily token quotas** on its generative AI functions
+(`AI.GENERATE_TEXT`, `AI.CLASSIFY` and the other Gemini-based inference functions;
+embedding functions such as `AI.EMBED` are excluded), in force since 31 August 2026.
 They are the platform-level cap on GenAI spend from BigQuery workloads,
 complementing budget alerts and anomaly detection.
 

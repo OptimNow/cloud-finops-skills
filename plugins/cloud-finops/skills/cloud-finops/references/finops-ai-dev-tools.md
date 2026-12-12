@@ -393,11 +393,8 @@ https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpri
 
 **API key mode:** when switched to API key mode, Codex bills per token at standard
 OpenAI API rates for the current Codex-facing models (GPT-5.x-Codex variants).
-**This file deliberately does not carry an OpenAI rate card.** A previous
-version listed GPT-4o and o1-series rates under an "as of March 2026" heading and then
-noted, in the same block, that GPT-5.5 had superseded them - a table that was known to
-be stale at the moment it was read is worse than no table, because it invites a
-forecast built on retired models.
+**This file deliberately does not carry an OpenAI rate card:** a stale table invites
+a forecast built on retired models.
 
 For OpenAI capacity planning, price against https://openai.com/api/pricing/ at the time
 of the exercise. The structural points that do not rot:

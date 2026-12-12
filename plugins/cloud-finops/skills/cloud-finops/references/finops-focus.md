@@ -125,13 +125,15 @@ attribute (<https://focus.finops.org/docs/specification/v1-4/attributes/dataset-
 **Two rules that follow from the ladder:**
 
 - **Pin one version for the normalised table and coerce every provider to it.** Do not
-  let the table be the union of whatever each provider ships. As of October 2026, 1.2 is
-  the right pin for an AWS and Azure estate; 1.0 only if a third-party tool in the path
-  cannot read 1.2.
+  let the table be the union of whatever each provider ships. As of December 2026, 1.2 is
+  the right pin for an AWS and Azure estate (AWS Data Exports offers FOCUS 1.0 and 1.2
+  tables, and Azure's newest export schema is 1.2-preview; both pages read
+  12 December 2026); 1.0 only if a third-party tool in the path cannot read 1.2.
 - **Ask providers for 1.3 recency metadata and 1.4 reconciliation datasets by name.**
   Until a provider ships them, month-end finalisation is a guess (see the finalisation
-  section). The FOCUS validator supports 1.3 conformance testing; 1.4 validator support
-  was announced for later in Q3 2026.
+  section). Check which versions the FOCUS validator covers before relying on it for a newer
+  one: its README names 1.2 only
+  (<https://github.com/finopsfoundation/focus_validator>, read 12 December 2026).
 - **Aim AI cost attribution at the 1.5 names, and do not expect them in an export
   yet.** The model and token properties are published, so they are the vocabulary to
   map each channel's model strings to (`finops-for-ai.md`, Phase 1). No provider export
@@ -475,7 +477,7 @@ read 22 October 2026). A close that freezes the month on day five misses it.
 **What to ask providers for.** 1.3 recency metadata (a dataset last-updated timestamp
 and a per-period completeness flag) would make step 2 unnecessary. 1.4's Invoice
 Detail dataset would make step 3 a join instead of a manual match against a PDF. Neither
-has shipped from AWS, Azure or GCP as of October 2026. Ask account teams for both by
+has shipped from AWS or Azure as of December 2026 (GCP not re-read). Ask account teams for both by
 name; provider roadmaps move on customer requests that cite the spec.
 
 **Corrections.** 1.4 names three styles a generator may use and must document:
