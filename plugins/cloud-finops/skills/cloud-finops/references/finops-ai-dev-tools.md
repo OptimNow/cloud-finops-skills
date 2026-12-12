@@ -337,7 +337,7 @@ on purchased credits. ChatGPT Plus is the cheapest plan with expanded Codex usag
 (chatgpt.com/pricing, read 9 November 2026; the Free and Go tiers carry limited Codex
 access, and the page holds the seat prices). On ChatGPT Enterprise the agreement decides
 whether usage draws workspace credits or bills in USD by token; see `finops-sam.md`,
- "Consumption-billed AI workspaces".
+"SaaS Sprawl Patterns" (the pattern "Consumption-billed AI workspaces").
 
 **The included allowance moves without a price change.** On 29 October 2026 OpenAI
 doubled the Work and Codex allowance of the Pro 100 and Pro 500 plans, cancelled a

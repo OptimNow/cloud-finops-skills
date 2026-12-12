@@ -24,6 +24,15 @@ yet tagged.
   pointer, and drops to about 13,300 tokens. A question about Copilot alone is routed to
   the new guide, so it loads about 2,600 tokens where it loaded about 15,000. The Copilot
   changes listed below under `finops-ai-dev-tools.md` now live in the new guide.
+- **The digest agrees with the guides again, on two rows.** The row on Microsoft 365
+  Copilot Business no longer says usage-based billing cannot be switched off: like
+  `finops-sam.md`, it says the partner can change the limits or switch it off. The row on
+  the 14 December GitHub Copilot model retirements adds the condition
+  `finops-github-copilot.md` carries: replacements switch on automatically unless default
+  enablement is off. Both were re-read on the providers' own pages on 12 December 2026.
+- **A pointer that led nowhere.** `finops-ai-dev-tools.md` sent ChatGPT Enterprise
+  readers to a title of `finops-sam.md` that is not a section; it now names the section,
+  "SaaS Sprawl Patterns", and the pattern inside it.
 - **Outdated passages removed.** Ten references lose text that no longer helps an
   answer: the cancelled Sonnet 5 price rise, notes describing what an earlier version of a
   section got wrong, promotions and free trials that have ended. `finops-focus.md` and
