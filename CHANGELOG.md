@@ -16,6 +16,11 @@ yet tagged.
 
 ### New and corrected content
 
+- **Outdated passages removed.** Ten references lose text that no longer helps an
+  answer: the cancelled Sonnet 5 price rise, notes describing what an earlier version of a
+  section got wrong, promotions and free trials that have ended. `finops-focus.md` and
+  `finops-azure-billing.md` now state what AWS and Azure export today (FOCUS 1.0 and 1.2;
+  1.2-preview on Azure), re-read on 12 December 2026.
 - **Auto Scaling and Capacity Reservations, corrected.** `finops-aws-commitments.md` said
   an Auto Scaling group fills Capacity Reservations first by default. It does not: the
   default keeps Availability Zones balanced and can launch On-Demand while a reservation

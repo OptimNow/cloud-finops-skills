@@ -179,9 +179,7 @@ re-baseline Genie spend in February 2027 once the promotions end
 
 Sources: <https://docs.databricks.com/aws/en/admin/usage/budget-policies> and
 <https://docs.databricks.com/aws/en/admin/account-settings/budgets> (both read
-14 October 2026). An earlier version of this section described budget policies
-as a spend cap with hard-stop enforcement; the documentation does not support
-that, and the text was corrected in October 2026.
+14 October 2026).
 
 ### Serverless attribution - what changes vs classic compute
 

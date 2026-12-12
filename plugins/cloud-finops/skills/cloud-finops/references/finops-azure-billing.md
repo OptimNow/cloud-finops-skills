@@ -76,7 +76,7 @@ https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/understand
 - **Cost Management exports** support a **FOCUS 1.2 preview** dataset, with documented conformance gaps against the published 1.2 spec.
 - **FinOps Toolkit v12 / FinOps Hubs** ingest the preview and provide FOCUS 1.2-aligned analytics on top.
 - FOCUS 1.0 went GA in Cost Management in June 2024 - that remains the historical baseline; FOCUS 1.2 is the current direction. Configure for multi-cloud normalisation alongside traditional actual/amortized exports.
-- **FOCUS 1.3** implementations are emerging across the ecosystem (AWS, Vercel, Grafana Cloud, Redis, Databricks) - Azure's roadmap for 1.3 support has not been announced as of April 2026.
+- **No FOCUS 1.3 or later export yet.** As of December 2026 the newest version on the [FOCUS export schema page](https://learn.microsoft.com/en-us/azure/cost-management-billing/dataset-schema/cost-usage-details-focus) is 1.2-preview (read 12 December 2026), and Microsoft has announced no date for a later one.
 
 Sources: https://learn.microsoft.com/en-us/cloud-computing/finops/focus/conformance-summary, https://learn.microsoft.com/en-us/cloud-computing/finops/toolkit/changelog
 

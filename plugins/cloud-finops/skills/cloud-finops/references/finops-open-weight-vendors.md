@@ -187,9 +187,8 @@ own pricing documentation states 50%, verified 23 August 2026.)*
 | Taxes | The rate card is quoted excluding applicable taxes, assessed at checkout by jurisdiction. Budget gross, not net |
 
 **This is the data point OptimNow uses most in client conversations.** K3's flagship
-rate sits 50% above Claude Sonnet 5's list rate on input and output alike, level with the
-rise Anthropic scheduled for Sonnet 5 and then cancelled in August 2026 (see
-`finops-anthropic.md`; both rate cards read 2 October 2026). An open-weight flagship from
+rate sits 50% above Claude Sonnet 5's list rate on input and output alike (both rate
+cards read 2 October 2026). An open-weight flagship from
 a Chinese lab is priced at or above a Western mid-tier managed model. Any business
 case whose premise is "we switch to open
 weights and cut inference cost" has to survive that comparison first.

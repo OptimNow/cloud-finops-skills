@@ -133,8 +133,7 @@ Source: https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.htm
    `capacity-reservations-only`, `none`, or `default`, which follows the launch
    template) decides whether reserved capacity is used at all. For an idle ODCR or
    Capacity Block behind an Auto Scaling group, check both settings before
-   concluding that demand is missing. An earlier version of this paragraph said
-   reservations-first was the default; AWS's pages say it is not. Sources:
+   concluding that demand is missing. Sources:
    [Target Capacity Reservations](https://docs.aws.amazon.com/autoscaling/ec2/userguide/target-capacity-reservations.html)
    and [Availability Zone distribution](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-availability-zone-balanced.html),
    read 12 December 2026.

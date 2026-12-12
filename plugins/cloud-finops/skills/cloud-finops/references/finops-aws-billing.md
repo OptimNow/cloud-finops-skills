@@ -892,11 +892,9 @@ Billing transfer is a delegation mechanism that allows one payer account (the "b
   managed pricing plan." A customer managed (custom) pricing plan is charged per AWS
   organisation per month (illustrative: $50, read on the pricing page 2 October 2026;
   check the page before quoting it), and AWS states the charge starts on
-  1 June 2026, after a free trial through 31 May 2026, with two months of free usage for
-  customers newly opting in after that date
-  ([AWS Billing Conductor pricing](https://aws.amazon.com/aws-cost-management/aws-billing-conductor/pricing/)).
-  The earlier edition of this section dated the charge to June 2025; that is not what the
-  pricing page says and has been corrected.
+  1 June 2026, with two months of free usage for customers newly opting in after that
+  date ([AWS Billing Conductor pricing](https://aws.amazon.com/aws-cost-management/aws-billing-conductor/pricing/),
+  re-read 12 December 2026).
 
 - **Reconcile against the billing context that applied, not the one that applies now.**
   The `ListBillingViewSegments` API (25 September 2026) returns an account's billing

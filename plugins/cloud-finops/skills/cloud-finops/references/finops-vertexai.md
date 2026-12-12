@@ -234,11 +234,10 @@ not as a rebate.
 
 Neither mechanism alters Provisioned Throughput commitment burndown rates.
 
-**Gemini 4 Carbon and Argon follow the same pattern a month earlier.** On the Agent
-Platform both carry promotional pricing through **30 November 2026**, delivered as a 50%
-credit back on net spend (the Cyber Permissive variants are excluded), and bill at
-twice that net rate from **1 December 2026**: at constant volume the December bill for
-them doubles. Gemini 4 Hydrogen and later models (Neon and Neon for cyber so far) gain
+**Gemini 4 Carbon and Argon went through the same step on 1 December 2026.** Their
+promotional pricing on the Agent Platform (a 50% credit back on net spend, Cyber
+Permissive variants excluded) ended on 30 November, so at constant volume their
+December bill is twice November's (pricing page, re-read 12 December 2026). Gemini 4 Hydrogen and later models (Neon and Neon for cyber so far) gain
 a cache-write meter on **12 January 2027**, at 1.25x the standard input rate by default
 with longer retention priced higher, so a cost model that priced their caching as reads
 only needs a write line from that date (Gemini 4 rows of the pricing page, read
