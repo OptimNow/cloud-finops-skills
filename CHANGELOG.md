@@ -16,6 +16,13 @@ yet tagged.
 
 ### New and corrected content
 
+- **FinOps toolkit report sizing.** `finops-azure-billing.md` gives Microsoft's thresholds for
+  moving from the Power BI storage reports to KQL reports on FinOps hubs with Data Explorer or
+  Fabric (about USD 2 million a month for storage reports; USD 100,000 total or 13 months of
+  data on one Microsoft page, USD 1 million a month on another), with refresh timeouts as the
+  sign to move.
+- **Policy adherence score.** `finops-kpis-benchmarking.md` adds a per-business-unit score of
+  adherence to written cost policies to the Walk engagement KPIs.
 - **Kubernetes autoscaler modes, corrected.** `finops-azure.md` and `finops-kubernetes.md`
   now name the Vertical Pod Autoscaler mode that only recommends (`updateMode: "Off"`; there
   is no `recommendation` mode), say that `Auto` is deprecated since VPA 1.4.0 and behaves as

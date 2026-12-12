@@ -112,6 +112,17 @@ VNet (private endpoints, default outbound access) and private (private endpoints
 an opt-in NAT Gateway, which bills on its own). It also added a local hub in the free
 Kusto emulator container, for evaluation: no scheduled ingestion, no SLA.
 
+**Size the reporting path before the data outgrows it.** Microsoft's sizing thresholds
+for the toolkit's Power BI reports, not prices: storage reports, which read the exports
+directly, are not recommended past about USD 2 million of monthly spend, and without
+incremental refresh they hold about USD 2 million of cost data in all. KQL reports on
+FinOps hubs with Data Explorer or Fabric are recommended past USD 100,000 of total
+spend or 13 months of data on the setup page, but past USD 1 million a month or 13
+months on the reports page; the two pages disagree. Refresh timeouts are the sign to
+move ([report setup](https://learn.microsoft.com/en-us/cloud-computing/finops/toolkit/power-bi/setup),
+updated 12 May 2026, and [reports overview](https://learn.microsoft.com/en-us/cloud-computing/finops/toolkit/power-bi/reports),
+read 11 December 2026).
+
 **Support model.** The toolkit is provided as-is: Microsoft supports the Azure services
 underneath, not the toolkit. Help comes through GitHub issues, discussions and
 office hours, with a stated aim of a reply within three business days, and
