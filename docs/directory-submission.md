@@ -200,14 +200,16 @@ push, and select **Re-validate**. A validation result applies to one commit, so
 validate again after any push.
 
 The scan of each new version reports its own findings on the plugin's page. Those seen
-on the versions scanned since 16 November 2026, read on 2026-11-19:
+on the versions scanned since 16 November 2026, read on 2026-11-19, and on 1.59.0,
+read on 2026-12-13:
 
 | Scan finding | Result | Why, and what to do |
 |---|---|---|
-| `Files the policy review couldn't cover` | Policy hold on each version from 16 November 2026 (1.53.0 to 1.58.0). Not expected on a version scanned after 12 December 2026 | Not a file or count limit: the folder had 106 files, none over 62 KB. The hold started with the commit that took the folder past 2 MiB (PR 378), so the policy review is taken to read about 2 MiB; no Anthropic page gives the figure. Since 2026-12-12 the folder is kept under 2,000,000 bytes (1,959,466 that day) and what does not fit lives in `library/references/`. If the finding comes back on a folder under that size, the 2 MiB reading was wrong: do not trim further, ask Anthropic. Anthropic's note says no action is needed unless asked; the listing keeps serving the last published version until a reviewer clears a newer one. `scripts/check-plugin-file-limits.sh` fails CI above 2,000,000 bytes and warns above 1,900,000. See `docs/DESIGN.md`, "Claude directory listing" |
+| `Files the policy review couldn't cover` | Policy hold on each version from 16 November 2026 (1.53.0 to 1.58.0). Gone on 1.59.0, scanned on 13 December 2026: "Meets directory policy, with warnings" | Not a file or count limit: the folder had 106 files, none over 62 KB. The hold started with the commit that took the folder past 2 MiB (PR 378), so the policy review is taken to read about 2 MiB; no Anthropic page gives the figure. Since 2026-12-12 the folder is kept under 2,000,000 bytes (1,959,466 that day) and what does not fit lives in `library/references/`. If the finding comes back on a folder under that size, the 2 MiB reading was wrong: do not trim further, ask Anthropic. Anthropic's note says no action is needed unless asked; the listing keeps serving the last published version until a reviewer clears a newer one. `scripts/check-plugin-file-limits.sh` fails CI above 2,000,000 bytes and warns above 1,900,000. 1.59.0 (1,959,572 bytes) passed the policy step, which supports the reading. Two things it did not settle: its Publish step "waits until a reviewer clears the hold on this plugin" (the hold the earlier versions left is lifted by a reviewer, and the Publish button records a request for one), and its validation notes that the version "may still be refused for its size if the plugin stops being listed first" (a size rule a listed plugin is spared, with no figure given: never delist). See `docs/DESIGN.md`, "Claude directory listing" |
 | `Unrecognized field in plugin.json` (3 findings) | Warning | Most likely `documentationUrl`, `supportUrl` and `privacyPolicyUrl`, which the plugins reference lists as directory listing fields that Claude Code ignores. The finding itself names `privacyPolicyUrl` as an exception. Keep them: the listing reads them |
 | `Field from another tool's manifest` (`icon`) | Warning | The directory reads `icon` for the listing and Claude Code ignores it. No action |
-| `File has a line that may change package-manager settings` (`playbooks/azure-blob-version-and-soft-delete-sprawl.md`) | Warning | The playbook runs no package manager and writes no configuration file: its commands are read-only `az ... list` and `az ... show` piped to `jq`. Probably a false positive. Open the finding in the portal to read the line it points at before changing anything |
+| `File has a line that may change package-manager settings` (`playbooks/azure-blob-version-and-soft-delete-sprawl.md`; `FILE_REGISTRY_REDIRECT` on 1.59.0, which adds that the finding by itself does not stop a version) | Warning | The playbook runs no package manager and writes no configuration file: its commands are read-only `az ... list` and `az ... show` piped to `jq`. Probably a false positive. Open the finding in the portal to read the line it points at before changing anything |
+| `RUNTIME_FETCH_EXEC` (`playbooks/cross-cloud-expiring-prepaid-ai-credits.md`), on 1.59.0 | Warning; the scan says an organisation that is not Verified can have a version refused for it | Two detection lines piped `curl` into `jq`. The scan reads a download piped into any program as fetch-and-run: it does not tell a JSON filter from an interpreter. Reworded on 2026-12-13: each answer is saved to a file and read from it. `scripts/check-plugin-content.sh` now refuses a download piped into any program in the plugin folder, where it refused only a pipe into a shell |
 
 ### 1.3 Listing details
 
@@ -643,7 +645,7 @@ who add both see one set of tools.
 - The plugin stays skill-only (`scripts/check-plugin-skill-only.sh`): no `.mcp.json`
   in the plugin folder, no `mcpServers` key in `plugin.json`.
 - The plugin folder holds markdown and the manifest only, with no
-  uppercase `$VAR` beside a URL, no curl-pipe-to-shell and no package launcher
+  uppercase `$VAR` beside a URL, no download piped into another program and no package launcher
   (`scripts/check-plugin-content.sh`). Developer tooling stays at the repository
   root, where the scanner never reads it.
 - A connector-URL change touches every copy listed in the CLAUDE.md checklist:

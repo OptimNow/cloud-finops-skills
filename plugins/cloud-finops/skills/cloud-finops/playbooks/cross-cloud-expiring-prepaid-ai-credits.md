@@ -70,9 +70,12 @@ Read-only queries for the vendors that expose one. Replace the placeholders; key
 out of shell history.
 
 ```bash
-# OpenRouter: remaining balance, then average daily burn over the last 30 days
-curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer <OPENROUTER_MANAGEMENT_KEY>" | jq '.data.total_credits - .data.total_usage'
-curl -s https://openrouter.ai/api/v1/activity -H "Authorization: Bearer <OPENROUTER_MANAGEMENT_KEY>" | jq '[.data[].usage] | add / 30'
+# OpenRouter: remaining balance, then average daily burn over the last 30 days.
+# Each answer is saved to a file, then read from it.
+curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer <OPENROUTER_MANAGEMENT_KEY>" -o openrouter-credits.json
+jq '.data.total_credits - .data.total_usage' openrouter-credits.json
+curl -s https://openrouter.ai/api/v1/activity -H "Authorization: Bearer <OPENROUTER_MANAGEMENT_KEY>" -o openrouter-activity.json
+jq '[.data[].usage] | add / 30' openrouter-activity.json
 
 # GitHub Copilot: included AI credits drawn in a month (check unitType first), and seats
 gh api --method GET -H "X-GitHub-Api-Version: 2026-03-10" "/enterprises/<enterprise>/settings/billing/ai_credit/usage?year=2026&month=11" --jq '[.usageItems[].discountQuantity] | add'

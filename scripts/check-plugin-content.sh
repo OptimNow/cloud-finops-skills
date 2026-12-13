@@ -27,7 +27,14 @@
 #      Lowercase names are not matched: `$filter` and `$top` are OData query
 #      parameters on Azure REST URLs, and `$(date ...)` is command substitution;
 #      the root-folder scan of 2026-10-01 flagged neither;
-#   3. a download-and-execute pattern: `curl ...| sh`, `wget ...| bash`;
+#   3. a download-and-execute pattern: `curl ...| sh`, `wget ...| bash`, and,
+#      since 2026-12-13, a download piped into any other program. The scan of
+#      1.59.0 raised RUNTIME_FETCH_EXEC on two `curl ... | jq` lines of a
+#      playbook: it does not tell a JSON filter from an interpreter, and says an
+#      organisation that is not Verified can have the version refused for it. A
+#      runbook saves the answer to a file (`curl ... -o answer.json`) and reads
+#      the file on the next line. Markdown table rows are not matched by the
+#      wider rule, since their column separators are pipes too;
 #   4. a package launcher that fetches and runs code: `npx`, `bunx`, `uvx`,
 #      `pipx run`, `uv run`, `pnpm dlx`, `yarn dlx` (recommend the tool, link
 #      its repository, show the installed command).
@@ -73,6 +80,16 @@ while IFS= read -r -d '' path; do
     done <<<"$hits"
     errors=$((errors + 1))
   fi
+  # A download piped into any other program (`curl ... | jq`). `||` is not a
+  # pipe, and a line that starts with `|` is a table row.
+  if hits="$(grep -nE '(curl|wget)[[:space:]][^|]*\|[[:space:]]*[^|[:space:]]' "$path" \
+      | grep -vE '^[0-9]+:[[:space:]]*\|' \
+      | grep -vE '(curl|wget)[^|]*\|[[:space:]]*(sudo[[:space:]]+)?(ba|z|da)?sh\b' || true)"; [[ -n "$hits" ]]; then
+    while IFS= read -r line; do
+      echo "REFUSED: $path:${line%%:*}: a download piped into another program reads as fetch-and-run (RUNTIME_FETCH_EXEC); save the answer to a file with -o, then read the file" >&2
+    done <<<"$hits"
+    errors=$((errors + 1))
+  fi
   # Package launchers.
   if hits="$(grep -nE '(^|[[:space:]`(])(npx|bunx|uvx|pnpm dlx|yarn dlx|pipx run|uv run)([[:space:]]|$)' "$path" || true)"; [[ -n "$hits" ]]; then
     while IFS= read -r line; do
@@ -93,4 +110,4 @@ MSG
   exit 1
 fi
 
-echo "OK: $PLUGIN_DIR holds markdown, LICENSE, the manifest and the SVG icon only, with no credential variable beside a URL, no curl-pipe-to-shell and no package launcher."
+echo "OK: $PLUGIN_DIR holds markdown, LICENSE, the manifest and the SVG icon only, with no credential variable beside a URL, no download piped into another program and no package launcher."

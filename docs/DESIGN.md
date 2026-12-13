@@ -1337,9 +1337,9 @@ from how the directory works:
   `releases/latest/download/llms-full.txt`. Gated by
   `scripts/check-plugin-file-limits.sh` (limits), `scripts/check-plugin-skill-only.sh`
   (no MCP server) and `scripts/check-plugin-content.sh` (no image or other
-  non-markdown file, no `$VAR` or `${VAR}` on a line with a URL, no curl-pipe-to-shell,
-  no `npx` / `uvx` / `pipx run` / `uv run` launcher), all three scoped to the plugin
-  folder. A runbook that needs a credential writes a placeholder such as
+  non-markdown file, no `$VAR` or `${VAR}` on a line with a URL, no download piped
+  into another program, no `npx` / `uvx` / `pipx run` / `uv run` launcher), all three
+  scoped to the plugin folder. A runbook that needs a credential writes a placeholder such as
   `<ANTHROPIC_ADMIN_KEY>`; a tool it recommends is installed from its own repository,
   never launched with `npx`. Do not bring a large generated artefact back into the
   tree; build it at release time instead.
@@ -1408,6 +1408,20 @@ from how the directory works:
     about one week, and the exit list above, about 240 KB, five to six more. The
     list buys time, it does not settle the question: before it runs out, either less
     enters the plugin each week or a whole domain leaves it for a skill of its own.
+  - **What the directory said of 1.59.0, the first version under the ceiling
+    (2026-12-13).** "Meets directory policy, with warnings", where 1.53.0 to 1.58.0
+    were held at that step, which supports the size reading for that step. Two things
+    it did not settle. Publication "waits until a reviewer clears the hold on this
+    plugin": the hold the earlier versions left is lifted by a person, not by a clean
+    scan, and the Publish button records a request for that person. And validation
+    notes that the version "may still be refused for its size if the plugin stops
+    being listed first": a size rule a listed plugin is spared, with no figure given.
+    So the plugin is never delisted, and 2,000,000 bytes is our ceiling, not a
+    figure Anthropic has stated. The scan also raised `RUNTIME_FETCH_EXEC` on two
+    `curl ... | jq` lines of a playbook: it reads a download piped into any program
+    as fetch-and-run. The lines now save the answer to a file, and
+    `scripts/check-plugin-content.sh` refuses the pattern, where it refused only a
+    pipe into a shell (`docs/directory-submission.md`, section 1.2).
 - **Entry-point skills (decision of 2026-12-07).** Four task skills sit beside
   `cloud-finops`: `bill-review`, `commitment-check`, `ai-cost-estimate` and
   `where-to-start`, so the "/" menu in chat and Cowork offers four jobs instead of one
@@ -1468,7 +1482,8 @@ from how the directory works:
       `scripts/check-plugin-skill-only.sh`, `scripts/check-plugin-file-limits.sh`
       and `scripts/check-plugin-content.sh`: no `.mcp.json`, no `mcpServers`,
       no file over 256 KiB, at most 480 files, 2,000,000 bytes in total, markdown
-      only, no `$VAR` beside a URL, no curl-pipe-to-shell, no package launcher).
+      only, no `$VAR` beside a URL, no download piped into another program, no
+      package launcher).
       Nothing that is not for the end user goes into that folder. When the size
       check warns (above 1,900,000 bytes), move the next reference of the exit
       order to `library/references/` ("Claude directory listing"); never raise

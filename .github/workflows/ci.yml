@@ -131,8 +131,8 @@ jobs:
         run: bash scripts/check-plugin-skill-only.sh
 
       # The directory's security scan holds a version for a reviewer on an image
-      # or other non-text file, a $VAR beside a URL, a curl-pipe-to-shell line or
-      # a package launcher. The first root-folder validation (2026-10-01) raised
+      # or other non-text file, a $VAR beside a URL, a download piped into another
+      # program or a package launcher. The first root-folder validation (2026-10-01) raised
       # 13 such holds from developer tooling; the plugin folder must stay clean.
       - name: Plugin folder free of directory scanner triggers
         run: bash scripts/check-plugin-content.sh
