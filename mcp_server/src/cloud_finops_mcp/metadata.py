@@ -506,8 +506,7 @@ _SECTION_LEVELS = (2, 3)
 
 # Headings often end in a count the author maintains by hand ("Compute
 # Optimization Patterns (42)"). An agent will not know the number, so it is
-# stripped before matching.
-_TRAILING_COUNT_RE = re.compile(r"\s*\(\s*\d+\s*\)\s*$")
+# stripped before matching (_strip_trailing_count).
 _WORD_RE = re.compile(r"[a-z0-9]+")
 
 
@@ -530,9 +529,25 @@ class Section:
         return f"{'#' * self.level} {self.heading}"
 
 
+def _strip_trailing_count(text: str) -> str:
+    """``text`` without a final ``(<digits>)`` count and the blanks around it.
+
+    Reads the stripped text from its end only, so the cost stays linear in the
+    length of the text. Blanks inside the parentheses are allowed, as in
+    ``"( 28 )"``; anything else between them keeps the text as it is.
+    """
+    text = text.rstrip()
+    if not text.endswith(")"):
+        return text
+    opening = text.rfind("(")
+    if opening == -1 or not text[opening + 1 : -1].strip().isdecimal():
+        return text
+    return text[:opening].rstrip()
+
+
 def _normalise_heading(text: str) -> str:
     """Casefolded, punctuation-free token string used for tolerant matching."""
-    return " ".join(_WORD_RE.findall(_TRAILING_COUNT_RE.sub("", text).lower()))
+    return " ".join(_WORD_RE.findall(_strip_trailing_count(text).lower()))
 
 
 def _atx_headings(lines: list[str]) -> list[tuple[int, int, str]]:

@@ -20,6 +20,14 @@ yet tagged.
   steps.** Its two commands sent the API's answer through a pipe into `jq`; each now
   saves the answer to a file and reads the file. Same figures, same read-only calls.
 
+### Connector
+
+- **Every string argument of the connector's tools has a length cap, and a value
+  quoted back in an error or a log line is cut to 200 characters.** Names up to 200
+  characters, section phrases and facet values up to 500, the `query` cut to 1,000
+  before anything else reads it; the section heading match now runs in linear time.
+  Real calls get the same answers (release review RR-baseline-01 and RR-baseline-02).
+
 ### For maintainers
 
 - **The Claude directory read 1.59.0 on 13 December 2026.** It meets the directory

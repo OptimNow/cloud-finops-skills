@@ -70,7 +70,8 @@ Two logs exist:
   path, status code and request type, never the arguments. When a lookup matches
   nothing, it also writes the tool name and the arguments that missed: the facet
   filters, the reference name and section phrase, or a guide slug that OptimToken
-  did not recognise or could not serve. A free-text `query` passed to a finder is
+  did not recognise or could not serve, each cut to its first 200 characters. A
+  free-text `query` passed to a finder is
   the exception: the line carries its word count, never its words, because that
   text is your sentence. OptimNow reads these lines to find coverage gaps in the
   library; to tell us the question itself, use the report forms at

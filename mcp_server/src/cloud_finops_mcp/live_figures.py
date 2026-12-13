@@ -61,6 +61,10 @@ MAX_BODY_BYTES = 128 * 1024
 CACHE_TTL_SECONDS = 6 * 60 * 60
 
 SLUG_RE = re.compile(r"^[a-z0-9-]{1,80}$")
+# The longest slug SLUG_RE accepts, checked first; the longest real one is 35
+# characters (2026-12-13). A refused slug is quoted back cut to ECHO_MAX_CHARS.
+GUIDE_MAX_CHARS = 80
+ECHO_MAX_CHARS = 200
 
 # What a figures.json may hold. The real files are numbers under short keys,
 # with a few labels: on 2026-10-25 the longest text was 185 characters (the
@@ -267,6 +271,13 @@ def _validate(document: Any, slug: str) -> None:
             _walk(value, 1, spent)
 
 
+def _echo(value: Any) -> str:
+    """``repr`` of a caller's value, cut to its first ``ECHO_MAX_CHARS`` characters."""
+    if isinstance(value, str) and len(value) > ECHO_MAX_CHARS:
+        return repr(value[:ECHO_MAX_CHARS]) + "..."
+    return repr(value)
+
+
 def _failure(message: str) -> dict[str, Any]:
     logger.warning("get_live_figures failed: %s", message)
     return {"error": message, "fallback": FALLBACK}
@@ -346,10 +357,14 @@ def get_live_figures(guide: str) -> dict[str, Any]:
     ``{"error", "fallback"}``. An invalid slug is rejected before any request.
     Never raises.
     """
-    if not isinstance(guide, str) or not SLUG_RE.fullmatch(guide):
+    if (
+        not isinstance(guide, str)
+        or len(guide) > GUIDE_MAX_CHARS
+        or not SLUG_RE.fullmatch(guide)
+    ):
         return {
             "error": (
-                f"{guide!r} is not a guide slug: expected lowercase letters, digits "
+                f"{_echo(guide)} is not a guide slug: expected lowercase letters, digits "
                 "and hyphens, 1 to 80 characters (e.g. 'savings-plans-vs-reserved-instances')."
             ),
             "fallback": FALLBACK,
