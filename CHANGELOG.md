@@ -37,6 +37,15 @@ yet tagged.
   any program as fetch-and-run. `scripts/check-plugin-content.sh` now refuses that
   pattern in the plugin folder, where it refused only a pipe into a shell. The findings
   are in `docs/directory-submission.md`, section 1.2.
+- **A code review and a security review now come before each release.** The maintainer
+  types `/release-review` on the release branch. It reviews the code and supply-chain
+  files changed since the previous release tag, with `/code-review high`, a security
+  reviewer that follows a written checklist and has read-only tools, and pattern checks
+  (`scripts/release-review-scope.py`). The release pull request carries the verdict and
+  the number of findings by level, and `docs/release-reviews.md` keeps one line for each
+  release. A finding that describes a plausible exploit, a data exposure or a wrong
+  figure in a tool output holds the release until it is fixed or accepted in writing.
+  Markdown is not reviewed. How it works: `docs/DESIGN.md`, "Release review".
 
 ## 1.59.0 (13 December 2026)
 

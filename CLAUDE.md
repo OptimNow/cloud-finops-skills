@@ -41,6 +41,8 @@ Full annotated tree, every reference file, CI-gated: [`docs/STRUCTURE.md`](docs/
 - `mcp_server/` - the `cloud-finops-mcp` PyPI package (seven tools); `Dockerfile` + `fly.toml`, at the repository root, for the hosted connector
 - `scripts/` - CI guards and generators; `.github/workflows/` - CI, the release chain (see "Releases and the hosted connector") and its manual paths
 - `docs/` - `DESIGN.md` (rules, checklist), `ROADMAP.md`, `CONCEPTS.md`, `OVERLAYS.md`, `STRUCTURE.md`
+- `.claude/` - the `/release-review` skill and its read-only security reviewer (`agents/`); `REVIEW.md`, at
+  the root, holds the review rules; `docs/release-reviews.md` is the log of what was reviewed
 - Root: `INSTALLATION.md`, `README.md`, `llms.txt`, `DEPENDENCIES.md`, `CHANGELOG.md`
 - `pipeline/` - gitignored and private: the content pipeline, the probe battery and its harnesses, and
   `provenance-check/`, which tells whether a third-party connector or skill reuses this library with credit.
@@ -99,6 +101,14 @@ Rules that follow:
   (`mcp_server/scripts/pin_version.py`), so `pyproject.toml` does not decide what the server announces.
 - A release that changes a tool's name, description, parameters or what it sends is reported in the
   Claude directory portal before the release PR merges (`docs/directory-submission.md`, section 4).
+- **No release PR is marked ready without the `/release-review` block in its body.** The maintainer
+  types `/release-review` in a local session on the release branch: it reviews the code and
+  supply-chain files changed since the previous release tag, and adds a line to
+  `docs/release-reviews.md`. A Blocking finding is lifted by its fix or by the maintainer's written
+  acceptance in the PR, nothing else. Never start a cloud review in its place.
+- **The detail of a security finding never goes into a commit, a PR, an issue or a tracked file.**
+  In public a finding is its identifier and its level; the rest stays in `pipeline/release-review/`
+  until the fix is released (`docs/DESIGN.md`, "Release review").
 
 The checklist and the recovery steps are in "Pull request checklist" in `docs/DESIGN.md`; why the
 chain has this shape is in "Lessons learned", entry of 2026-11-12.
@@ -120,6 +130,7 @@ Sections in `docs/DESIGN.md`:
 - Content rules
 - Private overlays
 - Claude directory listing
+- Release review
 - Pull request checklist
 
 ## Maintaining this file

@@ -24,6 +24,10 @@ cloud-finops-skills/
 ├── llms.txt               <- llmstxt.org-format index (linked sections; CI-gated)
 ├── DEPENDENCIES.md        <- Cross-repo dependency map for the five OptimNow repos,
 │                             plus the "if I change X, what else needs review" table
+├── REVIEW.md              <- Rules a code review follows here: what Important
+│                             means, what to check every time, what to leave
+│                             alone. /code-review reads it from origin's default
+│                             branch (Claude Code 2.1.333 or later)
 ├── install.sh             <- One-liner installer script
 ├── server.json            <- MCP Registry manifest (carries the version TWICE)
 ├── Dockerfile             <- Image for the hosted MCP connector on Fly.io (builds
@@ -34,6 +38,13 @@ cloud-finops-skills/
 │                             Deployed from each release tag by the release chain
 ├── .claude-plugin/        <- marketplace.json only (the plugin manifest lives in
 │                             plugins/cloud-finops/; both versions bump together)
+├── .claude/               <- Claude Code project files: settings.json (no
+│                             attribution line on commits and pull requests),
+│                             skills/release-review/SKILL.md (`/release-review`,
+│                             typed by the maintainer before a release pull
+│                             request is marked ready) and
+│                             agents/release-security-reviewer.md (its security
+│                             reviewer: a written checklist, read-only tools)
 ├── .github/workflows/     <- ci, marketplace-version-check, auto-tag-on-plugin-bump
 │                             (the release chain: tag, GitHub Release, PyPI,
 │                             hosted connector on Fly.io, MCP Registry),
@@ -61,6 +72,9 @@ cloud-finops-skills/
 ├── docs/
 │   ├── DESIGN.md          <- Rules, lessons, checklist moved out of CLAUDE.md
 │   ├── STRUCTURE.md       <- This tree (CI-gated by scripts/check-docs-drift.sh)
+│   ├── release-reviews.md <- One line for each release: the range reviewed, the
+│   │                         date and the verdict (written by /release-review;
+│   │                         no detail of any finding)
 │   ├── CONCEPTS.md        <- What a skill and an MCP server are, skill vs
 │   │                         connector behaviour, plugin and connector kept
 │   │                         apart, the seven MCP tools, live prices (moved out
@@ -285,7 +299,7 @@ cloud-finops-skills/
 │                             requests only: a change to a workflow or a
 │                             guard also edits CLAUDE.md or docs/DESIGN.md,
 │                             or the description says `no-doc:` and why.
-│                             Two scripts are not CI guards:
+│                             Three scripts are not CI guards:
 │                             check-hosted-connector.py calls the hosted
 │                             connector and compares its version and its two
 │                             catalogues with a checkout; the release chain and
@@ -294,7 +308,13 @@ cloud-finops-skills/
 │                             the five OptimNow repositories (last run, default
 │                             branch, pull requests and alarm issues a job left,
 │                             live servers) and says what needs a hand; run by
-│                             hand or by the Monday-morning routine
+│                             hand or by the Monday-morning routine.
+│                             release-review-scope.py finds the previous release
+│                             tag, sorts the files changed since into what the
+│                             release review reads in full, what it searches for
+│                             secrets and what it leaves alone, and runs the
+│                             checks a pattern can make (--checks); run by
+│                             /release-review, tested in mcp_server/tests/
 ├── fcp-coverage.md        <- Generated FCP coverage matrix (22 caps; CI-gated)
 ├── playbook-coverage.md   <- Generated waste-playbook matrix (category x
 │                             scope, gaps listed; CI-gated)

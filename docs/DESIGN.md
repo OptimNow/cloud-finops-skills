@@ -1448,6 +1448,109 @@ from how the directory works:
 
 ---
 
+## Release review
+
+Decision of 2026-12-13. Before each release, a code review and a security review of
+everything that changed since the previous release, with the result in the release
+pull request before it merges.
+
+**Why.** `mcp_server/` runs on a public endpoint listed in a connector directory, it
+takes input from any client, and one person reads the code. Until this date no review
+had been run on it. The first run was therefore a baseline of all the code as it stood;
+each release after it reviews the changes only.
+
+**What a review covers.** A release pull request holds the version bump and nothing
+else (#445 changed 7 files; the range it released, `v1.58.0..v1.59.0`, changed 74), so
+the review reads the range from the previous release tag to the head of the release
+branch. The tag is the highest `vX.Y.Z` reachable from the head, by version and not by
+date. `scripts/release-review-scope.py` finds it and sorts the changed files into three
+groups, and its tests (`mcp_server/tests/test_release_review_scope.py`) pin the sorting:
+
+| Group | What | Treatment |
+| :- | :- | :- |
+| review | Served code (`mcp_server/src/`), package build scripts, `install.sh`, workflows, manifests (`pyproject.toml`, `server.json`, `Dockerfile`, `fly.toml`, the ignore files, the two plugin manifests), guards and generators (`scripts/`), agent configuration (`.claude/`, `REVIEW.md`) | Read in full by both reviews |
+| scan | Tests and recorded data (fixtures, the YAML manifests, the allowlists) | Searched for secret-shaped strings, not read |
+| listed | Markdown, images, issue forms | Named and left alone |
+
+Markdown is most of every release and a bug-finding review of it finds nothing, so it
+is out. A file that is not a document and sits outside the known places is reviewed as
+"unclassified", and a test fails until it is given a category: a new code location
+cannot pass as markdown. When no file of the "review" group changed, the review says
+so, logs `No code change` and stops.
+
+**How it runs.** The maintainer types `/release-review` (`.claude/skills/release-review/`,
+which only a person can start) in a local session on the release branch. It runs, side
+by side:
+
+- `/code-review high` on the range, for correctness. It is a bundled skill that Claude
+  can start (from Claude Code 2.1.246) and that takes a revision range. Its
+  documentation describes one target at a time, a range or a path; the skill asks for
+  the range limited to the "review" paths and, if the reviewer reads the whole range,
+  drops the findings on other files.
+- `release-security-reviewer` (`.claude/agents/`), an agent with a written checklist
+  and three tools, Read, Grep and Glob: it cannot edit a file or run a command, so
+  "report only" is a property of its tools and not a sentence in a prompt. The checklist
+  covers validation of MCP tool inputs, injection, outbound requests, data exposure in
+  tool outputs and logs, secrets, dependency and supply-chain changes, files from
+  private areas, wrong figures in a tool output, agent instructions, and a guard changed
+  so that it no longer guards.
+- the pattern checks of the scope script (`--checks`): secret-shaped strings in the
+  added lines (a hit is a path, a line and the name of the pattern, never the value),
+  tracked files an ignore rule covers, private file names, published dependencies with
+  no upper bound, workflow actions not pinned to a commit.
+
+**Why an agent and not `/security-review`.** `/security-review` is a built-in command
+that Claude can start, and it reviews one thing: the diff between the current branch
+and origin's default branch. It takes no range and no tag, so on a release branch it
+would read the version bump. Typing it on every code pull request would work only if
+it were never forgotten, across sessions that include cloud ones, and would leave no
+record for a release. It stays available on a single pull request; it is not the gate.
+
+**`REVIEW.md`.** The rules a review follows here: what Important means, what to check
+every time, what to leave alone. `/code-review` reads the root `REVIEW.md` from
+origin's default branch as of the last fetch, never from the branch under review, and
+only from Claude Code 2.1.333; the security reviewer reads the copy in the working
+tree. On 13 December 2026 the desktop app ran 2.1.345 and the terminal CLI 2.1.332, one
+version short.
+
+**What blocks a release.** A release pull request is not ready while a finding
+describes a plausible exploit, a data exposure, or a wrong figure or calculation in a
+tool output. Plausible means the steps can be written: who sends what, to which entry
+point, and what they get. Two things lift the block: the fix, merged and reviewed on its
+own range, or the maintainer's written acceptance in the pull request, naming the
+finding's identifier. Style findings never block.
+
+**What is public and what is not.** The mechanism is public: the skill, the agent and
+its checklist, the script, `REVIEW.md` and the log, `docs/release-reviews.md`, which
+has one line for each release (range, date, effort, verdict). The findings are not. The
+full report is written to `pipeline/release-review/<date>-<release>/`, which git
+ignores, and the script refuses to write the range's diff anywhere git would track. In
+a pull request, a commit or the log, a finding is an identifier (`RR-1.60.0-02`) and a
+level. The detail becomes public, if at all, after its fix is released.
+
+**Left to a person at each release.** Type `/release-review` on the release branch,
+read the private report, paste the block into the pull request body, commit the log
+line with the release, and for each Blocking finding merge a fix or accept it in
+writing. From a worktree, run the `Copy-Item` line the skill prints, or the report goes
+away with the worktree.
+
+**Not built.** Nothing in CI fails a release pull request that lacks the block; the
+rule is in `CLAUDE.md` and in the checklist below. A check on the model of
+`doc-follows-change` (a pull request that changes `plugin.json`'s version carries a
+"Release review" block naming its range, and `docs/release-reviews.md` has the line)
+needs a workflow and is the maintainer's to ask for. The Claude Security plugin, a
+multi-agent scan, was compared and left out: it needs an installation and is the
+costliest of the three tools; it can be run on the served code alone if a baseline
+leaves doubts.
+
+Sources, read on 13 December 2026: <https://code.claude.com/docs/en/code-review-local>,
+<https://code.claude.com/docs/en/commands>, <https://code.claude.com/docs/en/skills>,
+<https://code.claude.com/docs/en/code-review-customize>,
+<https://code.claude.com/docs/en/sub-agents>,
+<https://code.claude.com/docs/en/claude-security>.
+
+---
+
 ## Pull request checklist
 
 - [ ] A user-visible change (content a user would notice, a tool parameter, an
@@ -1529,6 +1632,15 @@ from how the directory works:
       its version fields) - the release-train rule, see step 6
       of "How to add a new reference file"). A `plugin.json` bump reaching main
       publishes to PyPI, so bumps live only in dedicated release PRs.
+- [ ] **Release PR only: the `/release-review` block is in the PR body before the PR
+      is marked ready.** The maintainer types `/release-review` in a local session on
+      the release branch: it reviews the code and supply-chain files changed since the
+      previous release tag and adds the release's line to `docs/release-reviews.md`,
+      which merges with the PR. The block names the commit it reviewed: after a later
+      commit, run `python scripts/release-review-scope.py --base <that commit>` and
+      review again unless it answers "No review needed". A Blocking finding is lifted
+      by its fix or by the maintainer's written acceptance in the PR, and the detail of
+      a finding stays out of the PR (see "Release review")
 - [ ] **Release PR only: bump all four versions together** - `plugin.json`
       (minor for user-visible features), `marketplace.json` `metadata.version`
       (must match; CI-gated by `scripts/check-marketplace-version.sh` via the
