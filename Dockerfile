@@ -18,6 +18,8 @@ WORKDIR /app
 # plugin.json is the version holder the content stamp reads.
 COPY plugins/cloud-finops/.claude-plugin/plugin.json plugins/cloud-finops/.claude-plugin/plugin.json
 COPY plugins/cloud-finops/skills/cloud-finops/references/ plugins/cloud-finops/skills/cloud-finops/references/
+# The references the Claude plugin leaves out; the server serves them all the same.
+COPY library/references/ library/references/
 COPY plugins/cloud-finops/skills/cloud-finops/playbooks/ plugins/cloud-finops/skills/cloud-finops/playbooks/
 COPY mcp_server/ mcp_server/
 

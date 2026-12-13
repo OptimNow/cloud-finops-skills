@@ -22,6 +22,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILL = REPO_ROOT / "plugins" / "cloud-finops" / "skills" / "cloud-finops"
+# The references the Claude plugin leaves out; the README links the whole library.
+LIBRARY = REPO_ROOT / "library" / "references"
 README = REPO_ROOT / "README.md"
 START = "<!-- questions-by-role:start -->"
 END = "<!-- questions-by-role:end -->"
@@ -49,9 +51,9 @@ def frontmatter(path: Path) -> dict:
     return yaml.safe_load(text[4:end]) or {} if end != -1 else {}
 
 
-def link(name: str, kinds: dict[str, str]) -> str:
+def link(name: str, kinds: dict[str, str], paths: dict[str, Path]) -> str:
     kind = kinds[name]
-    rel = f"plugins/cloud-finops/skills/cloud-finops/{kind}/{name}.md"
+    rel = paths[name].relative_to(REPO_ROOT).as_posix()
     label = f"{name}.md" if kind == "references" else name
     return f"[{label}]({rel})"
 
@@ -67,14 +69,20 @@ def render() -> str:
     except ImportError:
         fail_run("PyYAML is required (pip install pyyaml).")
     kinds: dict[str, str] = {}
+    paths: dict[str, Path] = {}
     entries: dict[str, list[tuple[str, str, list[str]]]] = {role: [] for role, _ in ROLES}
-    for kind in ("references", "playbooks"):
-        for path in sorted((SKILL / kind).glob("*.md")):
+    for kind, folder in (
+        ("references", SKILL / "references"),
+        ("references", LIBRARY),
+        ("playbooks", SKILL / "playbooks"),
+    ):
+        for path in sorted(folder.glob("*.md")):
             if path.name == "README.md":
                 continue
             kinds[path.stem] = kind
+            paths[path.stem] = path
     for name, kind in sorted(kinds.items()):
-        value = frontmatter(SKILL / kind / f"{name}.md").get("questions") or []
+        value = frontmatter(paths[name]).get("questions") or []
         for entry in value:
             if not isinstance(entry, dict) or not entry.get("persona"):
                 continue
@@ -93,7 +101,7 @@ def render() -> str:
             continue
         lines += ["", f"**{heading}**", "", "| Question | File |", "|---|---|"]
         for name, question, also in entries[role]:
-            links = "<br>".join(link(n, kinds) for n in [name, *also])
+            links = "<br>".join(link(n, kinds, paths) for n in [name, *also])
             lines.append(f"| {cell(question)} | {links} |")
     lines += ["", END]
     return "\n".join(lines)

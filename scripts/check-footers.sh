@@ -25,7 +25,11 @@
 #   plugins/cloud-finops/skills/cloud-finops/playbooks/*.md    (all, README.md included - it carries
 #                                          the same Playbook footer)
 #   plugins/cloud-finops/skills/cloud-finops/SKILL.md          (entry point, same footer shape)
-#   plugins/cloud-finops/skills/cloud-finops/POWER.md          (ditto)
+#   library/references/*.md                                    (all; the references the
+#                                          Claude plugin leaves out)
+#   kiro/POWER.md                                              (entry point, same footer shape)
+#   plugins/cloud-finops/skills/cloud-finops/extended-library.md  (generated index of
+#                                          the references the plugin leaves out)
 #   plugins/cloud-finops/skills/<entry-point>/*.md             (the skills beside cloud-finops)
 #
 # What it does NOT check: that the footer text is byte-identical across files,
@@ -53,7 +57,8 @@ checked=0
 # loop so a missing directory fails loudly instead of silently checking zero
 # files and reporting OK.
 files=()
-for d in "$SKILL_DIR/references" "$SKILL_DIR/playbooks"; do
+# library/references holds the references the Claude plugin leaves out.
+for d in "$SKILL_DIR/references" "library/references" "$SKILL_DIR/playbooks"; do
   if [[ ! -d "$d" ]]; then
     echo "FAIL: $d does not exist - the repo layout changed, update this script." >&2
     exit 1
@@ -62,7 +67,7 @@ for d in "$SKILL_DIR/references" "$SKILL_DIR/playbooks"; do
     files+=("$f")
   done < <(find "$d" -maxdepth 1 -name '*.md' -type f | LC_ALL=C sort)
 done
-for f in "$SKILL_DIR/SKILL.md" "$SKILL_DIR/POWER.md"; do
+for f in "$SKILL_DIR/SKILL.md" "kiro/POWER.md" "$SKILL_DIR/extended-library.md"; do
   [[ -f "$f" ]] && files+=("$f")
 done
 # The entry-point skills beside cloud-finops: every markdown file in each sibling

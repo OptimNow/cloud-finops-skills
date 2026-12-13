@@ -39,8 +39,7 @@ questions:
 ### Compute commitment instruments
 
 AWS provides six distinct instruments for reducing compute costs, plus a separate
-Database Savings Plan (covered in `finops-aws-patterns-databases.md`, "Database
-commitment discount decision tree"). Each has different
+Database Savings Plan (covered in `finops-aws-commitments-databases.md`). Each has different
 flexibility, discount depth, and risk profile. A common mistake is treating them as
 alternatives when they are designed to be layered.
 
@@ -324,8 +323,8 @@ START: What compute service runs the workload?
 | Payment options | No Upfront, Partial Upfront, All Upfront | No Upfront, Partial Upfront, All Upfront | No Upfront, Partial Upfront, All Upfront |
 | Discount by payment | All Upfront > Partial > No Upfront | All Upfront > Partial > No Upfront | All Upfront > Partial > No Upfront |
 
-A separate **Database Savings Plan** also exists (see "Database commitment discount
-decision tree" in `finops-aws-patterns-databases.md`). Plan-types reference:
+A separate **Database Savings Plan** also exists (see
+`finops-aws-commitments-databases.md`). Plan-types reference:
 https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html
 
 **Payment option guidance:**
@@ -455,7 +454,7 @@ Layer 3: EC2 Instance Savings Plans (high-stability EC2 workloads)
   ↓ captures the extra ~6% discount for workloads locked to a family+region
 Layer 4: SageMaker AI Savings Plan (if SageMaker spend is material)
   ↓ separate purchase - Compute SPs no longer cover SageMaker AI
-Layer 5: Database Savings Plan (if RDS/Aurora spend is material - see finops-aws-patterns-databases.md)
+Layer 5: Database Savings Plan (if RDS/Aurora spend is material - see finops-aws-commitments-databases.md)
   ↓ separate purchase - Compute SPs do not cover managed databases
 Layer 6: Zonal RIs or ODCRs (capacity reservation needs only)
   ↓ only where guaranteed AZ capacity is required (GPU, scarce types)

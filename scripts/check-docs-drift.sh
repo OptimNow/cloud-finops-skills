@@ -16,6 +16,9 @@
 # Four checks, the first two mirroring check-llms-txt.sh:
 #   1. Every plugins/cloud-finops/skills/cloud-finops/references/*.md appears in the docs/STRUCTURE.md tree.
 #   2. Every reference filename in that tree block exists on disk.
+#      Both run a second time for library/references/, the references the Claude
+#      plugin leaves out, against that folder's own block of the tree: a file
+#      listed under the wrong folder fails.
 #   3. Every plugins/cloud-finops/skills/cloud-finops/playbooks/*.md appears in the catalogue table
 #      of playbooks/README.md, and every catalogue entry exists on disk.
 #   4. Every reference or playbook path named in an entry-point skill beside
@@ -79,12 +82,44 @@ while IFS= read -r base; do
   }
 done <<<"$listed"
 
+# The same two checks for library/references/. Its block is the lines indented
+# one level under `├── library/references/`: `│` plus three spaces (same mawk
+# constraints as above).
+LIB_DIR="library/references"
+lib_listed="$(awk '
+  /├── library\/references\/ / { inblock = 1; next }
+  inblock && /^│   / { print; next }
+  inblock { inblock = 0 }
+' "$TREE_DOC" | grep -oE '[a-z0-9-]+\.md' | sort -u)"
+
+if [[ -z "$lib_listed" ]]; then
+  echo "FAIL: could not find the library/references block in the $TREE_DOC tree." >&2
+  echo "      The tree format changed - update this script to match." >&2
+  exit 1
+fi
+
+for f in "$LIB_DIR"/*.md; do
+  base="$(basename "$f")"
+  if ! grep -qxF "$base" <<<"$lib_listed"; then
+    echo "MISSING: $base exists but is not in the library/references block of $TREE_DOC" >&2
+    errors=$((errors + 1))
+  fi
+done
+
+while IFS= read -r base; do
+  [[ -f "$LIB_DIR/$base" ]] || {
+    echo "STALE: $TREE_DOC lists $base which does not exist in $LIB_DIR" >&2
+    errors=$((errors + 1))
+  }
+done <<<"$lib_listed"
+
 count="$(find "$REF_DIR" -maxdepth 1 -name '*.md' -type f | wc -l | tr -d ' ')"
+lib_count="$(find "$LIB_DIR" -maxdepth 1 -name '*.md' -type f | wc -l | tr -d ' ')"
 if [[ $errors -gt 0 ]]; then
   echo "FAIL: $errors tree sync error(s). Update $TREE_DOC." >&2
   exit 1
 fi
-echo "OK: $TREE_DOC tree lists all $count references, no stale entries."
+echo "OK: $TREE_DOC tree lists all $count plugin references and all $lib_count library references, no stale entries."
 
 # ---- Check 3: playbooks/README.md catalogue ---------------------------------
 PB_DIR="plugins/cloud-finops/skills/cloud-finops/playbooks"

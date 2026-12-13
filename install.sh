@@ -98,6 +98,11 @@ SRC_DIR=""
 # lets the `mktemp -d` below honour it, which it could not while we were the
 # ones setting it.
 CLONE_TMP=""
+# The folder every target installs from, set by assemble_skill: the whole
+# library in the shape of one skill folder. ASSEMBLE_TMP is the temporary
+# directory that holds it, cleaned up on exit.
+SKILL_SRC=""
+ASSEMBLE_TMP=""
 TOOL=""
 DRY_RUN=""
 USER_LEVEL=""
@@ -105,7 +110,10 @@ DEST_OVERRIDE=""
 GROUPED=""
 INLINE=""
 
-cleanup() { [[ -n "$CLONE_TMP" ]] && rm -rf "$CLONE_TMP" 2>/dev/null || true; }
+cleanup() {
+  [[ -n "$CLONE_TMP" ]] && rm -rf "$CLONE_TMP" 2>/dev/null || true
+  [[ -n "$ASSEMBLE_TMP" ]] && rm -rf "$ASSEMBLE_TMP" 2>/dev/null || true
+}
 trap cleanup EXIT
 
 # ---- helpers ----
@@ -145,6 +153,49 @@ resolve_source() {
   fi
 }
 
+# Put the whole library in one folder shaped like a skill folder, and point
+# SKILL_SRC at it.
+#
+# The repository keeps the library in three places since December 2026:
+#   plugins/cloud-finops/skills/cloud-finops/  what the Claude plugin bundles
+#   library/references/                        references the plugin leaves out
+#   kiro/POWER.md                              the Kiro entry point
+# The plugin folder has a size ceiling in Claude's plugin directory, which is why
+# it no longer holds everything. That ceiling is nobody else's concern: every
+# target of this script installs the whole library, as it always did. So the
+# three are copied into a temporary folder (references side by side, POWER.md
+# beside SKILL.md), and the installers below read that folder and nothing else.
+# It is built on --dry-run too: it lives in the temp directory, is removed on
+# exit, and the emitters need it to report what they would write.
+assemble_skill() {
+  local plugin_skill="$SRC_DIR/plugins/cloud-finops/skills/cloud-finops"
+  local library="$SRC_DIR/library/references"
+  local power="$SRC_DIR/kiro/POWER.md"
+  if [[ ! -d "$library" && ! -f "$power" ]]; then
+    # A checkout from before the split: the skill folder is already whole.
+    SKILL_SRC="$plugin_skill"
+    return
+  fi
+  ASSEMBLE_TMP=$(mktemp -d 2>/dev/null || mktemp -d -t 'finops-skill')
+  SKILL_SRC="$ASSEMBLE_TMP/$SKILL_NAME"
+  cp -R "$plugin_skill" "$SKILL_SRC"
+  local f base
+  if [[ -d "$library" ]]; then
+    for f in "$library"/*.md; do
+      [[ -e "$f" ]] || continue
+      base="$(basename "$f")"
+      if [[ -e "$SKILL_SRC/references/$base" ]]; then
+        err "$base exists in both references folders of $SRC_DIR. A reference lives in one only."
+        exit 1
+      fi
+      cp "$f" "$SKILL_SRC/references/$base"
+    done
+  fi
+  if [[ -f "$power" ]]; then
+    cp "$power" "$SKILL_SRC/POWER.md"
+  fi
+}
+
 # Strip the YAML frontmatter (between the first two --- lines) from a markdown file.
 #
 # `sub(/\r$/,"")` on every line before matching, the same handling
@@ -164,13 +215,13 @@ strip_frontmatter() {
 # so the playbooks must be inlined too - otherwise the routing contract points
 # the model at files that are not present in the installed artefact.
 write_concat_body() {
-  strip_frontmatter "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/SKILL.md"
+  strip_frontmatter "$SKILL_SRC/SKILL.md"
   echo
   echo "---"
   echo
   echo "## Reference files"
   echo
-  for ref in "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/references"/*.md; do
+  for ref in "$SKILL_SRC/references"/*.md; do
     echo "### $(basename "$ref" .md)"
     echo
     cat "$ref"
@@ -178,11 +229,11 @@ write_concat_body() {
     echo "---"
     echo
   done
-  if [[ -d "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/playbooks" ]]; then
+  if [[ -d "$SKILL_SRC/playbooks" ]]; then
     echo
     echo "## Playbooks"
     echo
-    for pb in "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/playbooks"/*.md; do
+    for pb in "$SKILL_SRC/playbooks"/*.md; do
       local pb_name
       pb_name=$(basename "$pb")
       # Skip the directory's own README - it documents the format /
@@ -221,7 +272,7 @@ write_concat_body() {
 # won (it matches how references are named everywhere else in the repo).
 emit_reference_index() {
   local ref desc name
-  for ref in "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/references"/*.md; do
+  for ref in "$SKILL_SRC/references"/*.md; do
     name=$(basename "$ref" .md)
     # sub(/\r$/,"") for CRLF checkouts: without it the description carries a
     # trailing carriage return into the middle of the generated index line.
@@ -231,7 +282,7 @@ emit_reference_index() {
 }
 
 write_routing_body() {
-  strip_frontmatter "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/SKILL.md"
+  strip_frontmatter "$SKILL_SRC/SKILL.md"
   cat <<'EOF'
 
 ---
@@ -259,7 +310,7 @@ not from model recall.
 
 EOF
   emit_reference_index
-  if [[ -d "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/playbooks" ]]; then
+  if [[ -d "$SKILL_SRC/playbooks" ]]; then
     cat <<'EOF'
 
 ## Playbook index
@@ -268,7 +319,7 @@ Named-pattern runbooks. Format: slug - scope / waste category / confidence.
 
 EOF
     local pb slug scope cat conf
-    for pb in "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/playbooks"/*.md; do
+    for pb in "$SKILL_SRC/playbooks"/*.md; do
       [[ "$(basename "$pb")" == "README.md" ]] && continue
       slug=$(basename "$pb" .md)
       # Same CRLF handling as above: a trailing carriage return would otherwise
@@ -406,7 +457,7 @@ install_claude_code() {
   else
     target="$PWD/.claude/skills/$SKILL_NAME"
   fi
-  do_copy_dir "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops" "$target"
+  do_copy_dir "$SKILL_SRC" "$target"
   ok "Claude Code: skill copied -> $target"
   dim "  Restart Claude Code or run /reload-plugins to pick up changes."
 }
@@ -419,7 +470,7 @@ install_claude_projects() {
   fi
   mkdir -p "$outdir"
   if command -v python3 >/dev/null 2>&1; then
-    python3 - "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops" "$outdir/cloud-finops.zip" <<'PYEOF'
+    python3 - "$SKILL_SRC" "$outdir/cloud-finops.zip" <<'PYEOF'
 import os, sys, zipfile
 src_dir, out_zip = sys.argv[1], sys.argv[2]
 src_root = os.path.dirname(os.path.abspath(src_dir))
@@ -433,7 +484,7 @@ with zipfile.ZipFile(out_zip, 'w', zipfile.ZIP_DEFLATED) as z:
             z.write(full, arcname)
 PYEOF
   elif command -v zip >/dev/null 2>&1; then
-    (cd "$SRC_DIR/skills" && zip -r -q "$outdir/cloud-finops.zip" cloud-finops \
+    (cd "$(dirname "$SKILL_SRC")" && zip -r -q "$outdir/cloud-finops.zip" cloud-finops \
       -x 'cloud-finops/.claude/*' \
       -x 'cloud-finops/**/.backups/*' \
       -x 'cloud-finops/.git/*')
@@ -518,8 +569,8 @@ install_chatgpt() {
     # Per-reference build: one knowledge file per reference plus one per
     # playbook, methodology merged into finops-for-ai.md. May exceed ChatGPT's
     # historical file cap - --grouped is the fallback.
-    local methodology="$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/references/optimnow-methodology.md"
-    for ref in "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/references"/*.md; do
+    local methodology="$SKILL_SRC/references/optimnow-methodology.md"
+    for ref in "$SKILL_SRC/references"/*.md; do
       local name
       name=$(basename "$ref")
       if [[ "$name" == "optimnow-methodology.md" ]]; then
@@ -543,8 +594,8 @@ install_chatgpt() {
     # so each playbook must be uploadable as a knowledge file too. Prefix
     # the filename so they group together in the GPT Knowledge UI and don't
     # collide with reference filenames.
-    if [[ -d "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/playbooks" ]]; then
-      for pb in "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/playbooks"/*.md; do
+    if [[ -d "$SKILL_SRC/playbooks" ]]; then
+      for pb in "$SKILL_SRC/playbooks"/*.md; do
         local pb_name
         pb_name=$(basename "$pb")
         [[ "$pb_name" == "README.md" ]] && continue
@@ -658,7 +709,7 @@ Use these knowledge files for the following query types:
 |---|---|
 | AWS rightsizing, SageMaker, RDS, CloudFront, S3 Files | finops-aws.md |
 | AWS CUR, exports, allocation, SCPs, Budgets, invoices | finops-aws-billing.md |
-| AWS Savings Plans, Reserved Instances, Spot, commitment strategy, EDP | finops-aws-commitments.md |
+| AWS Savings Plans, Reserved Instances, Spot, commitment strategy, EDP | finops-aws-commitments.md (databases: finops-aws-commitments-databases.md) |
 | AWS optimisation pattern catalogue | finops-aws-patterns.md |
 | AWS Bedrock model pricing, Application Inference Profiles, prompt caching | finops-bedrock.md |
 | Azure rightsizing, AKS, Log Analytics, networking | finops-azure.md |
@@ -783,7 +834,7 @@ install_gemini() {
 
 build_gemini_grouped_knowledge() {
   local outdir="$1"
-  local refs="$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/references"
+  local refs="$SKILL_SRC/references"
 
   # cat_required <output> <input1> [<input2> ...]
   # Concatenates the inputs into the output. Fails loudly if any input is
@@ -804,7 +855,7 @@ build_gemini_grouped_knowledge() {
 
   cat_required "$outdir/aws.md" \
     "$refs/finops-aws.md" "$refs/finops-aws-billing.md" \
-    "$refs/finops-aws-commitments.md" \
+    "$refs/finops-aws-commitments.md" "$refs/finops-aws-commitments-databases.md" \
     "$refs/finops-aws-patterns-compute.md" "$refs/finops-aws-patterns-storage.md" \
     "$refs/finops-aws-patterns-databases.md" "$refs/finops-aws-patterns-networking.md" \
     "$refs/finops-aws-patterns-other.md" "$refs/finops-bedrock.md"
@@ -844,7 +895,7 @@ build_gemini_grouped_knowledge() {
   # playbooks/<slug>.md, so the grouped artefact must include the
   # playbook content too. Bundled into a single playbooks.md to keep
   # the grouped layout's 1-bundle-per-domain shape.
-  local playbooks="$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/playbooks"
+  local playbooks="$SKILL_SRC/playbooks"
   if [[ -d "$playbooks" ]]; then
     {
       echo "# Cloud FinOps Playbooks Bundle"
@@ -877,7 +928,7 @@ install_gemini_cli() {
   else
     target="$HOME/.gemini/skills/$SKILL_NAME"
   fi
-  do_copy_dir "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops" "$target"
+  do_copy_dir "$SKILL_SRC" "$target"
   ok "Gemini CLI: skill copied -> $target"
   dim "  Gemini CLI implements the SKILL.md standard - it discovers user skills in"
   dim "  ~/.gemini/skills/ and reads SKILL.md one directory deep, which is this layout."
@@ -986,7 +1037,7 @@ commitment strategy (Reserved Instances, Savings Plans, CUDs), rightsizing, tagg
 or FinOps practices, apply the guidance below.
 
 EOF
-  strip_frontmatter "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops/SKILL.md"
+  strip_frontmatter "$SKILL_SRC/SKILL.md"
   echo
   echo "## Available reference files (for deeper context, see source repo)"
   echo
@@ -997,7 +1048,7 @@ EOF
 
 install_kiro() {
   local target="${DEST_OVERRIDE:-$PWD}/.kiro/powers/$SKILL_NAME"
-  do_copy_dir "$SRC_DIR/plugins/cloud-finops/skills/cloud-finops" "$target"
+  do_copy_dir "$SKILL_SRC" "$target"
   ok "Kiro IDE: power copied -> $target"
   dim "  Kiro reads POWER.md as the entry point."
 }
@@ -1096,9 +1147,10 @@ main() {
   done
 
   resolve_source
+  assemble_skill
 
   printf "\n${C_BOLD}Cloud FinOps Skill & MCP - cross-tool installer${C_RESET}\n"
-  dim "  Source: $SRC_DIR/plugins/cloud-finops/skills/cloud-finops/"
+  dim "  Source: $SRC_DIR (plugins/cloud-finops/skills/cloud-finops, library/references, kiro)"
   printf "\n"
 
   local selected=()

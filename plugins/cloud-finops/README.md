@@ -59,8 +59,9 @@ it hands you the detection query to run yourself and reads the result with you.
 
 ## Plugin or connector?
 
-The same library exists in two forms in the Claude directory. If you use Claude, start
-with this plugin. Adding the connector as well works and changes nothing: in our test
+The library exists in two forms in the Claude directory. If you use Claude, start
+with this plugin. Add the connector as well to keep the few guides the plugin leaves
+out (listed below) one call away. For everything else it changes nothing: in our test
 of November 2026, with both installed, Claude never called the connector, and every
 answer that used the library took it from the plugin.
 
@@ -68,7 +69,7 @@ answer that used the library took it from the plugin.
   question comes up. Nothing runs, nothing is sent anywhere: it works like a reference
   book on the desk. Add it once and ask.
 - **The MCP connector**, listed separately, is a small service Claude can query for the
-  same library, one guide or runbook at a time, by topic or by your question. It works
+  whole library, one guide or runbook at a time, by topic or by your question. It works
   like a librarian you can call. It suits sessions where you want Claude to search the
   library rather than carry it, and assistants other than Claude. On its own, in the
   same test, it answered 15 of 16 questions from the library with Claude Opus 5.5 and
@@ -83,12 +84,11 @@ holds `sample-bill.md`, a synthetic bill. The main skill, under `skills/cloud-fi
 - `SKILL.md`, the entry point: how to reason about a cost question, which guide answers
   which topic, and the rule on price figures (mechanics are durable, absolute prices
   are not, so a current price comes from a live source and carries its date).
-- `references/`, one guide per provider or discipline: AWS, Azure, GCP, OCI, Bedrock,
+- `references/`, one guide per provider or discipline: AWS, Azure, GCP, Bedrock,
   Azure OpenAI, Vertex AI, Anthropic billing, Databricks, Microsoft Fabric, Snowflake,
   Kubernetes, tagging, allocation and showback, chargeback, anomaly management, KPIs,
   forecasting, contracts, AI cost management, agentic FinOps, SaaS and IT asset
-  management, GreenOps, and a dated digest of what the providers changed over the
-  last 90 days and what is already scheduled.
+  management, GreenOps.
 - `playbooks/`, one short runbook per named waste pattern (idle NAT gateway, snapshot
   sprawl, expiring reservation with no decision, oversized GPU instance, and more):
   symptoms, a detection query you run in your own account, the fix and the
@@ -96,7 +96,12 @@ holds `sample-bill.md`, a synthetic bill. The main skill, under `skills/cloud-fi
 - Every guide and runbook declares, in its header, the questions it answers, written
   the way people ask them, in English and in French. That is how a question in your
   own words finds its file.
-- `POWER.md`, the same entry point in the format the Kiro IDE reads. Claude ignores it.
+- Not in the plugin, so that it stays within the size the directory publishes: the
+  per-service lists of inefficiency patterns (AWS, Azure, GCP), the OCI and on-premises
+  guides, and the dated digest of what the providers changed over the last 90 days.
+  The skill keeps an index of them, one line for each pattern, and tells Claude where
+  to read them: the MCP connector serves them, and they are on GitHub under
+  `library/references/`.
 
 ## What the plugin does not do
 

@@ -39,6 +39,10 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_PUBLIC = REPO_ROOT / "plugins" / "cloud-finops" / "skills" / "cloud-finops"
+# The references the Claude plugin leaves out. An overlay may cite them, so they
+# count as public files whenever the public folder is the one of this checkout.
+# An installed copy (--public) holds both sets in its references/ already.
+LIBRARY_REFERENCES = REPO_ROOT / "library" / "references"
 
 MIN_QUESTIONS, MAX_QUESTIONS = 4, 8
 MIN_SENTENCE_WORDS = 10
@@ -200,8 +204,11 @@ class PublicFile:
 
 def load_public(public_dir: Path) -> dict[str, PublicFile]:
     files: dict[str, PublicFile] = {}
-    for sub in ("references", "playbooks"):
-        for path in sorted((public_dir / sub).glob("*.md")):
+    folders = [("references", public_dir / "references"), ("playbooks", public_dir / "playbooks")]
+    if public_dir == DEFAULT_PUBLIC and LIBRARY_REFERENCES.is_dir():
+        folders.append(("references", LIBRARY_REFERENCES))
+    for sub, folder in folders:
+        for path in sorted(folder.glob("*.md")):
             if path.name == "README.md":
                 continue
             text = read(path)

@@ -74,6 +74,15 @@ The two are kept apart on purpose: they serve the same library, and a plugin tha
 also declared the server would load the tool definitions in every session next to
 the skill (see "Plugin and connector" in [docs/CONCEPTS.md](./docs/CONCEPTS.md)).
 
+The plugin is a bounded edition of the library, kept under the size Claude's plugin
+directory publishes. A few references are not bundled: the per-service pattern
+catalogues, the OCI and on-premises guides, and the dated digest of provider changes.
+The skill tells Claude to fetch them from the connector when it is added, or from
+`library/references/` on GitHub. Every `install.sh` target below installs the whole
+library: the installer assembles the plugin's skill folder, `library/references/` and
+`kiro/POWER.md` before it copies. A hand copy of
+`plugins/cloud-finops/skills/cloud-finops/` gets the plugin's edition only.
+
 ### Claude Code (user-level)
 
 ```bash

@@ -511,7 +511,7 @@ Database services often represent 20-40% of cloud spend, yet many organisations 
 
 ### Commitment and licensing
 
-Commitment mechanics for databases - which instrument covers RDS, how Reserved Instances interact with the Database Savings Plan, the size-flexibility rules - live in the "Database commitment discount decision tree" of `finops-aws-patterns-databases.md`, which is where `finops-aws-commitments.md` routes the question. Two points belong with the workload rather than with the instrument:
+Commitment mechanics for databases - which instrument covers RDS, how Reserved Instances interact with the Database Savings Plan, the size-flexibility rules - live in `finops-aws-commitments-databases.md`, which is where `finops-aws-commitments.md` routes the question. Two points belong with the workload rather than with the instrument:
 
 - **Commercial engines (Oracle, SQL Server)**: licence cost routinely exceeds infrastructure cost, so edition choice and BYOL move the bill more than instance sizing does. `finops-itam.md` covers the BYOL governance side.
 - **DynamoDB**: On-Demand versus Provisioned capacity swings cost by roughly an order of magnitude in either direction depending on traffic shape. Decide it from the measured traffic profile rather than from a default.

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-"""Copy ``plugins/cloud-finops/skills/cloud-finops/references/*.md`` and ``plugins/cloud-finops/skills/cloud-finops/playbooks/*.md`` into
-the bundled ``data/`` folder.
+"""Copy ``plugins/cloud-finops/skills/cloud-finops/references/*.md``, ``library/references/*.md`` and
+``plugins/cloud-finops/skills/cloud-finops/playbooks/*.md`` into the bundled ``data/`` folder.
+
+The references live in two folders: the ones the Claude plugin bundles, and the
+ones it leaves out to stay under the directory's size ceiling (``library/``).
+The bundle is the whole library, so both are copied into one flat ``data/``.
 
 Runs automatically before each wheel build (declared in ``pyproject.toml`` as a
 ``hatch-build-scripts`` hook). Also intended to be run manually after
@@ -25,6 +29,11 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REFERENCES_SRC = REPO_ROOT / "plugins" / "cloud-finops" / "skills" / "cloud-finops" / "references"
+# The references the Claude plugin does not bundle (its folder has a size
+# ceiling, see scripts/check-plugin-file-limits.sh). They are part of the
+# library all the same: the server, the wheel and the installer serve both
+# folders as one catalogue.
+LIBRARY_REFERENCES_SRC = REPO_ROOT / "library" / "references"
 PLAYBOOKS_SRC = REPO_ROOT / "plugins" / "cloud-finops" / "skills" / "cloud-finops" / "playbooks"
 PLUGIN_JSON = REPO_ROOT / "plugins" / "cloud-finops" / ".claude-plugin" / "plugin.json"
 
@@ -34,12 +43,24 @@ PLAYBOOKS_DEST = DATA_ROOT / "playbooks"
 STAMP_FILE = DATA_ROOT / "content_version.txt"
 
 
-def _sync(label: str, src_dir: Path, dest_dir: Path, *, skip: set[str]) -> int:
-    """Mirror ``*.md`` from ``src_dir`` into ``dest_dir``.
+def _sync(
+    label: str,
+    src_dir: Path,
+    dest_dir: Path,
+    *,
+    skip: set[str],
+    extra_src_dirs: tuple[Path, ...] = (),
+) -> int:
+    """Mirror ``*.md`` from ``src_dir`` and ``extra_src_dirs`` into ``dest_dir``.
 
     Returns the number of files copied, or -1 if the source could not supply
     any content. Falls back gracefully when ``src_dir`` is missing
     (sdist-build case) but ``dest_dir`` is already populated.
+
+    ``extra_src_dirs`` are folders that belong to the same catalogue as
+    ``src_dir``. When ``src_dir`` is there, each of them must be too, and no
+    file name may appear in two folders: a missing folder or a clash would
+    ship a bundle that silently lacks or overwrites a reference.
     """
     dest_dir.mkdir(parents=True, exist_ok=True)
     existing = [p for p in dest_dir.glob("*.md")]
@@ -61,17 +82,38 @@ def _sync(label: str, src_dir: Path, dest_dir: Path, *, skip: set[str]) -> int:
     # Resolve the candidate list before touching the destination. An existing
     # but empty source would otherwise wipe the bundle and report success,
     # producing a wheel with an empty catalogue that only fails at runtime.
+    for extra in extra_src_dirs:
+        if not extra.is_dir():
+            print(
+                f"[sync_references] {label}: {extra} is missing while {src_dir} "
+                f"is present. Both folders make up the catalogue; refusing to "
+                f"build a bundle without one of them.",
+                file=sys.stderr,
+            )
+            return -1
+
     candidates = []
-    for src in sorted(src_dir.glob("*.md")):
-        if src.name in skip:
-            continue
-        # Skip symlinks: a malicious *.md symlink landed in the skill dir
-        # (via a bad PR) would otherwise have its target's content copied
-        # verbatim into the published wheel. We only ship real reference files.
-        if src.is_symlink():
-            print(f"[sync_references] {label}: skipping symlink {src.name}")
-            continue
-        candidates.append(src)
+    seen: dict[str, Path] = {}
+    for folder in (src_dir, *extra_src_dirs):
+        for src in sorted(folder.glob("*.md")):
+            if src.name in skip:
+                continue
+            # Skip symlinks: a malicious *.md symlink landed in the skill dir
+            # (via a bad PR) would otherwise have its target's content copied
+            # verbatim into the published wheel. We only ship real reference files.
+            if src.is_symlink():
+                print(f"[sync_references] {label}: skipping symlink {src.name}")
+                continue
+            if src.name in seen:
+                print(
+                    f"[sync_references] {label}: {src.name} exists in both "
+                    f"{seen[src.name].parent} and {folder}. A reference lives in "
+                    f"one folder only.",
+                    file=sys.stderr,
+                )
+                return -1
+            seen[src.name] = src
+            candidates.append(src)
 
     if not candidates:
         print(
@@ -138,7 +180,13 @@ def _write_stamp(refs: int, playbooks: int) -> None:
 
 
 def main() -> int:
-    refs = _sync("references", REFERENCES_SRC, REFERENCES_DEST, skip=set())
+    refs = _sync(
+        "references",
+        REFERENCES_SRC,
+        REFERENCES_DEST,
+        skip=set(),
+        extra_src_dirs=(LIBRARY_REFERENCES_SRC,),
+    )
     playbooks = _sync(
         "playbooks", PLAYBOOKS_SRC, PLAYBOOKS_DEST, skip={"README.md"}
     )

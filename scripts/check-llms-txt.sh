@@ -24,6 +24,8 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 REF_DIR="plugins/cloud-finops/skills/cloud-finops/references"
+# The references the Claude plugin leaves out. llms.txt lists the whole library.
+LIB_DIR="library/references"
 LLMS="llms.txt"
 errors=0
 
@@ -31,10 +33,11 @@ errors=0
 # -F because the needle is a filename: the dot before `md` is a regex wildcard
 # otherwise, so `finops-aws.md` would also be satisfied by a listing of
 # `finops-awsXmd`. Fixed-string matching is what was always meant here.
-for f in "$REF_DIR"/*.md; do
+# The whole path is the needle, so a file listed under the wrong folder fails too.
+for f in "$REF_DIR"/*.md "$LIB_DIR"/*.md; do
   base="$(basename "$f")"
-  if ! grep -qF "references/$base" "$LLMS"; then
-    echo "MISSING: $base exists but is not listed in $LLMS" >&2
+  if ! grep -qF "/$f)" "$LLMS"; then
+    echo "MISSING: $f exists but is not listed in $LLMS" >&2
     errors=$((errors + 1))
   fi
 done
@@ -45,9 +48,9 @@ while IFS= read -r path; do
     echo "STALE: $LLMS lists $path which does not exist" >&2
     errors=$((errors + 1))
   }
-done < <(grep -oE 'plugins/cloud-finops/skills/cloud-finops/references/[A-Za-z0-9._-]+\.md' "$LLMS" | sort -u)
+done < <(grep -oE '(plugins/cloud-finops/skills/cloud-finops|library)/references/[A-Za-z0-9._-]+\.md' "$LLMS" | sort -u)
 
-count="$(find "$REF_DIR" -maxdepth 1 -name '*.md' -type f | wc -l | tr -d ' ')"
+count="$(find "$REF_DIR" "$LIB_DIR" -maxdepth 1 -name '*.md' -type f | wc -l | tr -d ' ')"
 if [[ $errors -gt 0 ]]; then
   echo "FAIL: $errors llms.txt sync error(s). Update the 'Key files' list in $LLMS." >&2
   exit 1

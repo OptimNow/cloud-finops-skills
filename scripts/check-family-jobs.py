@@ -181,7 +181,10 @@ TRIAGE_LABEL = "content-update"  # in the skill repository: scan issues waiting 
 # default branch the line goes quiet by itself, and it says nothing in the first half of
 # the month, which belongs to the lot of the 1st.
 LOT_DAY = 15
-LOT_PATH = "plugins/cloud-finops/skills/cloud-finops"
+# Content lives in two folders since the plugin became a bounded edition (2026-12-12):
+# a lot that touches only a reference the plugin leaves out is still a lot.
+LOT_PATHS = ("plugins/cloud-finops/skills/cloud-finops", "library/references")
+LOT_WHERE = " or ".join(LOT_PATHS)
 LOT_LABEL = "lot du 15"
 LOT_PAGE = 20  # one page of commits is enough to answer "has it started"
 
@@ -576,6 +579,29 @@ def _commit_day(commit: dict) -> dt.datetime | None:
         return None
 
 
+def lot_commits(start: dt.datetime, token: str | None) -> list[dict]:
+    """Commits on the default branch since `start` under either content folder, each once."""
+    found: list[dict] = []
+    seen: set[str] = set()
+    for path in LOT_PATHS:
+        query = urllib.parse.urlencode(
+            {
+                "sha": SKILL.branch,
+                "path": path,
+                "since": start.isoformat(),
+                "per_page": LOT_PAGE,
+            }
+        )
+        for commit in github(f"/repos/{SKILL.slug}/commits?{query}", token):
+            sha = commit.get("sha")
+            if sha in seen:
+                continue  # one commit that touches both folders
+            if sha:
+                seen.add(sha)
+            found.append(commit)
+    return found
+
+
 def judge_lot(commits: list[dict], now: dt.datetime, start: dt.datetime) -> Finding:
     """Has the lot of the 15th started? Content on the branch is the answer."""
     where = f"{SKILL.label}: {LOT_LABEL}"
@@ -588,7 +614,7 @@ def judge_lot(commits: list[dict], now: dt.datetime, start: dt.datetime) -> Find
             "ok",
             where,
             "started",
-            f"{count} commit(s) under {LOT_PATH} on {SKILL.branch} "
+            f"{count} commit(s) under {LOT_WHERE} on {SKILL.branch} "
             f"since {start.date()}, the last on {last}",
         )
     waited = (now - start).days
@@ -596,7 +622,7 @@ def judge_lot(commits: list[dict], now: dt.datetime, start: dt.datetime) -> Find
         "hand",
         where,
         "not started",
-        f"no commit under {LOT_PATH} on {SKILL.branch} since {start.date()} "
+        f"no commit under {LOT_WHERE} on {SKILL.branch} since {start.date()} "
         f"({waited} day(s)). Step 2 of the lot is the rotating re-verification, "
         f"one cluster of dated figures against the provider's pages; nothing "
         f"schedules it and no scan issue arrives as a reminder",
@@ -777,15 +803,7 @@ def collect(now: dt.datetime, token: str | None) -> list[Finding]:
     start = lot_window(now)
     if start is not None:
         try:
-            query = urllib.parse.urlencode(
-                {
-                    "sha": SKILL.branch,
-                    "path": LOT_PATH,
-                    "since": start.isoformat(),
-                    "per_page": LOT_PAGE,
-                }
-            )
-            findings.append(judge_lot(github(f"/repos/{SKILL.slug}/commits?{query}", token), now, start))
+            findings.append(judge_lot(lot_commits(start, token), now, start))
         except NotRead as exc:
             findings.append(Finding("unread", f"{SKILL.label}: {LOT_LABEL}", "not read", str(exc)))
 

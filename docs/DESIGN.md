@@ -914,6 +914,13 @@ Follow these six steps whenever you add a new domain:
    - Follow the structure of an existing reference file as a template
    - Include practical guidance, not abstract theory
    - **Open the file with YAML FCP frontmatter** (see "Reference-file frontmatter" section below)
+   - That folder is the Claude plugin and is capped at 2,000,000 bytes
+     (`scripts/check-plugin-file-limits.sh`). When the check warns or fails, do not
+     raise the cap: move the next reference of the exit order to `library/references/`
+     ("Claude directory listing", the bounded-edition rule). A reference that belongs
+     outside the plugin from its first day is created in `library/references/`; the
+     rules below apply to it unchanged, with an "Extended library" routing row, and
+     `python scripts/render-extended-library.py` adds it to the plugin's index
 
 2. **Add a routing entry in SKILL.md**
    - Add a row to the "Domain routing" table with the query topic and file path
@@ -921,7 +928,7 @@ Follow these six steps whenever you add a new domain:
      token-efficiency pass - the routing table is now the single catalogue.
      Do not reintroduce a second per-file table.)
 
-3. **Add a routing entry in POWER.md**
+3. **Add a routing entry in `kiro/POWER.md`**
    - Add a row to the "Domain routing" table (same format as SKILL.md)
    - Add relevant keywords to the `keywords` list in the YAML frontmatter
 
@@ -1265,8 +1272,10 @@ from how the directory works:
   curl-pipe-to-shell lines in the READMEs and workflows, and CLAUDE.md itself at the
   plugin root. A hold does not block, but it sends every new version to a human
   reviewer, which ends auto-publishing of the regular content releases. So the
-  plugin folder now holds only what a user installs: the manifest, a plugin README,
-  LICENSE and the skill. Everything else stays at the root and is invisible to the
+  plugin folder now holds only what a user installs: the manifest, a plugin README
+  and the skills (until 2026-12-12 also a copy of the licence text; `plugin.json`
+  names the licence, which the directory accepts in place of the file, and the text is
+  `LICENSE.md` at the root). Everything else stays at the root and is invisible to the
   scanner. The marketplace entry's `source` points at the folder; the plugin `name`
   and the marketplace name are unchanged, so existing installs update in place. The
   old path `skills/cloud-finops/` keeps a README stub so external links resolve.
@@ -1284,20 +1293,71 @@ from how the directory works:
   `<ANTHROPIC_ADMIN_KEY>`; a tool it recommends is installed from its own repository,
   never launched with `npx`. Do not bring a large generated artefact back into the
   tree; build it at release time instead.
-- **The folder's total size is watched against a 2 MiB budget inferred on
-  2026-11-19.** From 16 November 2026 the directory held every new version with
-  "Files the policy review couldn't cover", although no file or count limit was
-  crossed (106 files, none over 62 KB). The first held commit (PR 378) took the folder
-  to 2,109,903 bytes; the one before, at 2,080,926 bytes, went live. No Anthropic page
-  gives a total, so the 2 MiB figure comes from that one crossing.
-  `scripts/check-plugin-file-limits.sh` reports the total as git stores the files and
-  warns above 95% of 2 MiB, without failing. The folder grows fast (1.36 MB on
-  1 October, 1.77 MB on 1 November, 2.12 MB on 19 November), so a one-off trim buys
-  days. A split into a cloud plugin and an AI and data-platforms plugin (about 1.53 MB
-  and 0.63 MB, with 110 links between the two halves) buys about six weeks, because
-  the cloud half grows fastest. The choice between a size budget that each content
-  batch keeps, a split, and a reviewer on each version waits on Anthropic's answer
-  about that budget.
+- **The plugin is a bounded edition of the library: 2,000,000 bytes at most
+  (decision of 2026-12-12).** From 16 November 2026 the directory held every new
+  version with "Files the policy review couldn't cover", although no file or count
+  limit was crossed (106 files, none over 62 KB). The first held commit (PR 378) took
+  the folder to 2,109,903 bytes; the one before, at 2,080,926 bytes, went live. No
+  Anthropic page gives a total, so the limit, 2 MiB (2,097,152 bytes), is inferred
+  from that one crossing. Versions 1.53.0 to 1.58.0 stayed held and the listing stayed
+  at 1.52.0. After four weeks without an answer the maintainer chose, between a
+  ceiling, a split into two plugins and a reviewer on each version, the ceiling: the
+  folder stays under 2,000,000 bytes as git stores the files, and what does not fit
+  lives in `library/references/`. Whether 2 MiB is the rule is still not confirmed;
+  the test is the first version the directory publishes again.
+  - **The check.** `scripts/check-plugin-file-limits.sh` fails above 2,000,000 bytes
+    and warns above 1,900,000 (tests: `mcp_server/tests/test_check_plugin_file_limits.py`).
+    The ceiling is never raised.
+  - **What left on 2026-12-12** (2,307,355 to 1,959,466 bytes, the 17 KB index below
+    included): the copy of the licence
+    text; `POWER.md`, to `kiro/POWER.md` (Claude never reads it); to
+    `library/references/`, the two digest files (`finops-whats-new*.md`, the part that
+    grows every week), the eight pattern catalogues (`finops-aws-patterns*.md`,
+    `finops-azure-patterns.md`, `finops-gcp-patterns.md`: lookup lists, the largest
+    block no entry-point skill names), and `finops-oci.md` and
+    `finops-on-prem-hybrid.md`, first in the exit order below. One part of a catalogue
+    stayed: the AWS database commitment decision tree, now
+    `finops-aws-commitments-databases.md`, because it is a decision rule, not a list.
+  - **Nothing leaves the library.** The hosted connector, the PyPI package,
+    `llms-full.txt`, the release zip and every `install.sh` target serve both folders
+    as one catalogue: `sync_references.py` bundles both and refuses a file name present
+    in both, `check-hosted-connector.py` expects the union, `install.sh` assembles the
+    library (with `POWER.md`) before it copies, `scripts/build-skill-zip.sh` builds the
+    release zip the same way, and the guards that enumerate references read both
+    folders. So the plugin's catalogue and the connector's differ by design: the
+    connector lists every reference, the plugin the ones it bundles.
+  - **How the plugin reaches the rest.** `SKILL.md` routes those files as "Extended
+    library" and sends the model to `extended-library.md`, beside it. That file lists
+    them and says how to read one: `get_reference` on the connector when it is added,
+    else the file on GitHub, else say that the install does not have it. The same rule
+    covers a guide that names a reference the plugin lacks, so the cross-references
+    inside the guides were left as they are.
+  - **The index.** The catalogues are lookup lists, and a session that cannot fetch
+    one would not even know which patterns exist. So `extended-library.md` also carries
+    one line per catalogue pattern, name and service, under the file and the section
+    that hold the entry (213 lines on 2026-12-12). It is generated by
+    `scripts/render-extended-library.py` and CI runs its `--check`, so it cannot drift;
+    the script also fails when a catalogue heading states a wrong number of patterns.
+    It costs 17 KB of the plugin's budget. Not measured yet: how often Claude, in a
+    session that holds the plugin alone, goes on from the index to fetch the entry.
+  - **The valve.** When the check warns, the PR that made it warn, or the next one,
+    moves the next reference of the exit order to `library/references/`: `git mv`, its
+    routing row in `SKILL.md` and `kiro/POWER.md` becomes an "Extended library" row,
+    its line moves to the `library/references/` block of `docs/STRUCTURE.md`, its
+    address changes in `llms.txt` and in `scripts/price-manifest.yaml`,
+    `python scripts/render-extended-library.py` adds it to the index, and
+    `CHANGELOG.md` says so. Exit order: `greenops-cloud-carbon.md`, which becomes a
+    skill of its own the day it leaves (the maintainer's decision, so ask first); then
+    `finops-itam.md`, then `finops-sam.md`; then the data platforms
+    (`finops-databricks.md`, `finops-fabric.md`, `finops-snowflake.md`). Never out: the
+    playbooks, the billing and commitment guides, the AI guides, allocation and
+    showback, the waste taxonomy, the methodology and framework files, and any file an
+    entry-point skill names (`check-docs-drift.sh` fails on that one).
+  - **The pace, measured on 2026-12-12.** The files that stay grew by about 44 KB a
+    week over the last four weeks (13 to 67). The 40 KB left under the ceiling are
+    about one week, and the exit list above, about 240 KB, five to six more. The
+    list buys time, it does not settle the question: before it runs out, either less
+    enters the plugin each week or a whole domain leaves it for a skill of its own.
 - **Entry-point skills (decision of 2026-12-07).** Four task skills sit beside
   `cloud-finops`: `bill-review`, `commitment-check`, `ai-cost-estimate` and
   `where-to-start`, so the "/" menu in chat and Cowork offers four jobs instead of one
@@ -1335,7 +1395,7 @@ from how the directory works:
       run (CI checks the reference is in sync, not that an entry was added)
 - [ ] New reference file follows the `finops-{domain}.md` naming convention
 - [ ] YAML FCP frontmatter included on the new file (see "Reference-file frontmatter")
-- [ ] Routing table updated in both SKILL.md and POWER.md
+- [ ] Routing table updated in both SKILL.md and `kiro/POWER.md`
 - [ ] `business_coverage` declared on the new or grown reference, and the README
       "Providers and business needs" block regenerated with
       `./scripts/business-coverage.sh` (its `--check` fails on a stale block or an
@@ -1357,9 +1417,12 @@ from how the directory works:
       directory file limits and free of scanner triggers (CI-gated by
       `scripts/check-plugin-skill-only.sh`, `scripts/check-plugin-file-limits.sh`
       and `scripts/check-plugin-content.sh`: no `.mcp.json`, no `mcpServers`,
-      no file over 256 KiB, at most 480 files, markdown and LICENSE only, no
-      `$VAR` beside a URL, no curl-pipe-to-shell, no package launcher). Nothing
-      that is not for the end user goes into that folder
+      no file over 256 KiB, at most 480 files, 2,000,000 bytes in total, markdown
+      only, no `$VAR` beside a URL, no curl-pipe-to-shell, no package launcher).
+      Nothing that is not for the end user goes into that folder. When the size
+      check warns (above 1,900,000 bytes), move the next reference of the exit
+      order to `library/references/` ("Claude directory listing"); never raise
+      the ceiling
 - [ ] install.sh per-tool routing updated: ChatGPT inline routing table, Gemini
       grouped knowledge, and Cursor description must mention the new domain.
       Keep the ChatGPT row short: `scripts/check-chatgpt-instructions.sh`

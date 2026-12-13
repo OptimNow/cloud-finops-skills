@@ -37,15 +37,18 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 SKILL_DIR="plugins/cloud-finops/skills/cloud-finops"
+# The references the Claude plugin leaves out; same rule as the others.
+LIB_DIR="library/references"
 ALLOWLIST="scripts/check-dated-prices-allow.txt"
 
 dirs=()
 if [[ $# -eq 0 ]]; then
-  dirs=("$SKILL_DIR/playbooks" "$SKILL_DIR/references")
+  dirs=("$SKILL_DIR/playbooks" "$SKILL_DIR/references" "$LIB_DIR")
 elif [[ "$1" == "--scope" ]]; then
   case "${2:-}" in
-    playbooks|references) dirs=("$SKILL_DIR/$2") ;;
-    all) dirs=("$SKILL_DIR/playbooks" "$SKILL_DIR/references") ;;
+    playbooks) dirs=("$SKILL_DIR/playbooks") ;;
+    references) dirs=("$SKILL_DIR/references" "$LIB_DIR") ;;
+    all) dirs=("$SKILL_DIR/playbooks" "$SKILL_DIR/references" "$LIB_DIR") ;;
     *) echo "usage: $0 [--scope playbooks|references|all] [<dir> ...]" >&2; exit 2 ;;
   esac
 else
