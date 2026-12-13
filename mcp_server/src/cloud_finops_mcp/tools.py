@@ -48,6 +48,37 @@ SECTION_LIST_LIMIT = 120
 # correctly-spelled retry away.
 OTHER_MATCH_LIMIT = 5
 
+# --- argument lengths --------------------------------------------------------
+#
+# Every string argument has a length cap, checked where the tool receives it
+# and before any other work on the value. The longest values in the bundled
+# data on 13 December 2026: a reference name of 32 characters and a playbook
+# name of 42, a section heading of 84, a playbook service of 168, any other
+# facet value 33; tests/test_argument_caps.py holds the caps against the data.
+# A value over its cap names nothing in the library, so the tool gives its
+# usual answer for an unknown value without reading the rest. The query has
+# its own cap, QUERY_MAX_CHARS below, and get_live_figures checks its guide
+# slug the same way.
+NAME_MAX_CHARS = 200
+SECTION_MAX_CHARS = 500
+FACET_MAX_CHARS = 500
+# A caller's value quoted back in an error, a hint, the reported filters or a
+# log line is cut to this many characters.
+ECHO_MAX_CHARS = 200
+
+
+def _echo(value: str) -> str:
+    """``value`` as it may be quoted back: its first ``ECHO_MAX_CHARS`` characters."""
+    if len(value) <= ECHO_MAX_CHARS:
+        return value
+    return value[:ECHO_MAX_CHARS] + "..."
+
+
+def _is_blank(value: str) -> bool:
+    """True for an empty or all-whitespace string, read without copying it."""
+    return not value or value.isspace()
+
+
 # --- free-text query -------------------------------------------------------
 #
 # ``find_*(query=...)`` exists because the facet filters are exact-match on
@@ -73,8 +104,12 @@ QUERY_MIN_SCORE = 0.2
 # and the finders run on the server's event loop, so an unbounded query
 # (0.8 MB took 33 seconds on 9 November 2026) would stall every other caller
 # of the hosted connector. Longer text is cut at the last word boundary
-# before the limit and the response says so.
+# before the limit and the response says so. The cut is the first thing a
+# finder does with its query.
 QUERY_MAX_CHARS = 1000
+# Only this much of a query is read: four times the cap leaves room for
+# leading blanks, and the cost of the cut does not depend on what was sent.
+_QUERY_READ_CHARS = 4 * QUERY_MAX_CHARS
 
 _QUESTION_WEIGHT = 1.0
 # A query that names one provider ("reduce AWS costs") halves the score of a file
@@ -210,13 +245,18 @@ def query_tokens(text: str) -> frozenset[str]:
 
 
 def capped_query(query: str) -> tuple[str, bool]:
-    """``(text, was_cut)``: the stripped query, cut to ``QUERY_MAX_CHARS`` on a word boundary."""
-    text = query.strip()
-    if len(text) <= QUERY_MAX_CHARS:
-        return text, False
-    cut = text[:QUERY_MAX_CHARS]
-    space = cut.rfind(" ")
-    return (cut[:space] if space > 0 else cut).rstrip(), True
+    """``(text, was_cut)``: the stripped query, cut to ``QUERY_MAX_CHARS`` on a word boundary.
+
+    Only the first ``_QUERY_READ_CHARS`` characters are read; anything after
+    them counts as cut.
+    """
+    head = query[:_QUERY_READ_CHARS]
+    text = head.strip()
+    if len(text) > QUERY_MAX_CHARS:
+        cut = text[:QUERY_MAX_CHARS]
+        space = cut.rfind(" ")
+        return (cut[:space] if space > 0 else cut).rstrip(), True
+    return text, len(head) < len(query)
 
 
 def _weight(tokens, idf: dict[str, float]) -> float:
@@ -388,7 +428,8 @@ def _drop_empty_query(query: str | None, active: dict[str, Any]) -> tuple[str | 
     "facets narrow first, query ranks what is left" would otherwise return
     nothing for ``find_playbooks(scope="aws", query="what should we do")``.
     Without a facet the query is kept, so the caller still gets the
-    stopword hint. The text is not tokenised through the cache.
+    stopword hint. The text is not tokenised through the cache. The finders
+    pass the query already cut by ``capped_query``.
     """
     if not active or not isinstance(query, str) or not query.strip():
         return query, False
@@ -443,9 +484,10 @@ def _log_zero_result(tool: str, active: dict[str, Any]) -> None:
     (so, a user) asked for something the bundled set does not have. The
     marker string is grepped from the hosted deployment's logs during the
     periodic coverage review (see the maintainer coverage-probe doctrine),
-    which is why it must stay stable.
+    which is why it must stay stable. Each value is cut by ``_echo``.
     """
-    logger.info("zero-result query: %s filters=%r", tool, active)
+    shown = {k: _echo(v) if isinstance(v, str) else v for k, v in active.items()}
+    logger.info("zero-result query: %s filters=%r", tool, shown)
 
 
 def list_references() -> dict[str, Any]:
@@ -471,16 +513,26 @@ def _section_miss(ref: Reference, section: str, body: str) -> dict[str, Any]:
     unable to tell a typo from a file with no sections. So the miss returns
     the vocabulary instead: every available heading, plus difflib's nearest
     guesses, which is everything needed to get the second call right.
+
+    A section phrase over ``SECTION_MAX_CHARS`` gets the same answer with no
+    guesses: it is longer than any heading, so none is close to it.
     """
     labels = section_labels(body)
+    too_long = len(section) > SECTION_MAX_CHARS
     if not labels:
         detail = (
             f"Reference '{ref.name}' has no H2 or H3 sections to select from. "
             "get_reference without 'section' returns it whole."
         )
+    elif too_long:
+        detail = (
+            f"The section phrase is longer than {SECTION_MAX_CHARS} characters, so no "
+            f"heading of '{ref.name}' matches it. 'available_sections' lists every "
+            "heading in the file; get_reference without 'section' returns the full body."
+        )
     else:
         detail = (
-            f"No section of '{ref.name}' matches {section!r}. 'available_sections' "
+            f"No section of '{ref.name}' matches {_echo(section)!r}. 'available_sections' "
             "lists every heading in the file; get_reference without 'section' "
             "returns the full body."
         )
@@ -488,7 +540,9 @@ def _section_miss(ref: Reference, section: str, body: str) -> dict[str, Any]:
     result: dict[str, Any] = {
         "error": detail,
         "available_sections": labels[:SECTION_LIST_LIMIT],
-        "suggestions": difflib.get_close_matches(
+        "suggestions": []
+        if too_long
+        else difflib.get_close_matches(
             section, [s.heading for s in split_sections(body)], n=3, cutoff=0.4
         ),
     }
@@ -509,20 +563,26 @@ def get_reference(name: str, section: str | None = None) -> dict[str, Any]:
     plainly that this is not the whole file.
 
     On either kind of miss - unknown name, or a section that matches no
-    heading - returns an error carrying enough vocabulary to retry.
+    heading - returns an error carrying enough vocabulary to retry. A name
+    over ``NAME_MAX_CHARS`` or a section over ``SECTION_MAX_CHARS`` is such
+    a miss, answered without reading the rest of it.
     """
-    if not isinstance(name, str) or not name.strip():
+    if not isinstance(name, str) or _is_blank(name):
         return {
             "error": "Parameter 'name' is required and must be a non-empty string.",
             "suggestions": [],
         }
 
-    ref = get_by_name(name)
+    ref = get_by_name(name) if len(name) <= NAME_MAX_CHARS else None
     if ref is None:
         all_names = [r.name for r in get_index()]
-        suggestions = difflib.get_close_matches(name, all_names, n=3, cutoff=0.5)
+        suggestions = (
+            difflib.get_close_matches(name, all_names, n=3, cutoff=0.5)
+            if len(name) <= NAME_MAX_CHARS
+            else []
+        )
         return {
-            "error": f"No reference named '{name}'. See list_references() for the full set.",
+            "error": f"No reference named '{_echo(name)}'. See list_references() for the full set.",
             "suggestions": suggestions,
         }
 
@@ -534,7 +594,7 @@ def get_reference(name: str, section: str | None = None) -> dict[str, Any]:
     # An absent, empty, or whitespace-only section is the full-body path. A
     # model that fills the parameter in with "" should get the document, not
     # an error about a heading it never meant to ask for.
-    if not isinstance(section, str) or not section.strip():
+    if not isinstance(section, str) or _is_blank(section):
         return {
             "name": ref.name,
             "content": content,
@@ -542,7 +602,7 @@ def get_reference(name: str, section: str | None = None) -> dict[str, Any]:
         }
 
     body = strip_frontmatter(content, source=ref.path.name)
-    matches = find_sections(body, section)
+    matches = find_sections(body, section) if len(section) <= SECTION_MAX_CHARS else []
     if not matches:
         return _section_miss(ref, section, body)
 
@@ -677,7 +737,7 @@ def _empty_result_help(
     if unmatched:
         detail = (
             "No match for "
-            + ", ".join(f"{k}={active[k]!r}" for k in unmatched)
+            + ", ".join(f"{k}={_echo(active[k])!r}" for k in unmatched)
             + " - "
             + ("that value is" if len(unmatched) == 1 else "those values are")
             + " not present in the bundled set."
@@ -690,6 +750,20 @@ def _empty_result_help(
     return {
         "hint": detail,
         "valid_values": {k: vocabulary.get(k, []) for k in active},
+    }
+
+
+def _active_facets(filters: dict[str, Any]) -> dict[str, str]:
+    """The facets set to a non-blank string, each cut to ``FACET_MAX_CHARS + 1`` characters.
+
+    A value over the cap stays one character over it once cut, so it still
+    matches nothing and gets the usual ``hint`` and ``valid_values``; the rest
+    of it is never read.
+    """
+    return {
+        key: value[: FACET_MAX_CHARS + 1]
+        for key, value in filters.items()
+        if isinstance(value, str) and not _is_blank(value)
     }
 
 
@@ -748,7 +822,8 @@ def find_references(
         "persona": persona,
         "maturity": maturity,
     }
-    active = {k: v for k, v in filters.items() if isinstance(v, str) and v.strip()}
+    active = _active_facets(filters)
+    query_text, query_cut = capped_query(query) if isinstance(query, str) else ("", False)
 
     matches: list[Reference] = []
     for ref in get_index():
@@ -768,13 +843,12 @@ def find_references(
             continue
         matches.append(ref)
 
-    query, query_dropped = _drop_empty_query(query, active)
+    query_text, query_dropped = _drop_empty_query(query_text, active)
 
-    reported_filters: dict[str, Any] = dict(active)
+    reported_filters: dict[str, Any] = {k: _echo(v) for k, v in active.items()}
     if persona_primary_only and "persona" in active:
         reported_filters["persona_primary_only"] = True
 
-    query_text, query_cut = capped_query(query) if isinstance(query, str) else ("", False)
     if query_text:
         reported_filters["query"] = query_text
         if query_cut:
@@ -827,20 +901,25 @@ def get_playbook(name: str) -> dict[str, Any]:
     """Return the full markdown content of one playbook.
 
     On miss, returns ``{"error": ..., "suggestions": [...]}`` so the agent can
-    self-correct.
+    self-correct. A name over ``NAME_MAX_CHARS`` is a miss, answered without
+    reading the rest of it.
     """
-    if not isinstance(name, str) or not name.strip():
+    if not isinstance(name, str) or _is_blank(name):
         return {
             "error": "Parameter 'name' is required and must be a non-empty string.",
             "suggestions": [],
         }
 
-    pb = get_playbook_by_name(name)
+    pb = get_playbook_by_name(name) if len(name) <= NAME_MAX_CHARS else None
     if pb is None:
         all_names = [p.name for p in get_playbook_index()]
-        suggestions = difflib.get_close_matches(name, all_names, n=3, cutoff=0.5)
+        suggestions = (
+            difflib.get_close_matches(name, all_names, n=3, cutoff=0.5)
+            if len(name) <= NAME_MAX_CHARS
+            else []
+        )
         return {
-            "error": f"No playbook named '{name}'. See list_playbooks() for the full set.",
+            "error": f"No playbook named '{_echo(name)}'. See list_playbooks() for the full set.",
             "suggestions": suggestions,
         }
 
@@ -904,7 +983,8 @@ def find_playbooks(
         "waste_category": waste_category,
         "confidence": confidence,
     }
-    active = {k: v for k, v in filters.items() if isinstance(v, str) and v.strip()}
+    active = _active_facets(filters)
+    query_text, query_cut = capped_query(query) if isinstance(query, str) else ("", False)
 
     matches: list[Playbook] = []
     for pb in get_playbook_index():
@@ -922,10 +1002,9 @@ def find_playbooks(
             continue
         matches.append(pb)
 
-    query, query_dropped = _drop_empty_query(query, active)
+    query_text, query_dropped = _drop_empty_query(query_text, active)
 
-    reported_filters: dict[str, Any] = dict(active)
-    query_text, query_cut = capped_query(query) if isinstance(query, str) else ("", False)
+    reported_filters: dict[str, Any] = {k: _echo(v) for k, v in active.items()}
     if query_text:
         reported_filters["query"] = query_text
         if query_cut:
@@ -948,7 +1027,7 @@ def find_playbooks(
         return result
 
     result = {
-        "filters": active,
+        "filters": reported_filters,
         "playbooks": [pb.to_dict() for pb in matches],
         "total": len(matches),
     }
@@ -956,5 +1035,5 @@ def find_playbooks(
         result["note"] = _QUERY_DROPPED_NOTE
     if not matches and active:
         result.update(_empty_result_help(active, playbook_vocabulary()))
-        _log_zero_result("find_playbooks", active)
+        _log_zero_result("find_playbooks", reported_filters)
     return result
