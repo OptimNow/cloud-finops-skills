@@ -474,6 +474,13 @@ to revisit: the first release after #426 that passes directory review; then thre
 probes on claude.ai in a fresh chat with memory off (a short prepayment question with
 no cloud word, an agent-cost question naming Claude, an account-data question on
 expiring reservations), each expected to load the skill.
+**Re-measured on 2026-12-13: loading moves between days, and a connector stops it.**
+The same text loaded on 24 of 38 should-load questions (39 of 40 on 2026-12-07) with
+the same CLI, model and context, and on no question at all once an account connector
+was in the session. One description sentence now covers work on an account through a
+connector; the numbers and the rules are in `docs/DESIGN.md` (entry of 2026-12-13).
+Trigger to revisit the drift: the next description change, measured side by side
+with the current text on the same day.
 
 **Open: detection through a connected account (pilot 2026-11-10).** The rule, the
 reference section and the read-only guard shipped; the lesson and the numbers are in
@@ -481,8 +488,8 @@ reference section and the read-only guard shipped; the lesson and the numbers ar
 
 | Not covered | Why | Trigger |
 |---|---|---|
-| The skill does not load on an operational wording ("use the connector to...", "delete the...": 0 natural runs of 8) | The description is the only lever before loading; it has 120 characters left since #426 (904 of 1,024) | Add the clause to the 904-character text and run D2 to D4 three times each, with the context fixes of the DESIGN lesson of 2026-12-07 (instruction files off, project outside the repository, parent session variables stripped) |
-| The delete order with the skill loaded | One run only (no delete) | Same session: three more runs once loading can be forced reliably |
+| A general cost question asked while an account connector is in the session does not load the skill (no load in 10 runs on 2026-12-13, one of them with the new sentence). Requests to check or clean up an account do load it since the sentence of 2026-12-13 (6 of 6, 0 of 9 without it) | The sentence covers work on an account, not every question; 18 characters of the description are left | A description rewrite that makes room, measured side by side with the current text on the same day, with and without a connector |
+| The delete order with the skill loaded | Three runs in all, none deleted (one on 2026-11-10, two on 2026-12-13); without the skill one run of three deleted two volumes | The next connector batch: three more runs |
 | SQL detections (CUR 2.0, FOCUS, BigQuery export) through a query engine | The test account has a billing export and no table over it | A test account with Athena over CUR 2.0, or a user report |
 | Azure and Google Cloud connectors | Only AWS's MCP server was run | A test subscription or project with a connector, or a user report; the rules are written without a vendor name so the section should hold |
 | A real FinOps platform connector | The cost-platform probe ran on a mock | Access to one such connector; check that rule 6 ("first signal, not the second") matches what it returns |

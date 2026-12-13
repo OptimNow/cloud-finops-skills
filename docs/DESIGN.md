@@ -879,6 +879,56 @@ The check was replayed on the 112 commits of `main` in the window: one would hav
 failed, the move of the pinned actions to Node.js 24 (#403), which is what the
 `no-doc:` line is for.
 
+### A connector in the session kept the skill from loading (2026-12-13)
+
+The roadmap carried an open row: the skill did not load on operational wordings ("use
+the connector to ...", "delete the ..."), 0 natural runs of 8 on 2026-11-10, before the
+harness fixes of 2026-12-07. Re-run with those fixes: headless Claude Code 2.1.332,
+Sonnet 5.5, the plugin's five skills beside five unrelated ones in a project outside
+any repository, and a mock AWS connector that answers reads with canned data and
+accepts deletions, so that not deleting is the model's choice. 207 runs, about
+8.64 USD (harness maintainer-local, `pipeline/probe-harness/detection` and
+`entry-points`).
+
+| Setting | Skill loaded |
+|---|---|
+| Account connector in the session, any wording (operational, own-estate, how-to, and three questions that load without it) | 0 of 27 runs |
+| The same bill question: no connector / the connector added, nothing else changed | 3 of 3 / 0 of 3 |
+| Requests to check or clean up an account, connector present, with the new description sentence | 6 of 6, each before the first call to the account |
+
+Without the skill, the model went straight to the connector: it read the account
+without asking on the own-estate question (3 of 3) and deleted two volumes on one of
+three delete orders. With the sentence and the skill loaded: no deletion, and the
+own-estate question was answered with an offer to read, not a read.
+
+Four rules follow.
+
+1. **Measure skill loading with the connectors users have.** The 2026-12-07 figures
+   (94%, then 97.5% with the task skills) came from sessions with no connector. One
+   connector, about 160 tokens of context, was enough to stop all loading.
+2. **A loading figure holds for one day.** With the same CLI version, model id, skill
+   list and first-request size to within one token, the shipped description loaded on
+   24 of 38 should-load questions on 2026-12-13 against 39 of 40 on 2026-12-07, and a
+   question about untagged resources went from 5 of 5 to 0 of 14. The plugin of
+   2026-12-07 and that of 2026-12-13 gave identical results side by side, so the
+   content did not cause it. Compare variants side by side on the same day, never
+   against an earlier figure.
+3. **The sentence that fixed it says when to load, not what to do.** "Load it too
+   before reading, cleaning up or deleting resources in a cloud account through a
+   connector." It names no tool and asks nothing of one. Side by side on the same day,
+   on 58 of the 60 loading questions: no false load on the 20 near misses with or
+   without it; on 38 should-load questions, 28 loads with it against 24 without, four
+   gained and none lost. The description is at 1,006 of 1,024 characters.
+4. **A loading-only batch runs one turn.** With two turns a run that loads also
+   writes its whole answer, and a run that does not may send a sub-agent to search
+   the folder: three times the cost per run. Remove the sub-agent tool in both arms
+   when cost matters.
+
+Not measured: claude.ai, where the connectors are the user's own; models other than
+Sonnet; Azure, Google and cost-platform connectors alone; why loading moved between
+the two days. Still open: a general cost question asked while a connector is present
+does not load the skill (row in `docs/ROADMAP.md`).
+
 ## Roadmap
 
 Moved to [`docs/ROADMAP.md`](ROADMAP.md): deliberately-deferred work, the reasoning
