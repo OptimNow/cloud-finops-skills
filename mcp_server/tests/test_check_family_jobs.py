@@ -501,7 +501,7 @@ def test_a_commit_payload_without_a_usable_date_is_still_a_commit(check):
     assert "2 commit(s)" in finding.detail
 
 
-def test_the_lot_line_is_read_on_the_default_branch_under_the_skill_folder(check, monkeypatch):
+def test_the_lot_line_is_read_on_the_default_branch_under_both_content_folders(check, monkeypatch):
     _scripted(check, monkeypatch, commits_since=())
     asked = []
     original = check.github
@@ -510,13 +510,48 @@ def test_the_lot_line_is_read_on_the_default_branch_under_the_skill_folder(check
     )
     findings = check.collect(NOW, "token")
     commit_calls = [p for p in asked if "/commits?" in p]
-    assert len(commit_calls) == 1
-    assert "sha=main" in commit_calls[0]
-    assert "since=2026-11-15" in commit_calls[0]
-    assert check.LOT_PATH.replace("/", "%2F") in commit_calls[0]
+    # The plugin is a bounded edition since 2026-12-12: the references it leaves out live
+    # in library/references/, and a lot that touches only those is still a lot.
+    assert check.LOT_PATHS == ("plugins/cloud-finops/skills/cloud-finops", "library/references")
+    assert len(commit_calls) == len(check.LOT_PATHS)
+    for folder, call in zip(check.LOT_PATHS, commit_calls):
+        assert "sha=main" in call
+        assert "since=2026-11-15" in call
+        assert "path=" + folder.replace("/", "%2F") + "&" in call
     lot = [f for f in findings if f.where.endswith(check.LOT_LABEL)]
     assert [f.level for f in lot] == ["hand"]
     assert check.exit_code(findings) == check.EXIT_NEEDS_A_HAND
+
+
+def test_a_lot_that_touches_only_the_library_folder_counts(check, monkeypatch):
+    _scripted(check, monkeypatch, commits_since=())
+    original = check.github
+    library = urllib.parse.quote(check.LOT_PATHS[1], safe="")
+    one = {"sha": "a1", "commit": {"committer": {"date": "2026-11-16T09:00:00Z"}}}
+
+    def github(path, token):
+        if "/commits?" in path:
+            return [one] if f"path={library}&" in path else []
+        return original(path, token)
+
+    monkeypatch.setattr(check, "github", github)
+    lot = [f for f in check.collect(NOW, "token") if f.where.endswith(check.LOT_LABEL)]
+    assert [(f.level, f.what) for f in lot] == [("ok", "started")]
+    assert "1 commit(s)" in lot[0].detail
+    assert "library/references" in lot[0].detail
+
+
+def test_a_commit_that_touches_both_folders_is_counted_once(check, monkeypatch):
+    _scripted(check, monkeypatch, commits_since=())
+    original = check.github
+    both = {"sha": "b2", "commit": {"committer": {"date": "2026-11-16T09:00:00Z"}}}
+    monkeypatch.setattr(
+        check,
+        "github",
+        lambda path, token: [both] if "/commits?" in path else original(path, token),
+    )
+    lot = [f for f in check.collect(NOW, "token") if f.where.endswith(check.LOT_LABEL)]
+    assert "1 commit(s)" in lot[0].detail
 
 
 def test_a_lot_that_cannot_be_read_is_not_reported_as_fine(check, monkeypatch):

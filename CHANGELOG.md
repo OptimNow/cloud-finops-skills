@@ -78,6 +78,9 @@ yet tagged.
   `library/references/`; CI runs its `--check`. The script fails when a catalogue
   heading states a wrong number of patterns, which is how the storage count of
   `finops-aws-patterns.md` was found one short and corrected.
+- The daily checkpoint (`scripts/check-family-jobs.py`) reads the lot of the 15th under
+  both content folders, so a lot that touches only `library/references/` closes the
+  line as before.
 - The release zip is built by `scripts/build-skill-zip.sh`, which assembles the
   library through `install.sh` and fails if a file is missing; CI runs its `--check`.
   The installer's zip fallback, used when `python3` is absent, read a folder that had
