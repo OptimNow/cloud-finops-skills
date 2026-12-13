@@ -12,16 +12,16 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
-## Unreleased
+## 1.59.0 (13 December 2026)
 
 ### Install and listings
 
 - **The Claude plugin becomes a bounded edition of the library, so that the Claude
   directory can publish it again.** The directory has kept the plugin at 1.52.0 since
   mid-November: every later version was held, and the likely cause is the size of the
-  plugin folder, which had passed 2 MiB. The folder goes from 2,307,355 to 1,959,466
-  bytes, and CI now refuses anything above 2,000,000. Whether size is the rule the
-  directory applies is not confirmed: the test is the next version it publishes.
+  plugin folder, which had passed 2 MiB. The folder goes from 2,307,355 bytes in 1.58.0
+  to 1,959,572 in this version, and CI now refuses anything above 2,000,000. Whether
+  size is the rule the directory applies is not confirmed: this version is the test.
 - **What the plugin no longer bundles.** The per-service pattern catalogues
   (`finops-aws-patterns*.md`, `finops-azure-patterns.md`, `finops-gcp-patterns.md`),
   the OCI and on-premises guides (`finops-oci.md`, `finops-on-prem-hybrid.md`) and the
@@ -69,6 +69,27 @@ yet tagged.
 
 ### Upgrading
 
+- **Claude directory plugin**: the directory has held every version since 1.52.0, so
+  what reaches you depends on whether it publishes this one. When it does, a copy that
+  follows the directory receives the bounded edition described above, with everything
+  released since 1.52.0; otherwise update or reinstall the plugin.
+- **Claude Code marketplace** (`cloud-finops@optimnow`): run
+  `/plugin update cloud-finops@optimnow` once this version is tagged. You receive the
+  bounded edition: add the connector to keep the pattern catalogues, the OCI and
+  on-premises guides and the digest one call away.
+- **Hosted connector** (`https://mcp.optimnow.io/mcp`): nothing to do. The new guide
+  `finops-aws-commitments-databases` appears in its catalogue when this version is
+  deployed, which the release does itself. Every guide it served before is served
+  under the same name, and its seven tools are unchanged.
+- **If you call a guide by name**: the database commitment decision tree left
+  `finops-aws-patterns-databases` for `finops-aws-commitments-databases`. A saved
+  `get_reference` call that names the catalogue with that section now gets the list of
+  the catalogue's sections, not the text: name the new guide, or let `find_references`
+  route the question.
+- **PyPI package**: `pip install -U cloud-finops-mcp`.
+- **ChatGPT and Gemini**: run the installer again and re-upload the knowledge files,
+  which now include the AWS database commitments guide. On ChatGPT, paste the new
+  `instructions.md` too: its AWS commitments row names the new guide.
 - A link to one of the twelve moved references under
   `plugins/cloud-finops/skills/cloud-finops/references/`, or to `POWER.md` beside
   `SKILL.md`, no longer resolves: the files are under `library/references/` and
@@ -82,7 +103,7 @@ yet tagged.
   1,900,000. When it warns, the next reference of the exit order moves to
   `library/references/` (`docs/DESIGN.md`, "Claude directory listing"). At the pace of
   the last four weeks, about 44 KB a week for the files that stay, that is close to
-  one reference a week, and the 40 KB left on 12 December are about one week.
+  one reference a week, and the 40 KB left at this release are about one week.
 - The plugin's catalogue and the connector's now differ by design.
   `sync_references.py` bundles both folders and refuses a file name present in both;
   `check-hosted-connector.py` expects the union; the guards that enumerate references
