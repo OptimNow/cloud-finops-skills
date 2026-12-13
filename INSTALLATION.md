@@ -28,11 +28,36 @@ curl -sL https://raw.githubusercontent.com/OptimNow/cloud-finops-skills/main/ins
 ./install.sh --user              # install at $HOME paths (Claude Code)
 ./install.sh --inline            # cursor/windsurf/codex/aider: embed the whole
                                  # library instead of a routing file (~1MB)
-./install.sh --dest <dir>        # override target directory
+./install.sh --dest <dir>        # write under <dir> instead of the current folder
+./install.sh --source <dir>      # install from this checkout of the repository
 ```
 
 Supported tools: `claude-code`, `claude-projects`, `cursor`, `windsurf`, `chatgpt`,
 `gemini`, `gemini-cli`, `codex`, `aider`, `copilot`, `kiro`, `mcp`.
+
+**Where the library comes from.** Run from a clone (`./install.sh`), the installer
+uses that clone. Piped from `curl`, it clones the official repository into a
+temporary folder. `--source <dir>` names another checkout. The current folder is
+never used as the source on its own. The first lines of the output say which source
+was used.
+
+**What `--dest` means.** For `claude-code` and `gemini-cli`, `<dir>` is the skills
+folder: the skill lands in `<dir>/cloud-finops/`. For every other tool, `<dir>` is the
+project folder, in place of the current one. A run that would mix the two meanings
+(`--tool all --dest <dir>`, or auto-detection that finds Claude Code or Gemini CLI
+and another tool) stops before writing anything: install `claude-code` or
+`gemini-cli` in a run of its own.
+
+**How it writes.** Each file is written to a temporary file in its folder and then
+renamed into place. A symbolic link at a target, or at a folder the installer would
+create or enter below the destination, stops the run: the installer never writes
+through a link and never replaces one. A file or folder already at a target that is
+not the installer's own is moved or copied first to a dated backup in a
+`.cloud-finops-backups/` folder beside it, and the output names the backup. The
+installer recognises its own output: a folder it filled carries a
+`.cloud-finops-install` marker file, and a generated file starts and ends with the
+lines the installer writes there. The first run over a folder installed by an
+earlier version keeps one backup of it, since earlier versions left no marker.
 
 The `mcp` target is special: it does not copy files, it prints the install hint and
 the per-client MCP config snippets. See the [MCP server](#mcp-server-cross-tool) section
@@ -215,7 +240,7 @@ until it ships, the self-host path above is the supported install.
 
 Copies to `~/.gemini/skills/cloud-finops/`. This target always installs at `$HOME`;
 `--user` is not needed and has no effect on it. Use `--dest <dir>` to install
-elsewhere.
+elsewhere: `<dir>` is the skills folder, and the skill lands in `<dir>/cloud-finops/`.
 
 Gemini CLI implements the same `SKILL.md` standard as Claude Code and Codex CLI, so
 the skill installs unmodified. It discovers user skills in `~/.gemini/skills/` (with
@@ -233,9 +258,11 @@ Source: https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md
 ./install.sh --tool codex
 ```
 
-Writes `<project>/AGENTS.md` (or `AGENTS-cloud-finops.md` if a foreign `AGENTS.md`
-already exists, to avoid clobbering - a re-run recognises its own output and
-overwrites in place). Codex CLI reads `AGENTS.md` as project-level context.
+Writes `<project>/AGENTS.md` (or `AGENTS-cloud-finops.md` if a foreign `AGENTS.md`,
+or a link, already exists, to avoid clobbering). A re-run recognises its own output
+by its first three lines (title and provenance line) and replaces it in place; if
+lines were added at the end, the edited copy is kept in `.cloud-finops-backups/`
+first. Codex CLI reads `AGENTS.md` as project-level context.
 
 This is a routing file. For the reference bodies, pair it with the MCP server below -
 that is the intended pairing, not an optional extra. See

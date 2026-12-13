@@ -28,6 +28,15 @@ yet tagged.
   before anything else reads it; the section heading match now runs in linear time.
   Real calls get the same answers (release review RR-baseline-01 and RR-baseline-02).
 
+### Installer
+
+- **The installer writes each file atomically, refuses symbolic links in the
+  destination, keeps a dated backup of anything it did not write, and installs from
+  the official repository unless it runs from a checkout or `--source <dir>` names
+  one.** The bundled Python runs in isolated mode, and `--dest` with both a skills
+  folder target (claude-code, gemini-cli) and a project target is refused. The
+  generated files are unchanged (release review RR-baseline-11 to RR-baseline-14).
+
 ### For maintainers
 
 - **The Claude directory read 1.59.0 on 13 December 2026.** It meets the directory

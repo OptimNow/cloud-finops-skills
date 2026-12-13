@@ -247,7 +247,10 @@ cloud-finops-skills/
 │                             gated in CI) plus the guards:
 │                             check-artefact-size, check-chatgpt-instructions
 │                             (both ChatGPT builds under the ~8000-char
-│                             Instructions limit), check-docs-drift,
+│                             Instructions limit), check-installer-safety
+│                             (install.sh against scratch folders: no write
+│                             through a link, backups, source, Python -I),
+│                             check-docs-drift,
 │                             check-footers (every reference and playbook
 │                             ends with the OptimNow / CC BY-SA footer),
 │                             check-llms-txt, check-overlay.py (a private

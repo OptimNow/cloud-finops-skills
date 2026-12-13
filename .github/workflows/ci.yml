@@ -94,6 +94,15 @@ jobs:
       - name: Installer artefacts within the size ceiling
         run: bash scripts/check-artefact-size.sh
 
+      # The one-liner in INSTALLATION.md runs install.sh from main in the
+      # user's own folders. This runs it against scratch folders and fails
+      # when one of its writing rules stops holding: files renamed into place,
+      # links in the destination refused, a dated backup of what is not its
+      # own, the source taken from its checkout, --source or the official
+      # repository, Python in isolated mode. No network.
+      - name: Installer keeps its writing rules (check-installer-safety)
+        run: bash scripts/check-installer-safety.sh
+
       # The release workflows attach a skill zip built by this script. The
       # plugin's skill folder no longer holds the whole library (the references
       # it leaves out are in library/references/), so the zip is assembled, and
