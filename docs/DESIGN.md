@@ -1492,6 +1492,14 @@ from how the directory works:
       grouped knowledge, and Cursor description must mention the new domain.
       Keep the ChatGPT row short: `scripts/check-chatgpt-instructions.sh`
       fails CI when the instructions pass ~8000 characters
+- [ ] A change to how install.sh writes goes through its helpers (`place_file`,
+      `do_copy_dir`, `stage_dir` / `swap_dir`), never a bare `>` or `rm -rf` on a
+      destination path, and every Python call keeps `-I`. CI-gated since
+      2026-12-13 by `scripts/check-installer-safety.sh`: links in the
+      destination refused, a dated backup of anything not provably the
+      installer's, nothing staged left behind, the source taken from the
+      installer's own checkout, `--source` or the official repository, and
+      `--dest` refused when it would mean two things in one run
 - [ ] File ends with the OptimNow / CC BY-SA footer. References use
       `> *Cloud FinOps Skill by [OptimNow]... CC BY-SA 4.0...*`; playbooks use
       `> *Cloud FinOps Playbook by [OptimNow]... CC BY-SA 4.0...*`. No
