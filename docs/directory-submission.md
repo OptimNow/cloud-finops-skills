@@ -636,12 +636,13 @@ who add both see one set of tools.
   mcp-review@anthropic.com what changed on the server since the previous capture.
 - Merging to `main` is the release: the directory scans the commit and publishes
   under the auto-publish setting. Nothing to do in the portal.
-- No file in `plugins/cloud-finops/` may exceed 256 KiB and the folder stays under
-  480 files (`scripts/check-plugin-file-limits.sh`). `llms-full.txt` is built at
-  release time and attached to the GitHub Release, never committed.
+- No file in `plugins/cloud-finops/` may exceed 256 KiB, and the folder stays under
+  480 files and under 2,000,000 bytes in total (`scripts/check-plugin-file-limits.sh`;
+  section 1.2 says where the total comes from). `llms-full.txt` is built at release
+  time and attached to the GitHub Release, never committed.
 - The plugin stays skill-only (`scripts/check-plugin-skill-only.sh`): no `.mcp.json`
   in the plugin folder, no `mcpServers` key in `plugin.json`.
-- The plugin folder holds markdown, LICENSE and the manifest only, with no
+- The plugin folder holds markdown and the manifest only, with no
   uppercase `$VAR` beside a URL, no curl-pipe-to-shell and no package launcher
   (`scripts/check-plugin-content.sh`). Developer tooling stays at the repository
   root, where the scanner never reads it.
