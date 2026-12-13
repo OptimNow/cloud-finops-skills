@@ -112,13 +112,23 @@ as described in the README install table.
 
 The hosted MCP connector is optional and is installed separately: as a custom
 connector in Claude.ai or Claude Desktop, or with `claude mcp add` in Claude Code. It
-serves the same library through 7 read-only tools. It is offered separately, as an MCP connector and not as part
+serves the whole library through 7 read-only tools. It is offered separately, as an MCP connector and not as part
 of the plugin, on purpose: both carry the same content, and a plugin that also
 declared the server would load the tool definitions in every session next to the
 skill and put the same library into context twice. If you use Claude, start with the
 plugin. Add the connector for an assistant other than Claude, or for retrieval by
 question or facet. Both together work and, as measured above, behave as the plugin
 alone: Claude does not call the connector when the skill is loaded.
+
+Since December 2026 the plugin is a bounded edition of the library. Claude's plugin
+directory stopped publishing new versions once the plugin folder passed about 2 MiB,
+so the folder is kept under 2,000,000 bytes, and a few references live in
+`library/references/` instead: the per-service pattern catalogues, the OCI and
+on-premises guides, and the dated digest of provider changes. The connector, the PyPI
+package and the installer serve them with the rest. The skill lists them as its
+extended library and tells the model to fetch one from the connector when it is
+added, or from GitHub. That is the one case where the plugin is meant to call the
+connector; how often it does has not been measured yet.
 
 ## The MCP server: seven tools
 

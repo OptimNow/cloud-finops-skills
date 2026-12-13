@@ -39,11 +39,14 @@ cloud-finops-skills/
 ├── llms.txt               <- llms.txt index for cross-agent discovery
 ├── assets/                <- Installation-guide screenshots + social preview
 ├── docs/ROADMAP.md        <- Deliberately-deferred work + trigger to revisit
-├── plugins/cloud-finops/  <- The Claude plugin folder: manifest, README, LICENSE and
-│                             the skill, nothing else (the directory scans only this)
+├── kiro/POWER.md          <- Kiro IDE entry point (same body as SKILL.md)
+├── library/references/    <- References the Claude plugin does not bundle (its folder
+│                             is capped at 2,000,000 bytes); the connector, the
+│                             package and install.sh serve them like the others
+├── plugins/cloud-finops/  <- The Claude plugin folder: manifest, README and the
+│                             skills, nothing else (the directory scans only this)
 ├── plugins/cloud-finops/skills/cloud-finops/   <- The skill (this is what gets installed)
 │   ├── SKILL.md           <- Entry point + domain router
-│   ├── POWER.md           <- Kiro IDE entry point
 │   └── references/        <- reference files, all with YAML FCP frontmatter
 └── pipeline/              <- Content update pipeline (gitignored, private)
 ```

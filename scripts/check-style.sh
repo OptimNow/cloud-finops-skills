@@ -38,7 +38,7 @@
 # Files covered:
 #   plugins/cloud-finops/skills/cloud-finops/references/*.md
 #   plugins/cloud-finops/skills/cloud-finops/playbooks/*.md (README included)
-#   plugins/cloud-finops/skills/cloud-finops/SKILL.md and POWER.md
+#   plugins/cloud-finops/skills/cloud-finops/SKILL.md, extended-library.md, and kiro/POWER.md
 #   plugins/cloud-finops/skills/<entry-point>/*.md (the skills beside cloud-finops)
 #
 # Usage:
@@ -55,7 +55,9 @@ cd "$REPO_ROOT"
 SKILL_DIR="plugins/cloud-finops/skills/cloud-finops"
 ALLOWLIST="scripts/check-style-allow.txt"
 
-for d in "$SKILL_DIR/references" "$SKILL_DIR/playbooks"; do
+# library/references holds the references the Claude plugin leaves out, and
+# kiro/POWER.md the Kiro entry point; both follow the same writing rules.
+for d in "$SKILL_DIR/references" "library/references" "$SKILL_DIR/playbooks"; do
   if [[ ! -d "$d" ]]; then
     echo "FAIL: $d does not exist - the repo layout changed, update this script." >&2
     exit 1
@@ -110,9 +112,12 @@ CHECKS = [
     ),
 ]
 
-files = sorted(skill_dir.glob("references/*.md")) + sorted(skill_dir.glob("playbooks/*.md"))
-for name in ("SKILL.md", "POWER.md"):
-    p = skill_dir / name
+files = (
+    sorted(skill_dir.glob("references/*.md"))
+    + sorted(Path("library/references").glob("*.md"))
+    + sorted(skill_dir.glob("playbooks/*.md"))
+)
+for p in (skill_dir / "SKILL.md", skill_dir / "extended-library.md", Path("kiro/POWER.md")):
     if p.exists():
         files.append(p)
 # The entry-point skills beside cloud-finops (bill-review, commitment-check, ...):

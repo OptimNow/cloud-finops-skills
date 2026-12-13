@@ -19,24 +19,28 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = Path(__file__).resolve().parents[1] / "src" / "cloud_finops_mcp" / "data"
 PLAYBOOKS_DIR = DATA_DIR / "playbooks"
 REFERENCES_SOURCE = REPO_ROOT / "plugins" / "cloud-finops" / "skills" / "cloud-finops" / "references"
+# The references the Claude plugin does not bundle; the server bundles both folders.
+LIBRARY_REFERENCES_SOURCE = REPO_ROOT / "library" / "references"
 PLAYBOOKS_SOURCE = REPO_ROOT / "plugins" / "cloud-finops" / "skills" / "cloud-finops" / "playbooks"
 
 
-def _ensure_dir(dest: Path, source: Path, *, skip: set[str]) -> None:
+def _ensure_dir(dest: Path, *sources: Path, skip: set[str]) -> None:
     if any(dest.glob("*.md")):
         return
-    if not source.is_dir():
-        pytest.skip(f"source missing at {source}")
+    for source in sources:
+        if not source.is_dir():
+            pytest.skip(f"source missing at {source}")
     dest.mkdir(parents=True, exist_ok=True)
-    for src in source.glob("*.md"):
-        if src.name in skip:
-            continue
-        shutil.copy2(src, dest / src.name)
+    for source in sources:
+        for src in source.glob("*.md"):
+            if src.name in skip:
+                continue
+            shutil.copy2(src, dest / src.name)
 
 
 @pytest.fixture(autouse=True, scope="session")
 def _populate_data() -> None:
-    _ensure_dir(DATA_DIR, REFERENCES_SOURCE, skip=set())
+    _ensure_dir(DATA_DIR, REFERENCES_SOURCE, LIBRARY_REFERENCES_SOURCE, skip=set())
     _ensure_dir(PLAYBOOKS_DIR, PLAYBOOKS_SOURCE, skip={"README.md"})
     # Drop the lru_cached indexes so a tree populated just above is picked up.
     # (Popping the module from sys.modules cannot do this: the test modules
@@ -52,7 +56,9 @@ def _populate_data() -> None:
 # source directory from turning every count assertion into 0 == 0.
 @pytest.fixture(scope="session")
 def expected_references() -> int:
-    count = len(list(REFERENCES_SOURCE.glob("*.md")))
+    count = len(list(REFERENCES_SOURCE.glob("*.md"))) + len(
+        list(LIBRARY_REFERENCES_SOURCE.glob("*.md"))
+    )
     assert count >= 20, f"suspiciously few references in {REFERENCES_SOURCE}"
     return count
 

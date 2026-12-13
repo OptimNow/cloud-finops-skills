@@ -57,7 +57,10 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 SKILL="plugins/cloud-finops/skills/cloud-finops/SKILL.md"
-POWER="plugins/cloud-finops/skills/cloud-finops/POWER.md"
+# POWER.md lives outside the Claude plugin folder since 2026-12: Claude never
+# reads it, and the folder has a size ceiling. install.sh puts it back beside
+# SKILL.md for Kiro.
+POWER="kiro/POWER.md"
 
 for f in "$SKILL" "$POWER"; do
   if [[ ! -f "$f" ]]; then

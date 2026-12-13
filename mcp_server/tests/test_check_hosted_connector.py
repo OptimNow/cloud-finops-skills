@@ -132,6 +132,19 @@ def test_the_checkout_is_read_the_way_the_bundle_is_built(hosted, checkout):
     assert expected.playbooks.total == 2
 
 
+def test_references_outside_the_plugin_folder_are_expected_too(hosted, checkout):
+    """library/references holds what the plugin leaves out; the server bundles both."""
+    library = checkout / "library" / "references"
+    library.mkdir(parents=True)
+    (library / "finops-c.md").write_text("---\nname: finops-c\n---\n# c\n", encoding="utf-8")
+
+    expected = hosted.expected_from_checkout(checkout)
+
+    assert expected.references.names == {"finops-a", "finops-b", "finops-c"}
+    assert expected.references.total == 3
+    assert expected.playbooks.names == {"aws-x", "aws-y"}
+
+
 def test_a_frontmatter_name_wins_over_the_file_name(hosted, checkout):
     """The server lists the frontmatter name, so the check must expect that one."""
     (checkout / REFERENCES / "finops-b.md").write_text(

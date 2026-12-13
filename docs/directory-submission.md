@@ -191,7 +191,7 @@ their meaning:
 | Expected finding | Result | Why, and what to do |
 |---|---|---|
 | A file over 256 KiB | None expected | `llms-full.txt` (1.2 MB) left the tree on 2026-09-30; it is built at release time and attached to the GitHub Release. `scripts/check-plugin-file-limits.sh` fails CI if any file in the plugin folder crosses the limit again |
-| `UNREAD_ASSET_REFERENCED`, `MCP_FORWARDS_CREDENTIAL_ENV`, `RUNTIME_FETCH_EXEC`, `ROOT_CLAUDE_MD` | None expected | The first validation (2026-10-01, plugin path empty) returned 13 holds and 6 warnings under these codes, every one raised by files outside the skill: CLAUDE.md, INSTALLATION.md, install.sh, the guard scripts and the workflows. The plugin path now points at `plugins/cloud-finops`, which holds the manifest, a README, LICENSE and the skill only; the one in-skill trigger (`$ANTHROPIC_ADMIN_KEY` beside an API URL in a playbook) became a placeholder, and the three `npx` launcher lines in another playbook became install pointers. `scripts/check-plugin-content.sh` fails CI if any of the four patterns comes back |
+| `UNREAD_ASSET_REFERENCED`, `MCP_FORWARDS_CREDENTIAL_ENV`, `RUNTIME_FETCH_EXEC`, `ROOT_CLAUDE_MD` | None expected | The first validation (2026-10-01, plugin path empty) returned 13 holds and 6 warnings under these codes, every one raised by files outside the skill: CLAUDE.md, INSTALLATION.md, install.sh, the guard scripts and the workflows. The plugin path now points at `plugins/cloud-finops`, which holds the manifest, a README and the skills only (the copy of the licence text left on 2026-12-12; `plugin.json` names the licence); the one in-skill trigger (`$ANTHROPIC_ADMIN_KEY` beside an API URL in a playbook) became a placeholder, and the three `npx` launcher lines in another playbook became install pointers. `scripts/check-plugin-content.sh` fails CI if any of the four patterns comes back |
 | Name made only of generic words (`cloud-finops`) | Possibly held for a reviewer | Decision taken 2026-09-26: keep the name, since renaming breaks every `cloud-finops@optimnow` install. `displayName` is "Cloud FinOps by OptimNow" so the listing is not mistaken for an official one |
 | Name is taken | Blocks | Only if another organisation already holds `cloud-finops`. If so, stop and decide on a rename; do not submit under a look-alike |
 
@@ -204,16 +204,29 @@ on the versions scanned since 16 November 2026, read on 2026-11-19:
 
 | Scan finding | Result | Why, and what to do |
 |---|---|---|
-| `Files the policy review couldn't cover` | Policy hold on each version since 16 November 2026 | Not a file or count limit: the folder has 106 files, none over 62 KB. The hold started with the commit that took the folder past 2 MiB (PR 378), so the policy review is taken to read about 2 MiB. Anthropic's note says no action is needed unless asked; the listing keeps serving the last published version until a reviewer clears a newer one. `scripts/check-plugin-file-limits.sh` reports the total and warns above 95% of 2 MiB. See `docs/DESIGN.md`, "Claude directory listing" |
+| `Files the policy review couldn't cover` | Policy hold on each version from 16 November 2026 (1.53.0 to 1.58.0). Not expected on a version scanned after 12 December 2026 | Not a file or count limit: the folder had 106 files, none over 62 KB. The hold started with the commit that took the folder past 2 MiB (PR 378), so the policy review is taken to read about 2 MiB; no Anthropic page gives the figure. Since 2026-12-12 the folder is kept under 2,000,000 bytes (1,959,466 that day) and what does not fit lives in `library/references/`. If the finding comes back on a folder under that size, the 2 MiB reading was wrong: do not trim further, ask Anthropic. Anthropic's note says no action is needed unless asked; the listing keeps serving the last published version until a reviewer clears a newer one. `scripts/check-plugin-file-limits.sh` fails CI above 2,000,000 bytes and warns above 1,900,000. See `docs/DESIGN.md`, "Claude directory listing" |
 | `Unrecognized field in plugin.json` (3 findings) | Warning | Most likely `documentationUrl`, `supportUrl` and `privacyPolicyUrl`, which the plugins reference lists as directory listing fields that Claude Code ignores. The finding itself names `privacyPolicyUrl` as an exception. Keep them: the listing reads them |
 | `Field from another tool's manifest` (`icon`) | Warning | The directory reads `icon` for the listing and Claude Code ignores it. No action |
 | `File has a line that may change package-manager settings` (`playbooks/azure-blob-version-and-soft-delete-sprawl.md`) | Warning | The playbook runs no package manager and writes no configuration file: its commands are read-only `az ... list` and `az ... show` piped to `jq`. Probably a false positive. Open the finding in the portal to read the line it points at before changing anything |
 
 ### 1.3 Listing details
 
-Read from `plugin.json` and the README; nothing to type. Check that the display name,
-description and author look right. To change them later, edit the files and publish a
-new version.
+Read from `plugin.json` and the README when the submission is created, and not again.
+The plugin's **Listing** tab says so (read on 2026-12-12): its fields were read when
+the plugin was submitted, on 30 September 2026, and a later version does not update
+them. The two exceptions are the display name and the short description, which follow
+the version that is live.
+
+So check everything before submitting: display name, description, author, and the
+three links. A field added to `plugin.json` after the submission never reaches the
+listing. That is the state of this one: Documentation, Support and Privacy policy
+show "No value", although `plugin.json` has carried `documentationUrl`, `supportUrl`
+and `privacyPolicyUrl` since 13 October 2026.
+
+To change the display name or the short description later, edit the files and publish
+a new version. For any other field, publishing changes nothing: it has to be edited
+in the portal or asked of Anthropic, and which of the two works for the three links
+is not known yet.
 
 ### 1.4 Data handling
 

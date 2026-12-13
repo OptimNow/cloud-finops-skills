@@ -32,7 +32,11 @@ differ.
 
 Full annotated tree, every reference file, CI-gated: [`docs/STRUCTURE.md`](docs/STRUCTURE.md). Key places:
 
-- `plugins/cloud-finops/skills/cloud-finops/` - the skill: `SKILL.md`, `POWER.md`, `references/`, `playbooks/`
+- `plugins/cloud-finops/skills/cloud-finops/` - the skill: `SKILL.md`, `references/`, `playbooks/`. The plugin
+  folder is capped at 2,000,000 bytes: when `scripts/check-plugin-file-limits.sh` warns or fails, never raise
+  the cap, move a reference out (`docs/DESIGN.md`, "Claude directory listing")
+- `library/references/` - the references the plugin leaves out; the connector, the PyPI package and
+  `install.sh` serve both folders as one catalogue. `kiro/POWER.md` - the Kiro entry point
 - `plugins/cloud-finops/.claude-plugin/plugin.json` - the version holder (bumps with marketplace.json, pyproject, server.json x2)
 - `mcp_server/` - the `cloud-finops-mcp` PyPI package (seven tools); `Dockerfile` + `fly.toml`, at the repository root, for the hosted connector
 - `scripts/` - CI guards and generators; `.github/workflows/` - CI, the release chain (see "Releases and the hosted connector") and its manual paths

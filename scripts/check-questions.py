@@ -38,6 +38,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILL = REPO_ROOT / "plugins" / "cloud-finops" / "skills" / "cloud-finops"
+# The references the Claude plugin leaves out; same rules, same catalogue.
+LIBRARY = REPO_ROOT / "library" / "references"
 
 MIN_QUESTIONS, MAX_QUESTIONS = 4, 8
 ALLOWED_KEYS = {"q", "persona", "section", "also"}
@@ -111,9 +113,9 @@ def main() -> int:
     except ImportError:
         fail_run("PyYAML is required (pip install pyyaml).")
 
-    files = sorted((SKILL / "references").glob("*.md")) + sorted(
-        p for p in (SKILL / "playbooks").glob("*.md") if p.name != "README.md"
-    )
+    files = sorted(
+        [*(SKILL / "references").glob("*.md"), *LIBRARY.glob("*.md")], key=lambda p: p.name
+    ) + sorted(p for p in (SKILL / "playbooks").glob("*.md") if p.name != "README.md")
     names = {p.stem for p in files}
     errors: list[str] = []
     seen: dict[str, str] = {}

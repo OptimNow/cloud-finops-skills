@@ -49,6 +49,12 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 cd "$REPO_ROOT"
 
 REF_DIR="${BUSINESS_COVERAGE_REF_DIR:-plugins/cloud-finops/skills/cloud-finops/references}"
+# The references the Claude plugin leaves out (library/references) declare their
+# coverage like the others. A directory given through the variable is read alone.
+REF_DIRS=("$REF_DIR")
+if [[ -z "${BUSINESS_COVERAGE_REF_DIR:-}" ]]; then
+  REF_DIRS+=("library/references")
+fi
 TARGET="README.md"
 MODE="write"
 while [[ $# -gt 0 ]]; do
@@ -181,7 +187,8 @@ while IFS= read -r f; do
     fi
     SOURCES[$key]="${SOURCES[$key]:+${SOURCES[$key]}; }$fname ($depth)"
   done <<< "$tokens"
-done < <(find "$REF_DIR" -maxdepth 1 -name "*.md" -type f | LC_ALL=C sort)
+done < <(find "${REF_DIRS[@]}" -maxdepth 1 -name "*.md" -type f \
+           | awk -F/ '{ print $NF "\t" $0 }' | LC_ALL=C sort | cut -f2-)
 
 if [[ $ERRORS -gt 0 ]]; then
   echo "business-coverage: $ERRORS frontmatter error(s); nothing rendered." >&2

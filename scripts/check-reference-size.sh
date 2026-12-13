@@ -45,7 +45,10 @@ budgets = [
     # Entry-point skills beside cloud-finops: each file loads whole, like SKILL.md.
     ("entry-point skill", sorted(p for p in skill.parent.glob("*/*.md") if p.parent != skill),
      6_000, 8_000),
-    ("reference", sorted((skill / "references").glob("*.md")), 15_000, 30_000),
+    # Both folders: the plugin's own and library/references, which it leaves out.
+    ("reference",
+     sorted([*(skill / "references").glob("*.md"), *(root / "library/references").glob("*.md")]),
+     15_000, 30_000),
     ("playbook", sorted((skill / "playbooks").glob("*.md")), 15_000, 30_000),
 ]
 

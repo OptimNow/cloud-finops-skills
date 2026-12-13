@@ -97,8 +97,9 @@ aws cloudwatch get-metric-statistics \
 
 ## See also
 
-- `references/finops-aws-patterns-databases.md` - Database Savings Plans and the
-  database commitment decision tree, RDS commitment strategy and the
+- `references/finops-aws-commitments-databases.md` - Database Savings Plans and the
+  database commitment decision tree
+- `references/finops-aws-patterns-databases.md` - RDS cost management strategy and the
   enumerated RDS inefficiency patterns
 - `references/finops-aws.md` - Aurora vs RDS economics
 - `playbooks/aws-snapshot-sprawl.md` - related RDS snapshot sprawl

@@ -40,6 +40,9 @@ set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SKILL_DIR="$REPO_ROOT/plugins/cloud-finops/skills/cloud-finops"
+# The references the Claude plugin leaves out (its folder has a size ceiling).
+# They are part of the library, so they are inlined with the others.
+LIB_DIR="$REPO_ROOT/library/references"
 OUTPUT="$REPO_ROOT/llms-full.txt"
 
 SMOKE_MODE=0
@@ -128,7 +131,11 @@ emit_file() {
 
   printf '\n\n---\n\n'
   printf '## %s: %s\n\n' "$kind" "$base"
-  printf 'Source: plugins/cloud-finops/skills/cloud-finops/%s\n' "${path#"$SKILL_DIR"/}"
+  if [[ "$path" == "$LIB_DIR"/* ]]; then
+    printf 'Source: library/references/%s\n' "$base"
+  else
+    printf 'Source: plugins/cloud-finops/skills/cloud-finops/%s\n' "${path#"$SKILL_DIR"/}"
+  fi
   if [[ -n "$facets" ]]; then
     printf '%s\n' "$facets"
   fi
@@ -155,8 +162,8 @@ lives; this file inlines all of them, so an agent can ingest the whole library i
 a single fetch. Content is licensed CC BY-SA 4.0 by OptimNow (https://optimnow.io).
 
 GENERATED FILE - do not edit by hand. Produced by scripts/build-llms-full.sh from
-the files under plugins/cloud-finops/skills/cloud-finops/ at release time and attached to the GitHub
-Release. Edit the source files instead.
+the files under plugins/cloud-finops/skills/cloud-finops/ and library/references/ at release time
+and attached to the GitHub Release. Edit the source files instead.
 
 How to read it: an entry point first, then the long-form reference files (billing
 mechanics, commitment strategy, allocation methodology), then the named-pattern
@@ -180,7 +187,9 @@ HEADER
     maturity="$(frontmatter_value "$f" fcp_maturity_entry)"
     facets="FinOps Framework: domain ${domain:-unspecified}; capability ${capability:-unspecified}; phases ${phases:-unspecified}; maturity entry ${maturity:-unspecified}"
     emit_file "$f" "Reference" "$facets"
-  done < <(find "$SKILL_DIR/references" -name '*.md' -type f | LC_ALL=C sort)
+  # Both folders as one catalogue, in file-name order.
+  done < <(find "$SKILL_DIR/references" "$LIB_DIR" -maxdepth 1 -name '*.md' -type f \
+             | awk -F/ '{ print $NF "\t" $0 }' | LC_ALL=C sort | cut -f2-)
 
   local scope service category confidence
   while IFS= read -r f; do
@@ -197,8 +206,8 @@ HEADER
   printf '> *Cloud FinOps Skill by [OptimNow](https://optimnow.io) - licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).*\n'
 }
 
-if [[ ! -d "$SKILL_DIR/references" || ! -d "$SKILL_DIR/playbooks" ]]; then
-  echo "ERROR: expected content directories under $SKILL_DIR." >&2
+if [[ ! -d "$SKILL_DIR/references" || ! -d "$SKILL_DIR/playbooks" || ! -d "$LIB_DIR" ]]; then
+  echo "ERROR: expected content directories under $SKILL_DIR and at $LIB_DIR." >&2
   exit 1
 fi
 
@@ -218,7 +227,7 @@ if (( bytes < 200000 )); then
 fi
 
 files="$(grep -cE "^## (Entry point|Reference|Playbook): " "$TMP_OUT" || true)"
-refs="$(find "$SKILL_DIR/references" -maxdepth 1 -name '*.md' -type f | wc -l | tr -d '[:space:]')"
+refs="$(find "$SKILL_DIR/references" "$LIB_DIR" -maxdepth 1 -name '*.md' -type f | wc -l | tr -d '[:space:]')"
 pbs="$(find "$SKILL_DIR/playbooks" -maxdepth 1 -name '*.md' -type f -not -name 'README.md' | wc -l | tr -d '[:space:]')"
 expected=$(( 1 + refs + pbs ))
 if (( files != expected )); then

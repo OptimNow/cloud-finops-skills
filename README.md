@@ -14,10 +14,11 @@
 [![Claude connector: add the MCP server](https://img.shields.io/badge/Claude%20connector-Add%20the%20MCP%20server-D97757?style=for-the-badge&logo=claude&logoColor=white&labelColor=2C2C2C)](https://claude.ai/directory/optimnow-cloud-finops)
 
 Both are in the Claude directory. The **plugin** loads the FinOps library into
-Claude's context; the **connector** serves the same library as seven MCP tools that
+Claude's context; the **connector** serves the whole library as seven MCP tools that
 Claude calls when a question needs them. Using Claude, start with the plugin: with
-both installed, Claude answers from the plugin and leaves the connector unused. The
-connector suits other assistants and search by question. See
+both installed, Claude answers from the plugin, and the connector supplies the few
+guides the plugin does not bundle. The connector also suits other assistants and
+search by question. See
 [which to choose](docs/CONCEPTS.md#plugin-and-connector).
 
 Not using Claude? The same library works in ChatGPT, Gemini, Cursor, Copilot and other
@@ -45,9 +46,9 @@ Each question below is answered by a file that exists in this repository today.
 | Which of our Savings Plans and reservations expire in the next 90 days, and what should we decide before they do? | [aws-expiring-commitment-no-decision](plugins/cloud-finops/skills/cloud-finops/playbooks/aws-expiring-commitment-no-decision.md)<br>[azure-unused-reservation](plugins/cloud-finops/skills/cloud-finops/playbooks/azure-unused-reservation.md)<br>[finops-aws-commitments.md](plugins/cloud-finops/skills/cloud-finops/references/finops-aws-commitments.md) |
 | Which of our Azure Windows and SQL Server VMs pay for a licence we already own? | [azure-hybrid-benefit-unclaimed](plugins/cloud-finops/skills/cloud-finops/playbooks/azure-hybrid-benefit-unclaimed.md)<br>[finops-itam.md](plugins/cloud-finops/skills/cloud-finops/references/finops-itam.md) |
 | A third of our bill is unallocated. How do we reach a defensible allocation of shared costs? | [finops-allocation-showback.md](plugins/cloud-finops/skills/cloud-finops/references/finops-allocation-showback.md) |
-| We run half our workloads in our own data centres. How do we give app teams a monthly bill for on-prem capacity they will accept? | [finops-on-prem-hybrid.md](plugins/cloud-finops/skills/cloud-finops/references/finops-on-prem-hybrid.md) |
+| We run half our workloads in our own data centres. How do we give app teams a monthly bill for on-prem capacity they will accept? | [finops-on-prem-hybrid.md](library/references/finops-on-prem-hybrid.md) |
 | Who should own commitment purchases, and which meetings do we need to run the practice? | [finops-practice-operations.md](plugins/cloud-finops/skills/cloud-finops/references/finops-practice-operations.md) |
-| What changed in cloud and AI billing over the last month that I should know about? | [finops-whats-new.md](plugins/cloud-finops/skills/cloud-finops/references/finops-whats-new.md) |
+| What changed in cloud and AI billing over the last month that I should know about? | [finops-whats-new.md](library/references/finops-whats-new.md) |
 | We need to start reporting our cloud carbon emissions. Where do we begin? | [greenops-cloud-carbon.md](plugins/cloud-finops/skills/cloud-finops/references/greenops-cloud-carbon.md) |
 
 **Finance and procurement**
@@ -194,15 +195,17 @@ Fabric. SaaS covers SaaS applications, AI coding tools and licences.
 <details>
 <summary>Where each cell comes from</summary>
 
-All paths are under `plugins/cloud-finops/skills/cloud-finops/`.
+Paths are under `plugins/cloud-finops/skills/cloud-finops/`, except the pattern catalogues
+(`finops-*-patterns*.md`), `finops-oci.md` and `finops-on-prem-hybrid.md`, which are under
+`library/references/`.
 
 - **Understand and allocate the bill.** AWS: `references/finops-aws-billing.md`, `finops-allocation-showback.md`, `finops-focus.md`, `finops-tagging.md`. Azure: `finops-azure-billing.md`, `finops-focus.md`, `finops-tagging.md`. GCP: `finops-gcp.md` (cost data foundation), `finops-focus.md`, `finops-kubernetes.md`. OCI, partial: `finops-oci.md` (cost reports, cost-tracking tags), `finops-focus.md`. On-prem: `finops-on-prem-hybrid.md` (internal bill, usage ingestion). AI platforms: the "Cost visibility and allocation" sections of `finops-bedrock.md`, `finops-azure-openai.md`, `finops-vertexai.md`, `finops-anthropic.md`; `finops-for-ai.md`. Data platforms: `finops-databricks.md` (system tables, allocation), `finops-fabric.md` (shared-capacity allocation), `finops-snowflake.md` (query attribution). SaaS, partial: `finops-sam.md` (discovery), `finops-focus.md` (FOCUS for SaaS vendors), `finops-ai-dev-tools.md` (attribution patterns), `finops-github-copilot.md` (usage reports).
 - **Budget and forecast.** AWS and Azure: `finops-forecasting.md`, `finops-anomaly-management.md`, and the Budgets sections of `finops-aws-billing.md` and `finops-azure-billing.md`. GCP: `finops-gcp.md` (budgets, spend caps), `finops-anomaly-management.md`. OCI, partial: `finops-oci.md` (Budgets). On-prem, partial: `finops-on-prem-hybrid.md` (rate setting); capacity planning is on the roadmap. AI platforms: `finops-ai-value-management.md` (AI investment budgets, stage gates), `finops-forecasting.md` (AI forecast scenarios), `finops-anthropic.md` (spend limits). Data platforms, partial: budget controls in `finops-snowflake.md`, `finops-databricks.md`, `finops-fabric.md`. SaaS, partial: `finops-sam.md` (renewal calendar, metrics), `finops-ai-dev-tools.md` (spending caps), `finops-github-copilot.md` (what runs once the budget is spent).
-- **Commitments and discounts.** AWS: `finops-aws-commitments.md`, `finops-aws-patterns-databases.md` (database commitment tree), `playbooks/aws-expiring-commitment-no-decision.md`, `playbooks/aws-spot-candidate.md`. Azure: `finops-azure-commitments.md`, `finops-azure-commitments-sizing.md` (how much to commit), `finops-azure-commitments-data.md` (databases and storage), `playbooks/azure-unused-reservation.md`. GCP: `finops-gcp.md` (CUDs, BigQuery commitments), `finops-vertexai.md` (Flexible Savings Plans), `playbooks/gcp-cud-mismatch.md`. OCI, partial: `finops-oci.md` (Universal Credits). On-prem, partial: `finops-on-prem-hybrid.md` (hybrid platform terms: Outposts, Exadata Cloud@Customer). AI platforms: `finops-genai-capacity.md`, provisioned capacity in `finops-azure-openai.md`, `finops-bedrock.md`, `finops-vertexai.md`. Data platforms: `finops-databricks.md` (committed-use bands), `finops-snowflake.md` (capacity model), `finops-fabric.md` (reservation). SaaS, partial: `finops-ai-dev-tools.md` (plan tiers), `finops-sam.md` (multi-year agreements).
+- **Commitments and discounts.** AWS: `finops-aws-commitments.md`, `finops-aws-commitments-databases.md` (database commitment tree), `playbooks/aws-expiring-commitment-no-decision.md`, `playbooks/aws-spot-candidate.md`. Azure: `finops-azure-commitments.md`, `finops-azure-commitments-sizing.md` (how much to commit), `finops-azure-commitments-data.md` (databases and storage), `playbooks/azure-unused-reservation.md`. GCP: `finops-gcp.md` (CUDs, BigQuery commitments), `finops-vertexai.md` (Flexible Savings Plans), `playbooks/gcp-cud-mismatch.md`. OCI, partial: `finops-oci.md` (Universal Credits). On-prem, partial: `finops-on-prem-hybrid.md` (hybrid platform terms: Outposts, Exadata Cloud@Customer). AI platforms: `finops-genai-capacity.md`, provisioned capacity in `finops-azure-openai.md`, `finops-bedrock.md`, `finops-vertexai.md`. Data platforms: `finops-databricks.md` (committed-use bands), `finops-snowflake.md` (capacity model), `finops-fabric.md` (reservation). SaaS, partial: `finops-ai-dev-tools.md` (plan tiers), `finops-sam.md` (multi-year agreements).
 - **Contract negotiation and renewal.** AWS, Azure, GCP: `finops-cloud-contracts.md`, plus `finops-azure-billing.md` (EA-to-MCA). Data platforms, partial: the data platform section of `finops-cloud-contracts.md`, `finops-databricks.md`, `finops-snowflake.md`. SaaS, partial: `finops-sam.md` (renewal governance), `finops-itam.md` (pre-renewal checkpoint, joint negotiation). OCI, on-prem and AI platforms: no file. See "Contract negotiation and renewal" below.
 - **Reduce waste.** AWS: `finops-aws.md`, the 5 `finops-aws-patterns-*.md` files, 23 runbooks. Azure: `finops-azure.md`, `finops-azure-data.md`, `finops-azure-patterns.md`, 15 runbooks. GCP: `finops-gcp-patterns.md`, 7 runbooks. OCI, partial: `finops-oci.md` (6 patterns, no runbook). On-prem, partial: `finops-on-prem-hybrid.md` (idle capacity line, cost score). AI platforms: `finops-for-ai.md` (anti-patterns), `finops-genai-capacity.md` (provisioned-capacity waste), the optimisation sections of the 4 AI platform files, 2 cross-cloud runbooks. Data platforms: the pattern sections of `finops-databricks.md`, `finops-snowflake.md`, `finops-fabric.md`. SaaS: `finops-sam.md` (sprawl patterns), `finops-ai-dev-tools.md` (optimisation levers).
 - **AI and GenAI spend.** AWS: `finops-bedrock.md`, `finops-aws.md` (SageMaker), the GPU and SageMaker runbooks. Azure: `finops-azure-openai.md`. GCP: `finops-vertexai.md`. On-prem, partial: `finops-ai-self-hosted-vs-managed.md`. AI platforms: `finops-for-ai.md`, `finops-agentic.md`, `finops-ai-value-management.md`, `finops-genai-capacity.md`, `finops-anthropic.md`, `finops-open-weight-vendors.md`. Data platforms, partial: Cortex in `finops-snowflake.md`, model serving in `finops-databricks.md`. SaaS: `finops-ai-dev-tools.md`, `finops-github-copilot.md`, `playbooks/cross-cloud-coding-agent-token-waste.md`.
-- **Data platforms.** AWS, partial: `finops-databricks.md` on AWS, Redshift commitments in `finops-aws-patterns-databases.md`. Azure: `finops-fabric.md`, `finops-databricks.md`. GCP, partial: BigQuery in `finops-gcp.md`. Data platforms: `finops-databricks.md`, `finops-snowflake.md`, `finops-fabric.md`.
+- **Data platforms.** AWS, partial: `finops-databricks.md` on AWS, Redshift commitments in `finops-aws-commitments-databases.md`. Azure: `finops-fabric.md`, `finops-databricks.md`. GCP, partial: BigQuery in `finops-gcp.md`. Data platforms: `finops-databricks.md`, `finops-snowflake.md`, `finops-fabric.md`.
 - **SaaS and licences.** AWS, Azure, GCP, partial: marketplace channel governance in `finops-itam.md`, Marketplace private offers in `finops-cloud-contracts.md`, Azure Hybrid Benefit in `finops-azure-commitments.md`. On-prem, partial: VMware core licensing in `finops-on-prem-hybrid.md`, BYOL in `finops-itam.md`. AI platforms, partial: licensing in `finops-open-weight-vendors.md`. Data platforms, partial: Pro, PPU and F-SKU licences in `finops-fabric.md`. SaaS: `finops-sam.md`, `finops-itam.md`, `finops-ai-dev-tools.md`, `finops-github-copilot.md`.
 - **Carbon footprint.** AWS: `greenops-cloud-carbon.md` (Sustainability Console, Well-Architected pillar). Azure and GCP, partial: the same file, with the Azure and GCP depth pass on the roadmap; `finops-gcp.md` (Cloud Carbon Footprint).
 
@@ -286,7 +289,7 @@ Full options, troubleshooting, and the model-agnostic API loader: see
   to the right reference, the reference library and the runbooks. Installed in Claude,
   Kiro or through the installer for other tools, the guidance sits in the model's
   context before it answers. No code runs, no data leaves your machine.
-- **The MCP connector** serves the same library the other way round, as 7 read-only
+- **The MCP connector** serves the whole library the other way round, as 7 read-only
   tools the model calls when it decides to: list, search by FinOps capability or
   waste category or by a question in your own words, fetch one reference or runbook,
   and read the current figures of an OptimToken pricing guide. One click from its
@@ -295,6 +298,10 @@ Full options, troubleshooting, and the model-agnostic API loader: see
   OptimNow runs in Paris; see "Data handling" below.
 - **The plugin** in the Claude directory is the skill only. The connector is a
   [separate listing](https://claude.ai/directory/optimnow-cloud-finops), so that the same content is not loaded twice in one session.
+  The plugin is a bounded edition: to stay within the size the directory publishes, it leaves the
+  per-service pattern catalogues, the OCI and on-premises guides and the dated digest of provider
+  changes in [`library/references/`](library/references/). The connector serves them, and the skill
+  tells Claude to fetch them there.
 - **Live prices** come from [OptimToken](https://optimtoken.optimnow.io), queried at
   answer time, never copied into these files.
 
@@ -415,9 +422,9 @@ Registry and the hosted connector. Watch or star the
 repository to be notified, and read [CHANGELOG.md](./CHANGELOG.md) for what each
 version changes for you, in plain words. The provider changes verified over the last
 90 days, and those already scheduled, are in a dated digest:
-[finops-whats-new.md](plugins/cloud-finops/skills/cloud-finops/references/finops-whats-new.md)
+[finops-whats-new.md](library/references/finops-whats-new.md)
 for the scheduled changes and the current and previous month, and
-[finops-whats-new-earlier.md](plugins/cloud-finops/skills/cloud-finops/references/finops-whats-new-earlier.md)
+[finops-whats-new-earlier.md](library/references/finops-whats-new-earlier.md)
 for the months before. Ask "what changed in cloud billing last month?" and the answer
 comes from the first.
 

@@ -1,8 +1,9 @@
 # Repository structure
 
 Moved out of CLAUDE.md on 2026-11-10 (it had reached 355 lines). `scripts/check-docs-drift.sh`
-gates the `references/` block: a reference missing from the tree, or a tree entry with no file
-behind it, fails CI. Keep the tree glyphs and the indent under `└── references/` as they are.
+gates the two blocks that list references, the plugin's `references/` and `library/references/`:
+a reference missing from its block, or a tree entry with no file behind it, fails CI. Keep the
+tree glyphs and the indent under `└── references/` and `├── library/references/` as they are.
 
 ```
 cloud-finops-skills/
@@ -81,17 +82,45 @@ cloud-finops-skills/
 │                             (awesome-mcp-servers, awesome-agent-skills, ...):
 │                             verified facts, exact entry lines, PR bodies,
 │                             hand-fill form drafts and the spacing schedule
+├── kiro/POWER.md          <- Kiro IDE entry point. Same body as SKILL.md (CI-gated).
+│                             Outside the plugin folder since 2026-12-12: Claude
+│                             never reads it; install.sh puts it beside SKILL.md
+│                             for Kiro
+├── library/references/    <- The references the Claude plugin does not bundle, to
+│   │                         stay under the directory's size ceiling (see
+│   │                         docs/DESIGN.md, "Claude directory listing"). Part
+│   │                         of the library all the same: the hosted connector,
+│   │                         the PyPI package, llms-full.txt and install.sh
+│   │                         serve both folders as one catalogue
+│   ├── finops-aws-patterns.md          <- Index to the AWS pattern catalogue (split by
+│   │                                     service family on 2026-10-22)
+│   ├── finops-aws-patterns-compute.md  <- AWS compute patterns (EC2, Lambda, EKS, EMR)
+│   ├── finops-aws-patterns-storage.md  <- AWS storage patterns (S3, EBS, EFS, snapshots)
+│   ├── finops-aws-patterns-databases.md <- AWS database patterns, RDS strategy
+│   ├── finops-aws-patterns-networking.md <- AWS networking patterns (NAT, ELB, cross-AZ)
+│   ├── finops-aws-patterns-other.md    <- AWS logging, Config, CloudTrail, EDP, Marketplace
+│   ├── finops-azure-patterns.md        <- Azure enumerated pattern catalogue
+│   ├── finops-gcp-patterns.md          <- GCP enumerated pattern catalogue
+│   │                                     (split from the GCP guide 2026-11-27)
+│   ├── finops-oci.md                   <- OCI
+│   ├── finops-on-prem-hybrid.md        <- On-prem and hybrid: internal bill, hybrid platforms, exit fees
+│   ├── finops-whats-new.md             <- Rolling 90-day digest of verified provider changes: scheduled, this month and last (generated block)
+│   └── finops-whats-new-earlier.md     <- Earlier months of the same 90-day digest (generated block)
 ├── plugins/cloud-finops/  <- The Claude plugin folder: what the directory scans and
 │                             what `cloud-finops@optimnow` installs, and nothing else.
-│                             Holds .claude-plugin/plugin.json (the version holder),
-│                             README.md (the listing's description), LICENSE, the
-│                             listing icon (.claude-plugin/icon.svg, a text file)
-│                             and the skill below. Text files only: no raster
-│                             image, no script, no `${VAR}` next to a URL, no
-│                             download-and-execute
+│                             Holds .claude-plugin/plugin.json (the version holder,
+│                             which also names the licence), README.md (the
+│                             listing's description), the listing icon
+│                             (.claude-plugin/icon.svg, a text file) and the
+│                             skills below. Text files only: no raster image, no
+│                             script, no `${VAR}` next to a URL, no
+│                             download-and-execute. Capped at 2,000,000 bytes by
+│                             scripts/check-plugin-file-limits.sh
 ├── plugins/cloud-finops/skills/cloud-finops/   <- The skill (this is what gets installed)
 │   ├── SKILL.md           <- Entry point + domain router
-│   ├── POWER.md           <- Kiro IDE entry point
+│   ├── extended-library.md <- Generated: the references the plugin leaves out, how
+│   │                         to read one, and one line per catalogue pattern
+│   │                         (scripts/render-extended-library.py, CI-gated)
 │   └── references/        <- reference files, all with YAML FCP frontmatter
 │       ├── optimnow-methodology.md         <- OptimNow reasoning lens, 4 pillars
 │       ├── finops-framework.md             <- FinOps Foundation framework reference
@@ -109,14 +138,9 @@ cloud-finops-skills/
 │       ├── finops-aws-billing.md           <- AWS billing data, allocation, SCPs, Budgets,
 │       │                                     billing hierarchy, multi-org (split 2026-10-22)
 │       ├── finops-aws-commitments.md       <- AWS SPs / RIs / Spot, portfolio liquidity, EDP
-│       ├── finops-aws-patterns.md          <- Index to the AWS pattern catalogue (split by
-│       │                                     service family on 2026-10-22)
-│       ├── finops-aws-patterns-compute.md  <- AWS compute patterns (EC2, Lambda, EKS, EMR)
-│       ├── finops-aws-patterns-storage.md  <- AWS storage patterns (S3, EBS, EFS, snapshots)
-│       ├── finops-aws-patterns-databases.md <- AWS database patterns, RDS strategy,
-│       │                                     database commitment decision tree
-│       ├── finops-aws-patterns-networking.md <- AWS networking patterns (NAT, ELB, cross-AZ)
-│       ├── finops-aws-patterns-other.md    <- AWS logging, Config, CloudTrail, EDP, Marketplace
+│       ├── finops-aws-commitments-databases.md <- AWS database commitments: instruments,
+│       │                                     decision tree, layering (moved out of the
+│       │                                     AWS database pattern catalogue 2026-12-12)
 │       ├── finops-bedrock.md               <- AWS Bedrock
 │       ├── finops-azure.md                 <- Azure usage optimisation (rightsizing, AKS,
 │       │                                     Log Analytics, networking)
@@ -128,13 +152,9 @@ cloud-finops-skills/
 │       ├── finops-azure-commitments-sizing.md <- Azure commitment sizing, Advisor calibration
 │       ├── finops-azure-commitments-data.md <- Azure database and storage commitments
 │       │                                     (both split from finops-azure-commitments.md 2026-11-27)
-│       ├── finops-azure-patterns.md        <- Azure enumerated pattern catalogue
 │       ├── finops-azure-openai.md          <- Azure OpenAI / PTUs
 │       ├── finops-gcp.md                   <- GCP billing data, CUDs / SUDs, BigQuery commitments, carbon
-│       ├── finops-gcp-patterns.md          <- GCP enumerated pattern catalogue
-│       │                                     (split from finops-gcp.md 2026-11-27)
 │       ├── finops-vertexai.md              <- GCP Vertex AI
-│       ├── finops-oci.md                   <- OCI
 │       ├── finops-databricks.md            <- Databricks (DBCU, allocation)
 │       ├── finops-fabric.md                <- Microsoft Fabric (F-SKU, CU)
 │       ├── finops-snowflake.md             <- Snowflake
@@ -149,11 +169,8 @@ cloud-finops-skills/
 │       ├── finops-allocation-showback.md   <- Allocation methodology + showback
 │       ├── finops-chargeback.md            <- Chargeback + Finance/accounting prerequisites
 │       ├── finops-practice-operations.md   <- Practice operations: operating model, RACI, forums, ITFM
-│       ├── finops-whats-new.md             <- Rolling 90-day digest of verified provider changes: scheduled, this month and last (generated block)
-│       ├── finops-whats-new-earlier.md     <- Earlier months of the same 90-day digest (generated block)
 │       ├── finops-onboarding-workloads.md  <- Migration-time cost hygiene, M&A, divestiture
 │       ├── finops-kubernetes.md            <- K8s cross-cluster discipline (EKS/GKE/AKS)
-│       ├── finops-on-prem-hybrid.md        <- On-prem and hybrid: internal bill, hybrid platforms, exit fees
 │       ├── finops-focus.md                 <- FOCUS multi-cloud normalisation + ingestion
 │       └── finops-waste-detection-playbooks.md  <- Eight-category waste taxonomy + WasteLine
 ├── plugins/cloud-finops/skills/cloud-finops/playbooks/  <- named-pattern runbooks (`<scope>-<pattern>.md`,
@@ -204,7 +221,16 @@ cloud-finops-skills/
 │                             --check gated in CI), `build-llms-full.sh`
 │                             (inlines the whole library into llms-full.txt
 │                             at release time; --smoke gated in CI, the file
-│                             itself is not committed) plus the guards:
+│                             itself is not committed), `build-skill-zip.sh`
+│                             (the skill zip attached to each release: the
+│                             plugin's skill folder, library/references/ and
+│                             kiro/POWER.md, assembled by install.sh and
+│                             verified file by file; --check gated in CI),
+│                             `render-extended-library.py` (writes
+│                             extended-library.md beside SKILL.md from
+│                             library/references/, and fails on a catalogue
+│                             heading whose pattern count is wrong; --check
+│                             gated in CI) plus the guards:
 │                             check-artefact-size, check-chatgpt-instructions
 │                             (both ChatGPT builds under the ~8000-char
 │                             Instructions limit), check-docs-drift,
@@ -219,7 +245,9 @@ cloud-finops-skills/
 │                             no duplicate across files, every `section`
 │                             resolves; PyYAML, so after the install),
 │                             check-plugin-file-limits (no tracked non-image
-│                             file over 256 KiB, at most 480 files),
+│                             file over 256 KiB, at most 480 files, and the
+│                             plugin folder under 2,000,000 bytes in total:
+│                             fails above, warns above 1,900,000),
 │                             check-plugin-skill-only (no .mcp.json, no mcpServers),
 │                             check-plugin-content (the plugin folder holds
 │                             markdown and the licence only: no image, no
@@ -229,7 +257,8 @@ cloud-finops-skills/
 │                             warns at 15,000, or 6,000 for SKILL.md, fails
 │                             at 30,000 and 8,000),
 │                             check-skill-description, check-skill-power-parity
-│                             (the shared SKILL.md / POWER.md body cannot drift),
+│                             (the shared SKILL.md / kiro/POWER.md body cannot
+│                             drift),
 │                             check-detection-readonly.py (a playbook's Detection
 │                             block only reads), check-style (prose only:
 │                             no em dash, filler intensifier, corporate verb,
@@ -248,7 +277,7 @@ cloud-finops-skills/
 │                             (provider-changes.yaml into finops-whats-new.md
 │                             and finops-whats-new-earlier.md;
 │                             --check) and check-marketplace-version
-│                             - all twenty-seven run by the `CI` workflow, and
+│                             - all twenty-nine run by the `CI` workflow, and
 │                             check-marketplace-version additionally has its
 │                             own path-filtered `marketplace-version-check`
 │                             workflow. check-doc-follows-change runs in its

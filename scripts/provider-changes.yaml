@@ -2,7 +2,7 @@
 #
 # One entry per provider or vendor change the library applied after reading it on
 # the provider's own page. scripts/render-whats-new.py validates this file and
-# rewrites the tables of references/finops-whats-new.md from it; CI runs its --check.
+# rewrites the tables of library/references/finops-whats-new.md from it; CI runs its --check.
 #
 #   as_of     the date this list was last reconciled with the weekly scan's verified
 #             items. It is the freshness the reader is told, so move it only when a
@@ -888,7 +888,7 @@ entries:
     provider: "AWS"
     service: "RDS and Aurora"
     change: "Aurora and RDS DB instances can reserve capacity per Availability Zone. A reservation bills at the On-Demand rate while active, with or without a DB instance in it. Reserved DB Instances and Database Savings Plans discount an instance running in it; AWS does not document them for unused capacity."
-    file: "finops-aws-patterns-databases"
+    file: "finops-aws-commitments-databases"
     section: "Database commitment discount decision tree"
     source: "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/capacity-reservations.pricing-billing.html"
   - date: "2026-10-21"

@@ -76,6 +76,14 @@ jobs:
       - name: SKILL.md and POWER.md have not drifted
         run: bash scripts/check-skill-power-parity.sh
 
+      # extended-library.md, beside SKILL.md, is the plugin's index of the
+      # references it does not bundle, with one line per catalogue pattern. It is
+      # generated from library/references/, so a reference that moves there, or a
+      # pattern added to a catalogue, fails this step until it is rendered again.
+      # The script also fails on a catalogue heading whose count is wrong.
+      - name: Extended library index is in sync (--check)
+        run: python3 scripts/render-extended-library.py --check
+
       # The skill lets a model run a playbook's Detection step through an account
       # connector the user enabled, and never a Fix step. That holds only if no
       # Detection block changes anything: a closed list of CLI read verbs, SELECT-only
@@ -85,6 +93,13 @@ jobs:
 
       - name: Installer artefacts within the size ceiling
         run: bash scripts/check-artefact-size.sh
+
+      # The release workflows attach a skill zip built by this script. The
+      # plugin's skill folder no longer holds the whole library (the references
+      # it leaves out are in library/references/), so the zip is assembled, and
+      # this step proves on every pull request that nothing is missing from it.
+      - name: Release skill zip holds the whole library (--check)
+        run: bash scripts/build-skill-zip.sh --check
 
       # Each routed question loads one whole reference or playbook, so a file
       # that keeps absorbing additions makes every answer routed to it dearer.
@@ -103,9 +118,10 @@ jobs:
       # The plugin folder is plugins/cloud-finops/ (since 2026-10-01), and every
       # file under it is part of the Claude directory listing. Two holds to keep
       # off: a non-image, non-font file over 256 KiB, or more than 512 files
-      # (ceiling 480 here). The step also reports the folder's total size
-      # against the 2 MiB policy-review budget inferred on 2026-11-19, as a
-      # warning only (see the script header).
+      # (ceiling 480 here). Since 2026-12-12 the step also fails when the
+      # folder passes 2,000,000 bytes in total, and warns above 1,900,000: the
+      # directory stopped publishing versions once the folder passed about
+      # 2 MiB (see the script header).
       - name: Plugin folder within the Claude directory file limits
         run: bash scripts/check-plugin-file-limits.sh
 

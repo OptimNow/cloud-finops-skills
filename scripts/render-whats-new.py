@@ -37,8 +37,12 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILL = REPO_ROOT / "plugins" / "cloud-finops" / "skills" / "cloud-finops"
 DATA = REPO_ROOT / "scripts" / "provider-changes.yaml"
-DIGEST = SKILL / "references" / "finops-whats-new.md"
-EARLIER = SKILL / "references" / "finops-whats-new-earlier.md"
+# The references the Claude plugin leaves out (its folder has a size ceiling).
+# The two digest files live there since 2026-12: they grow every week, and the
+# hosted connector serves them fresher than an installed plugin could.
+LIBRARY = REPO_ROOT / "library" / "references"
+DIGEST = LIBRARY / "finops-whats-new.md"
+EARLIER = LIBRARY / "finops-whats-new-earlier.md"
 START = "<!-- whats-new:start -->"
 END = "<!-- whats-new:end -->"
 WINDOW_DAYS = 90
@@ -168,8 +172,8 @@ def load() -> tuple[dt.date, list[dict]]:
         fail_run("as_of must be a full date, YYYY-MM-DD")
 
     known: dict[str, Path] = {}
-    for kind in ("references", "playbooks"):
-        for path in (SKILL / kind).glob("*.md"):
+    for folder in (SKILL / "references", LIBRARY, SKILL / "playbooks"):
+        for path in folder.glob("*.md"):
             if path.name != "README.md":
                 known[path.stem] = path
     headings: dict[str, list[str]] = {}

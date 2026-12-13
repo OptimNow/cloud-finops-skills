@@ -20,16 +20,13 @@ jobs:
           VERSION="${GITHUB_REF_NAME}"
           ZIP_NAME="cloud-finops-${VERSION}.zip"
           cd "${GITHUB_WORKSPACE}"
-          # Exclude local-only directories that may exist in worktrees
-          # (e.g. .claude/settings.local.json from Claude Code worktrees).
-          # cd into the plugin's skills/ so the zip root contains
-          # `cloud-finops/...` rather than the repository path. Backward-compatible
-          # with the Claude.ai / Claude Desktop upload path (Settings -> Skills ->
-          # Upload) and unchanged by the 2026-10-01 move to plugins/cloud-finops/.
-          (cd plugins/cloud-finops/skills && zip -r "../../../${ZIP_NAME}" cloud-finops \
-            -x 'cloud-finops/.claude/*' \
-            -x 'cloud-finops/**/.backups/*' \
-            -x 'cloud-finops/.git/*')
+          # The zip root is `cloud-finops/...`, as the Claude.ai / Claude Desktop
+          # upload path expects (Settings -> Skills -> Upload), and it holds the
+          # whole library: the plugin's skill folder, the references the plugin
+          # leaves out (library/references/) and kiro/POWER.md. The script
+          # excludes local-only directories (.claude, .backups, .git) and fails
+          # if a file is missing; CI runs its --check on every pull request.
+          bash scripts/build-skill-zip.sh "${ZIP_NAME}"
           ls -lh "${ZIP_NAME}"
           unzip -l "${ZIP_NAME}" | head -5  # log the first few entries to verify forward-slash paths
           echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"

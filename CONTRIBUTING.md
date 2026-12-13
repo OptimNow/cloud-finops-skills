@@ -78,12 +78,14 @@ cloud-finops-skills/
 ├── .claude-plugin/              <- marketplace.json, behind `cloud-finops@optimnow`
 ├── skills/cloud-finops/         <- Stub pointing to the plugin folder (old path)
 ├── mcp_server/                  <- cloud-finops-mcp PyPI package
+├── library/references/          <- References the Claude plugin leaves out (it is capped
+│                                   in size); served like the others everywhere else
+├── kiro/POWER.md                <- Kiro IDE entry point (same body as SKILL.md)
 └── plugins/cloud-finops/        <- The Claude plugin: only what a user installs
     ├── .claude-plugin/          <- plugin.json + icon.svg
-    ├── README.md / LICENSE
-    └── skills/cloud-finops/     <- The skill - install this folder
+    ├── README.md
+    └── skills/cloud-finops/     <- The skill (install.sh adds the two folders above)
         ├── SKILL.md             <- Entry point + per-file routing catalogue
-        ├── POWER.md             <- Kiro IDE entry point (same references)
         ├── references/          <- The reference library, one file per domain
         └── playbooks/           <- Named-pattern runbooks (~3-8 KB each) + catalogue
 ```

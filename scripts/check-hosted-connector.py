@@ -7,7 +7,8 @@ script is pointed at:
   1. ``initialize``: ``serverInfo.version`` equals ``version`` in
      ``plugins/cloud-finops/.claude-plugin/plugin.json``.
   2. ``list_references``: ``total`` and the names equal the ``.md`` files under
-     ``references/``.
+     the plugin's ``references/`` and under ``library/references/``, the
+     references the plugin does not bundle but the server does.
   3. ``list_playbooks``: ``total`` and the names equal the ``.md`` files under
      ``playbooks/`` (``README.md`` left out, as in the bundle).
 
@@ -53,6 +54,10 @@ from pathlib import Path
 DEFAULT_URL = "https://mcp.optimnow.io/mcp"
 PLUGIN_JSON = Path("plugins/cloud-finops/.claude-plugin/plugin.json")
 REFERENCES_DIR = Path("plugins/cloud-finops/skills/cloud-finops/references")
+# The references the Claude plugin leaves out to stay under the directory's size
+# ceiling. The server bundles them with the others (sync_references.py), so they
+# count here. Optional on purpose: a tag from before 2026-12 has no such folder.
+LIBRARY_REFERENCES_DIR = Path("library/references")
 PLAYBOOKS_DIR = Path("plugins/cloud-finops/skills/cloud-finops/playbooks")
 # Same exclusion as mcp_server/scripts/sync_references.py: the playbooks README
 # documents the format for contributors and is not bundled.
@@ -118,12 +123,19 @@ def _declared_name(path: Path) -> str:
     return path.stem
 
 
-def _names_in(directory: Path, *, skip: frozenset[str] = frozenset()) -> Listing:
+def _names_in(
+    directory: Path,
+    *,
+    skip: frozenset[str] = frozenset(),
+    also: tuple[Path, ...] = (),
+) -> Listing:
+    """The names declared in ``directory`` and in each folder of ``also`` that exists."""
     if not directory.is_dir():
         raise CheckoutError(f"{directory} is not a directory")
     names = frozenset(
         _declared_name(path)
-        for path in directory.glob("*.md")
+        for folder in (directory, *(extra for extra in also if extra.is_dir()))
+        for path in folder.glob("*.md")
         # sync_references.py does not bundle symlinks either.
         if path.name not in skip and not path.is_symlink()
     )
@@ -139,7 +151,7 @@ def expected_from_checkout(root: Path) -> Catalogue:
         raise CheckoutError(f"cannot read a version from {plugin_json}: {exc}") from exc
     return Catalogue(
         version=str(version),
-        references=_names_in(root / REFERENCES_DIR),
+        references=_names_in(root / REFERENCES_DIR, also=(root / LIBRARY_REFERENCES_DIR,)),
         playbooks=_names_in(root / PLAYBOOKS_DIR, skip=PLAYBOOKS_SKIP),
     )
 
