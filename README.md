@@ -31,6 +31,20 @@ ChatGPT, Gemini, Cursor and any MCP-compatible tool. Open source, written by
 [OptimNow](https://www.optimnow.io/?utm_source=github&utm_medium=readme&utm_campaign=cloud-finops)
 from enterprise FinOps delivery, and aligned with the FinOps Foundation framework.
 
+## Start here
+
+Once the plugin or the connector is added, paste one of these as it is:
+
+- *"Our cloud bill grew faster than revenue this year. Which three decisions should I
+  ask my team to bring me?"*
+- *"Half of our spend has no owner tag. How do we reach an allocation finance will
+  accept before the next budget cycle?"*
+- *"Our Kubernetes clusters use a third of the CPU they request. Where do I start to
+  bring the bill down without risk to production?"*
+
+The first is for an executive, the second for a FinOps practitioner, the third for an
+engineer. More questions, by role, follow below.
+
 ---
 
 ## What you can ask, by role

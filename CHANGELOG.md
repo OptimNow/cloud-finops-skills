@@ -40,6 +40,9 @@ yet tagged.
   zip or the installer.** They serve the whole library, both folders as one catalogue,
   and `install.sh` assembles it before it copies: every target receives the files it
   received before, plus the new guide below.
+- **The repository's front page opens with three questions to paste as they are,**
+  one for an executive, one for a FinOps practitioner, one for an engineer, before the
+  table of questions by role. They are the three of the plugin's own README.
 - **The plugin folder no longer carries a copy of the licence text or `POWER.md`.** The
   licence is named in `plugin.json` and its text is `LICENSE.md` at the repository
   root. `POWER.md` moved to `kiro/`, and the installer puts it back beside `SKILL.md`
