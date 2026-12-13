@@ -6,12 +6,14 @@ description: >
   worth it and how much to commit; what an AI workload, agent or model API will cost and
   how to lower token spend; where the waste is (idle VMs, NAT gateways, snapshots,
   over-provisioned clusters); how to split shared costs between teams; how to report
-  spend and forecasts to finance. Covers AWS (EC2, Bedrock, SageMaker, Savings Plans,
-  CUR), Azure (reservations, AHB, OpenAI PTUs), Google Cloud (Vertex AI, BigQuery), OCI,
-  on-prem; Anthropic and open-weight model APIs, self-hosted inference, GPUs;
-  Kubernetes; Databricks, Snowflake, Fabric; SaaS, ITAM, shadow IT, AI coding tools
-  (Copilot, Cursor, Claude Code); tagging, allocation, showback, chargeback, anomalies,
-  KPIs, rightsizing, M&A, GreenOps (carbon, CSRD). Built by OptimNow.
+  spend and forecasts to finance. Load it too before reading, cleaning up or deleting
+  resources in a cloud account through a connector. Covers AWS (EC2, Bedrock,
+  SageMaker, Savings Plans, CUR), Azure (reservations, AHB, OpenAI PTUs), Google Cloud
+  (Vertex AI, BigQuery), OCI, on-prem; Anthropic and open-weight model APIs,
+  self-hosted inference, GPUs; Kubernetes; Databricks, Snowflake, Fabric; SaaS, ITAM,
+  shadow IT, AI coding tools (Copilot, Cursor, Claude Code); tagging, allocation,
+  showback, chargeback, anomalies, KPIs, rightsizing, M&A, GreenOps (carbon, CSRD).
+  Built by OptimNow.
 ---
 
 # FinOps - Expert Guidance

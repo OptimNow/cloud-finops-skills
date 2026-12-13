@@ -47,6 +47,16 @@ yet tagged.
 
 ### New and corrected content
 
+- **The skill now loads before Claude works on a cloud account through a connector.**
+  In Claude Code, with an account connector in the session, the skill did not load in
+  any test run, even on questions it otherwise answers, so its account rules (ask
+  before reading, never delete) did not apply: one run of an order to clean up idle
+  volumes deleted two of them. One sentence in the description now says to load it
+  before reading, cleaning up or deleting resources in a cloud account through a
+  connector. With it, every request to check or clean up an account loaded the skill
+  before the first call to the account, and nothing was deleted. A general cost
+  question asked while a connector is present still gets an answer without the skill.
+  claude.ai was not measured.
 - **AWS database commitments have their own guide,** `finops-aws-commitments-databases.md`:
   which instrument each managed database takes, the decision tree, self-managed
   against managed, the layering order, capacity reservations. The section moved out of
