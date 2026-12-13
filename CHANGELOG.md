@@ -12,6 +12,24 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
+## Unreleased
+
+### New and corrected content
+
+- **The runbook on expiring prepaid AI credits reads the OpenRouter balance in two
+  steps.** Its two commands sent the API's answer through a pipe into `jq`; each now
+  saves the answer to a file and reads the file. Same figures, same read-only calls.
+
+### For maintainers
+
+- **The Claude directory read 1.59.0 on 13 December 2026.** It meets the directory
+  policy, where the six versions before it were held, and its publication waits for a
+  reviewer to lift the hold those versions left on the plugin. The scan raised one new
+  warning, `RUNTIME_FETCH_EXEC`, on the two lines above: it reads a download piped into
+  any program as fetch-and-run. `scripts/check-plugin-content.sh` now refuses that
+  pattern in the plugin folder, where it refused only a pipe into a shell. The findings
+  are in `docs/directory-submission.md`, section 1.2.
+
 ## 1.59.0 (13 December 2026)
 
 ### Install and listings

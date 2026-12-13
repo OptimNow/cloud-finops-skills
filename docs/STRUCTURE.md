@@ -251,8 +251,8 @@ cloud-finops-skills/
 │                             check-plugin-skill-only (no .mcp.json, no mcpServers),
 │                             check-plugin-content (the plugin folder holds
 │                             markdown and the licence only: no image, no
-│                             `$VAR` beside a URL, no curl-pipe-to-shell, no
-│                             package launcher),
+│                             `$VAR` beside a URL, no download piped into
+│                             another program, no package launcher),
 │                             check-reference-size (token budget per file:
 │                             warns at 15,000, or 6,000 for SKILL.md, fails
 │                             at 30,000 and 8,000),
