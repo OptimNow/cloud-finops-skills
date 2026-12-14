@@ -27,7 +27,7 @@ questions:
 # FOCUS: multi-cloud cost data normalisation and ingestion
 
 > What the FinOps Open Cost and Usage Specification (FOCUS) normalises and what it
-> does not, the version ladder from 1.0 to 1.4, how AWS, Azure and GCP exports still
+> does not, the version ladder from 1.0 to 1.5 (AI model billing, requester attribution), how AWS, Azure and GCP exports still
 > diverge under the same version label (tags, precision, column sets, invoice
 > timing), a pull-based ingestion architecture with workload identity federation,
 > month-end finalisation and reconciliation, the parallel-run migration pattern, the
@@ -107,26 +107,19 @@ claim.
 | **1.1** | 7 November 2024 | `ServiceSubcategory`, `CommitmentDiscountQuantity` and `CommitmentDiscountUnit`, `CapacityReservationId` and `CapacityReservationStatus`, `SkuMeter`, `SkuPriceDetails`, and a `ProviderVersion` metadata property so a dataset states which spec version it targets. |
 | **1.2** | 29 May 2025 | `InvoiceId` promoted from `x_InvoiceId`, `PricingCurrency` promoted from `x_PricingCurrency`, multi-currency and virtual-currency columns, unit-cost metrics, and a schema wide enough to carry SaaS and PaaS billing next to cloud. The version AWS and Azure target today and the first with a real reconciliation key. |
 | **1.3** | 5 December 2025 | A separate Contract Commitment dataset, split cost allocation columns, Service Provider and Host Provider columns (the Provider and Publisher columns are deprecated and scheduled for removal from 1.4), and **recency metadata**: providers timestamp a dataset and flag whether a period is final or still subject to revision. |
-| **1.4** | 4 June 2026 | Two datasets for reconciliation (**Invoice Detail**, recording charges as they appear on the issued invoice, and **Billing Period**, with issuer-set period boundaries and status), an Invoice Reconciliation feature that joins Invoice Detail to cost and usage on `InvoiceId`, a rounding-variance tolerance for high-precision cost data against two-decimal invoice totals, three named **correction-handling** styles (Replacement, Delta, Ledger) that a generator must document, and a Dataset Completeness attribute requiring native columns to be carried as `x_` columns rather than silently dropped. In all, the release adds 2 datasets, 47 column definitions across datasets (32 column names new to the specification; the rest, such as `BilledCost` and `InvoiceId`, recur in the new datasets) and 6 attributes (retiring 3), removes the deprecated `ProviderName` and `PublisherName`, and grows Contract Commitment from 13 to 30 columns. It also **redefines `BilledCost` and `EffectiveCost` under the same names**: `BilledCost` is the amount as invoiced by `InvoiceIssuerName`, 0 for fully covered charges and for entities not responsible for invoicing, and must match an issued invoice per `InvoiceId` and `InvoiceIssuerName` within the rounding-variance tolerance (1.3 zeroed it only for third-party-paid charges such as marketplace and required an exact match); `EffectiveCost` is 0 for a covering purchase even when the covered charges sit in another dataset instance or `ServiceProviderName`, and 0 for entities that do not originate the data. `InvoiceId` moved from Recommended to Conditional. |
-
+| **1.4** | 4 June 2026 | Two datasets for reconciliation (**Invoice Detail**, recording charges as they appear on the issued invoice, and **Billing Period**, with issuer-set period boundaries and status), an Invoice Reconciliation feature that joins Invoice Detail to cost and usage on `InvoiceId`, a rounding-variance tolerance for high-precision cost data against two-decimal invoice totals, three named **correction-handling** styles (Replacement, Delta, Ledger) that a generator must document, and a Dataset Completeness attribute requiring native columns to be carried as `x_` columns rather than silently dropped. It removes the deprecated `ProviderName` and `PublisherName` and grows Contract Commitment from 13 to 30 columns. It also **redefines `BilledCost` and `EffectiveCost` under the same names**: `BilledCost` is the amount as invoiced by `InvoiceIssuerName`, 0 for fully covered charges and for entities not responsible for invoicing, and must match an issued invoice per `InvoiceId` and `InvoiceIssuerName` within the rounding-variance tolerance (1.3 zeroed it only for third-party-paid charges such as marketplace and required an exact match); `EffectiveCost` is 0 for a covering purchase even when the covered charges sit in another dataset instance or `ServiceProviderName`, and 0 for entities that do not originate the data. `InvoiceId` moved from Recommended to Conditional. |
 | **1.5** | 3 December 2026 (announced 10 December) | **AI model billing**: four model-identity properties in `SkuPriceDetails` (`ModelDeveloper`, `ModelFamily`, `ModelId`, `ModelVersion`) and two token properties, `TokenCacheAction` (Uncached, Read, Write, Other) and `TokenDirection` (Input, Output). A generator should include them where they apply to the SKU price, so a conformant 1.5 dataset can still omit them, and `TokenDirection` is left out on a meter that counts input and output together. Unit Format adds count units (Characters, Images, Messages, Pages). **Requester attribution**: three Conditional cost and usage columns, `PrincipalId` (the user or service account granted access), `CredentialId` (the credential presented, such as an API key or session, never the secret itself) and `RequesterDetails` (their published attributes). `AllocatedServiceName` (Conditional) names the service receiving a generator-calculated split allocation. A **SKU Price** dataset (23 columns) carries a provider's prices apart from consumption (unit price and type, quantity tiers with one `SkuPriceId` per tier, effective dates, eligibility), linked to cost rows through `SkuPriceId`. It is a **preview**: optional, not evaluated for conformance, and free to change in 1.6 without a deprecation notice; so are the two new features built on it, Catalog Discovery and Price Estimation, and Rate Optimization and Contract Evaluation. No column is removed or renamed, but six refinements change query results: list and contracted prices separate negotiated terms from commitment programs, consumption currency (platform credits) replaces virtual currency, SKU identifiers are consistent within a `ServiceProviderName`, `ContractedUnitPrice` appears only where the provider prices by unit, commitment duration uses the largest whole unit ("1 Year", not "12 Months"), and `ServiceSubcategory` gains "Bare Metal" under Compute. No Recommendation dataset. |
 
-Sources: FOCUS 1.3 announcement
-(<https://www.finops.org/insights/introducing-focus-1-3/>), FOCUS 1.5 specification
-(<https://focus.finops.org/docs/specification/v1-5/>, its
-[SKU Price Details](https://focus.finops.org/docs/specification/v1-5/columns/cost-and-usage/sku-price-details/)
-and [AI Model Billing](https://focus.finops.org/docs/specification/v1-5/features/ai-model-billing/)
-pages, read 12 December 2026, and the Principal ID, Credential ID, Requester Details,
-Allocated Service Name and SKU Price pages, read 14 December 2026; the 1.5 changelog page
-says no changelog is available), FOCUS 1.5 announcement
-(<https://www.finops.org/insights/introducing-focus-1-5/>, 10 December 2026, read 14
-December 2026), FOCUS 1.4 announcement
-(<https://www.finops.org/insights/introducing-focus-1-4/>), FOCUS 1.4 changelog and the
-1.3 and 1.4 BilledCost and EffectiveCost pages
-(<https://focus.finops.org/docs/specification/v1-4/changelog/>, read 31 October 2026), Dataset Completeness
-attribute (<https://focus.finops.org/docs/specification/v1-4/attributes/dataset-completeness>).
+Sources: FOCUS 1.3 announcement (<https://www.finops.org/insights/introducing-focus-1-3/>);
+FOCUS 1.4 announcement (<https://www.finops.org/insights/introducing-focus-1-4/>), changelog
+and BilledCost, EffectiveCost and Dataset Completeness pages
+(<https://focus.finops.org/docs/specification/v1-4/changelog/>, read 31 October 2026);
+FOCUS 1.5 announcement (<https://www.finops.org/insights/introducing-focus-1-5/>, 10 December
+2026) and specification (<https://focus.finops.org/docs/specification/v1-5/>: SKU Price Details,
+AI Model Billing, Principal ID, Credential ID, Requester Details, Allocated Service Name and
+SKU Price pages, read 12 and 14 December 2026; the 1.5 changelog page says none is available).
 
-**Two rules that follow from the ladder:**
+**Rules that follow from the ladder:**
 
 - **Pin one version for the normalised table and coerce every provider to it.** Do not
   let the table be the union of whatever each provider ships. As of December 2026, 1.2 is
@@ -159,8 +152,9 @@ attribute (<https://focus.finops.org/docs/specification/v1-4/attributes/dataset-
 
 ## Per-provider export status
 
-As of October 2026. Verify against the linked page before relying on any row; this
-table is the most volatile content in the file.
+Read between October and December 2026 (dates in the rows and the sources). Verify
+against the linked page before relying on any row: this table is the most volatile
+content in the file.
 
 | | AWS | Azure | GCP | OCI |
 |---|---|---|---|---|
@@ -176,7 +170,7 @@ Three things to take from the table:
 
 - **Parquet is available everywhere a file is involved.** Choose it. It carries column
   types, which is most of what the ETL would otherwise have to infer from CSV headers,
-  and it is a tenth of the size of gzipped CSV for billing data.
+  and it is columnar, so queries read only the columns they need.
 - **Align the cadence to daily on day one.** AWS can produce hourly rows and GCP can be
   queried at any interval; a first pipeline that runs daily on all three providers is
   simpler to reconcile than one with three cadences. Move AWS to hourly only when a
@@ -225,7 +219,7 @@ otherwise.
 | **GCP** | `x_Tags`: a repeated record (array of structs) with `Key`, `Value`, `x_Inherited` (boolean) and `x_Namespace` (string) | `UNNEST` in BigQuery or explode in the ETL. GCP is the only one of the three that tells you whether a tag was inherited, which is worth preserving as a column |
 
 Target shape for the normalised table: one long table of `(row_id, tag_key, tag_value,
-inherited)` next to the wide cost table, plus the five or six mandatory allocation keys
+inherited)` next to the wide cost table, plus the mandatory allocation keys
 (`cost_centre`, `application`, `owner`, `environment`) pivoted into wide columns for
 query convenience. Normalise key case at load. A `CostCenter` on Azure and a
 `cost_center` on AWS must land as one key, which is a tagging-governance problem first
@@ -778,22 +772,10 @@ cannot:
 
 ## Further reading
 
+- Provider schema pages: the "Primary source" row of the export status table.
 - FOCUS specification and version documentation: <https://focus.finops.org/>
-- FOCUS 1.3 announcement (contract commitments, split allocation, recency metadata):
-  <https://www.finops.org/insights/introducing-focus-1-3/>
-- FOCUS 1.4 announcement (Invoice Detail, Billing Period, correction handling, dataset
-  completeness): <https://www.finops.org/insights/introducing-focus-1-4/>
-- AWS Data Exports FOCUS 1.2 table dictionary:
-  <https://docs.aws.amazon.com/cur/latest/userguide/table-dictionary-focus-1-2-aws.html>
-  and the GA announcement:
+- AWS Data Exports FOCUS 1.2 GA announcement:
   <https://aws.amazon.com/blogs/aws-cloud-financial-management/data-exports-for-focus-1-2-is-now-generally-available>
-- Azure FOCUS cost and usage details schema (1.0, 1.0r2, 1.2 preview, with the full
-  `x_` column list):
-  <https://learn.microsoft.com/en-us/azure/cost-management-billing/dataset-schema/cost-usage-details-focus>
-- GCP FOCUS export structure:
-  <https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables/focus-export>
-  and the FOCUS project's Google Cloud data-generator page (version support and the
-  conformance report): <https://focus.finops.org/docs/implementation/data-generators/google-cloud/>
 - First-hand adoption accounts cited above, all from October 2024 or later: the FinOps
   Foundation's practitioner adoption page, which links the STMicroelectronics, European
   Parliament, GitLab, Zoom, UnitedHealth Group and Heineken talks
