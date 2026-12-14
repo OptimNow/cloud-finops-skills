@@ -427,7 +427,14 @@ outcome.
   Some proportion of AI output still needs a human to check it, and that review has a
   cost per unit. The saving is the displaced human cost *net of* residual review cost.
   Quoting the deflection rate alone overstates the case, and the error grows as review
-  rates rise on harder work.
+  rates rise on harder work. Price the displaced work at the marginal cost of the
+  process as it runs today, which may already be optimised or offshored, not at a fully
+  loaded salary: the Tokenomics Foundation's value classification converts hours at
+  loaded cost, an upper bound for a mature process. And expect human throughput metrics
+  to worsen once agents take the easy cases, because the work left is harder: compare
+  cost per resolved event across the whole system, not human productivity before and
+  after (Tokenomics Foundation value working group discussion, August 2026, Tokenomics
+  Brief, <https://www.youtube.com/watch?v=zA-raSjCwMY>).
 - **Revenue uplift, absolute versus relative.** A conversion rate moving from 3.0% to
   3.2% is an absolute uplift of 0.2 percentage points, not a relative uplift of 6.67%.
   The formulas take percentage points. Entering the relative figure inflates the value by
@@ -444,7 +451,9 @@ outcome.
 ### Labour claims carry three different baselines
 
 Cost displacement is the method most business cases reach for, and "labour saved" is
-where they blur. The Tokenomics Foundation's value working group (draft, September 2026)
+where they blur. The Tokenomics Foundation's value working group (*Classifying and
+Measuring Realized Value from AI*, Release Candidate 3, 9 December 2026,
+<https://www.tokeneconomics.com/ai-value-classification/>)
 splits it into three claims that each need their own baseline. The split is worth
 adopting because a case that blends them cannot be audited:
 

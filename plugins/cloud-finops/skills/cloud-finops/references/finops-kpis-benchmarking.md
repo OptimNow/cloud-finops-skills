@@ -274,8 +274,8 @@ cost (owned hardware, a reserved F-SKU, a committed GPU block) has a unit cost
 that falls as utilisation rises, because the denominator grows against a fixed
 numerator, while usage-priced cloud has a roughly flat unit cost, so the
 crossover is a function of achieved utilisation, and the idle-capacity line the
-data-centre rate-card method requires (`finops-focus.md`, "Beyond the three
-clouds") is what keeps the comparison honest. Sony Interactive Entertainment's
+data-centre rate-card method requires (`finops-on-prem-hybrid.md`, "Setting the
+rate: the rate card") is what keeps the comparison honest. Sony Interactive Entertainment's
 PlayStation Network team is the worked illustration: after moving the baseline
 of a voice-chat service on-premises and keeping bursts on AWS, they tracked cost
 per voice-chat bridge for a year; the on-premises unit cost fell as utilisation

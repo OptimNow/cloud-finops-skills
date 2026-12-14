@@ -405,6 +405,10 @@ AI-specific:
   attributes all of its spend to whatever label the key carries, not to the features
   that consumed it. Static key-level tagging is a Crawl-stage approximation,
   not an allocation.
+- **Gateways in series meter the same request twice.** When a call passes through your
+  gateway and then a partner's, reseller's or client's, both record its tokens and cost.
+  Name one as the system of record for cost, use the other only to reconcile usage, and
+  join them on a request ID passed through both, or the same spend is charged back twice.
 - **The person is a shared resource.** One engineer runs several concurrent agent
   sessions across different projects on the same key or seat - a Claude Code session on
   repo A, an agent debugging repo B, an ad-hoc script against repo C, all at once.

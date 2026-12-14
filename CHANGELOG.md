@@ -16,6 +16,26 @@ yet tagged.
 
 ### New and corrected content
 
+- **The FOCUS 1.5 row now covers the whole published release, ratified on 3 December
+  2026.** Beyond the AI model billing properties it lists the requester columns
+  (`PrincipalId`, `CredentialId`, `RequesterDetails`) that put the user, service account or
+  key behind a charge into the export, `AllocatedServiceName`, the count units added to Unit
+  Format, the SKU Price dataset and its two features as an optional preview that may change
+  in 1.6, and the six refinements that change query results without removing a column. The
+  AI attribution rule says what the requester columns do and do not replace. A blank
+  line that split the 1.5 row from the version table is gone, so the row renders in it.
+- **The data-centre rate card now lives with the internal bill.** The method (asset cost,
+  service chargeback, consumable units, realistic utilisation, idle capacity on its own
+  line, a fixed review cycle) moved from `finops-focus.md` to `finops-on-prem-hybrid.md`,
+  "Setting the rate: the rate card"; `finops-focus.md` keeps the FOCUS column mapping and
+  points there. Its anti-pattern table keeps the five failure modes the body does not
+  already state, and its three ingestion security sections are one.
+- **The labour-saved case prices displaced work at its marginal cost, and AI attribution
+  names one meter when two gateways record the same request.** The cost displacement trap
+  now says to value a mature, already optimised or offshored process at what it costs
+  today rather than at a fully loaded salary, and to expect human throughput metrics to
+  fall once agents take the easy cases; the value working group is cited at its Release
+  Candidate 3 (9 December 2026). A new unallocated-spend rule covers gateways in series.
 - **The runbook on expiring prepaid AI credits reads the OpenRouter balance in two
   steps.** Its two commands sent the API's answer through a pipe into `jq`; each now
   saves the answer to a file and reads the file. Same figures, same read-only calls.
