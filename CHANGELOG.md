@@ -16,14 +16,19 @@ yet tagged.
 
 ### New and corrected content
 
+- **The FOCUS 1.5 row now covers the whole published release, ratified on 3 December
+  2026.** Beyond the AI model billing properties it lists the requester columns
+  (`PrincipalId`, `CredentialId`, `RequesterDetails`) that put the user, service account or
+  key behind a charge into the export, `AllocatedServiceName`, the count units added to Unit
+  Format, the SKU Price dataset and its two features as an optional preview that may change
+  in 1.6, and the six refinements that change query results without removing a column. The
+  AI attribution rule says what the requester columns do and do not replace.
 - **The labour-saved case prices displaced work at its marginal cost, and AI attribution
   names one meter when two gateways record the same request.** The cost displacement trap
   now says to value a mature, already optimised or offshored process at what it costs
   today rather than at a fully loaded salary, and to expect human throughput metrics to
   fall once agents take the easy cases; the value working group is cited at its Release
   Candidate 3 (9 December 2026). A new unallocated-spend rule covers gateways in series.
-  The FOCUS 1.5 entry in what's new also lists the requester columns (`PrincipalId`,
-  `CredentialId`, `RequesterDetails`).
 - **The runbook on expiring prepaid AI credits reads the OpenRouter balance in two
   steps.** Its two commands sent the API's answer through a pipe into `jq`; each now
   saves the answer to a file and reads the file. Same figures, same read-only calls.
