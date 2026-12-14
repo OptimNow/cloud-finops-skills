@@ -692,7 +692,7 @@ entries:
   - date: "2026-12-03"
     provider: "FinOps Foundation"
     service: "FOCUS 1.5"
-    change: "FOCUS 1.5 is published and listed as the latest version (read 12 December 2026; the site gives no ratification date). It adds AI model billing: model-identity and token properties in SkuPriceDetails, included where they apply, and a SKU Price dataset. Map model strings to these names; no export carries them yet."
+    change: "FOCUS 1.5 is published (read 12 December 2026; no ratification date). It adds model-identity and token properties in SkuPriceDetails, a SKU Price dataset, and Conditional requester columns (PrincipalId, CredentialId, RequesterDetails) naming the user, service account or key behind a charge. No export has them yet."
     file: "finops-focus"
     section: "The version ladder"
     source: "https://focus.finops.org/docs/specification/v1-5/"
