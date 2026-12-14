@@ -24,6 +24,12 @@ yet tagged.
   in 1.6, and the six refinements that change query results without removing a column. The
   AI attribution rule says what the requester columns do and do not replace. A blank
   line that split the 1.5 row from the version table is gone, so the row renders in it.
+- **The data-centre rate card now lives with the internal bill.** The method (asset cost,
+  service chargeback, consumable units, realistic utilisation, idle capacity on its own
+  line, a fixed review cycle) moved from `finops-focus.md` to `finops-on-prem-hybrid.md`,
+  "Setting the rate: the rate card"; `finops-focus.md` keeps the FOCUS column mapping and
+  points there. Its anti-pattern table keeps the five failure modes the body does not
+  already state, and its three ingestion security sections are one.
 - **The labour-saved case prices displaced work at its marginal cost, and AI attribution
   names one meter when two gateways record the same request.** The cost displacement trap
   now says to value a mature, already optimised or offshored process at what it costs

@@ -358,7 +358,7 @@ Four decisions the diagram encodes:
    a file must be visible within minutes of landing. They cost three trigger
    definitions and three failure modes to monitor; take that on deliberately.
 2. **Run the ETL inside a cloud provider, not on a laptop or a generic VM.** The reason
-   is identity (next subsection): a job running on a cloud compute identity can
+   is identity (see below): a job running on a cloud compute identity can
    federate into the other two providers without a stored secret.
 3. **Land raw, then normalise, then enrich.** The raw landing zone keeps every column
    the provider sent, including the `x_` set. Normalisation applies the per-provider
@@ -393,51 +393,30 @@ Five small things that every published build either did or wished it had done:
   observed value per column from the first month and alert on growth.
 - **No long-lived keys, even in a prototype.** The Alibaba write-up shipped with
   long-lived access keys and flagged them for replacement before production. The
-  federation pattern in the next subsection removes the class of problem; start
+  federation pattern below removes the class of problem; start
   with it rather than retrofitting it.
 
-### Identity: workload identity federation, no stored keys
+### Identity, roles and network: no stored keys, read-only, private
 
-A pipeline that reads billing data from three providers is a credential-management
-problem before it is a data problem. The pattern that removes the problem:
-
-- The ETL runs under a **cloud compute identity** (a GCP service account on Composer, an
-  IAM role on an AWS task, a managed identity on Azure).
-- That identity obtains a short-lived **OIDC token** from its own provider's metadata
-  service and exchanges it for a short-lived credential at each of the other two
-  providers: GCP Workload Identity Federation, AWS IAM OIDC identity provider plus
-  `AssumeRoleWithWebIdentity`, Azure federated identity credentials on an app
-  registration or a user-assigned managed identity.
-- **No long-lived key exists anywhere.** Tokens expire within an hour. A leaked token is
-  a short incident, not a rotation project across three consoles.
-
-This is why "run the ETL in a cloud provider" is a hard rule and not a preference:
-federation needs an issuer the other providers trust, and that issuer is the hosting
-cloud's metadata service.
-
-### Least privilege: the three reader roles
-
-The pipeline reads an export. It never needs billing administration rights, and it never
-needs write access to the source bucket.
-
-| Provider | Role for the pipeline identity | Scope |
-|---|---|---|
-| Azure | `Storage Blob Data Reader` | The export container only, not the storage account |
-| AWS | `AmazonS3ReadOnlyAccess`, or better, an inline policy with `s3:GetObject` and `s3:ListBucket` on the export bucket and prefix | The export bucket and prefix only |
-| GCP | `roles/storage.objectViewer` on the export bucket, or `roles/bigquery.dataViewer` on the billing dataset if reading BigQuery directly | The dataset or bucket only |
-
-Setting up the export itself needs more (Billing Account Costs Manager or
-Administrator plus BigQuery Admin on GCP, for example). That is a one-time human action
-with a privileged identity, not something the pipeline identity carries.
-
-### Network
-
-Restrict the export storage so it is reachable only from the pipeline: a private
-endpoint on the Azure storage account, a VPC endpoint policy or bucket policy with a
-source-VPC condition on S3, VPC Service Controls or a bucket IAM condition on GCS.
-Billing data is a map of the estate and, with tags, of the organisation. It belongs
-behind the same controls as any other sensitive dataset, which is a conversation to
-have with Security before the first export is enabled, not after.
+- **Workload identity federation.** The ETL runs under a cloud compute identity (a GCP
+  service account on Composer, an IAM role on an AWS task, an Azure managed identity),
+  takes a short-lived OIDC token from its own provider's metadata service and exchanges
+  it at the other two: GCP Workload Identity Federation, an AWS IAM OIDC identity
+  provider with `AssumeRoleWithWebIdentity`, Azure federated identity credentials on an
+  app registration or a user-assigned managed identity. Tokens expire within an hour, so
+  a leak is a short incident, not a rotation project across three consoles. Federation
+  needs an issuer the other providers trust, which is why the ETL runs in a cloud.
+- **Reader roles only, scoped to the export.** Azure `Storage Blob Data Reader` on the
+  export container (not the account); AWS `s3:GetObject` and `s3:ListBucket` on the
+  export bucket and prefix (tighter than `AmazonS3ReadOnlyAccess`); GCP
+  `roles/storage.objectViewer` on the bucket, or `roles/bigquery.dataViewer` on the
+  billing dataset. Creating the export needs more (on GCP, Billing Account Costs Manager
+  or Administrator plus BigQuery Admin): a one-time human action, never a right the
+  pipeline carries.
+- **Private storage.** A private endpoint on the Azure storage account, a VPC endpoint
+  or source-VPC bucket policy on S3, VPC Service Controls or a bucket IAM condition on
+  GCS. Billing data maps the estate and, with tags, the organisation: agree the
+  controls with Security before the first export is enabled.
 
 ---
 
@@ -603,33 +582,18 @@ Three classes of source, in increasing order of effort:
   (CUR, older Azure exports) and is the model for a home-grown SaaS converter.
 - **On-premises and private cloud.** No export exists; the organisation defines the
   charge rows itself (an allocated share of a host, a storage tier, a network port) and
-  emits them in FOCUS shape. The Foundation's FinOps for Data Center working group
-  paper gives the method (CC BY 4.0, last updated 12 March 2026). Two elements:
-  **Asset Cost**, knowing the assets and their costs well enough to price services,
-  and **Service Chargeback**, how services are offered, priced and consumed. An
-  internal rate card built from hardware, facilities, platform software, operational
-  staffing and supporting services, expressed in consumable units (vCPU-hours,
-  GB-months, GB transferred). Usage metered from hypervisor counters, SNMP, switch and
-  router statistics and power telemetry; where metering is incomplete, the annual
-  cost of a service divided by a realistic expected consumption. Records mapped to
-  FOCUS 1.3 (`ConsumedQuantity` and `PricingQuantity` for the usage, `PricingUnit`
-  and `ConsumedUnit` for the unit, `ServiceCategory` from the rate card,
-  `BillingAccountId` for the estate owner) on a monthly billing period, a simplified
-  dataset being acceptable to start. The rate card is reviewed on a fixed cycle,
-  annually or twice a year, not re-cut after every usage swing. Two rules from the
-  paper decide whether the numbers mean anything: "rates based on perfect
-  utilization produce artificially low prices", so price at a steady, realistic
-  utilisation and report idle capacity as its own cost line rather than folding it
-  into the rates; and the goal is "clarity, predictability, and shared understanding
-  rather than perfection", not accounting-level reconciliation. Running the internal
-  bill once the rate card exists (service-owner meters, the service graph, idle capacity,
-  peak-based pricing) is in `finops-on-prem-hybrid.md`. Heineken's and UHG's
-  talks are the practitioner accounts, and Sony's PlayStation Network team used the
-  same two elements to put a data centre and AWS on one basis
+  emits them in FOCUS shape: `ConsumedQuantity` and `PricingQuantity` for the usage,
+  `PricingUnit` and `ConsumedUnit` for the unit (vCPU-hours, GB-months, GB transferred),
+  `ServiceCategory` from the internal rate card, `BillingAccountId` for the estate owner,
+  a monthly billing period, and a simplified dataset acceptable to start. Building the
+  rate card (asset cost, service chargeback, a realistic utilisation, idle capacity as
+  its own line) and running the internal bill are in `finops-on-prem-hybrid.md`; Sony's
+  PlayStation Network team used the method to put a data centre and AWS on one basis
   (`finops-kpis-benchmarking.md`, "Comparing environments"). Schema-wise this is the
   easiest source: the hard part is agreeing the cost model, not the columns. Source:
-  <https://www.finops.org/wg/finops-for-data-center-practical-cost-modeling-focus-alignment/>
-  (read 15 October 2026).
+  the FinOps Foundation's FinOps for Data Center working group paper
+  (<https://www.finops.org/wg/finops-for-data-center-practical-cost-modeling-focus-alignment/>,
+  CC BY 4.0, last updated 12 March 2026, read 15 October 2026).
 
 Whatever the source, the rule from the divergence catalogue holds: pin the version,
 write the column map, keep the provider's `x_` columns, flag conformance gaps on the
@@ -752,19 +716,15 @@ cannot:
 
 ## Anti-patterns
 
+The body's rules (decimal not float, keep the named `x_` columns, one scheduled pull,
+federation not keys, finalisation by status, minimum schema, parallel run with criteria,
+native export for optimisation) are not repeated here. Five failure modes they do not cover:
+
 | Anti-pattern | Why it fails | Instead |
 |---|---|---|
 | Treating "all three support FOCUS 1.2" as "the three files have the same columns" | They do not; column-set drift under one label is the norm | Pin the version, write one column map per provider, read each conformance report |
-| Casting every cost column to float so the providers match | Loses cents per row; sums stop matching invoices | Decimal at the highest precision received, round at presentation |
 | Reconciling GCP to a calendar month on `ChargePeriodStart` | Invoice month and usage month differ on GCP | Reconcile on the provider's billing period and `InvoiceId` |
-| Dropping all `x_` columns to get a "pure" FOCUS table | Throws away the resource-group join, the exchange rate, the inherited-tag flag | Keep the named `x_` columns the consumers need, as `x_` columns |
-| Push triggers per provider | Three retry semantics, three late-file behaviours | One scheduled pull job |
-| A service-account key file in the orchestrator's secret store | A long-lived cross-cloud billing credential | Workload identity federation from a cloud compute identity |
-| Marking a month final on the 1st because the dashboard says so | Providers write into a closed month for days | Stable-sum-across-N-deliveries plus invoice issued, published as a status |
-| Promoting every FOCUS column on day one | A table nobody can explain; a schema that breaks on every provider change | Minimum viable schema, promote on request |
 | Treating the normalised table as the deliverable | It answers no business question on its own | Enrichment with `tag_source`, unallocated share tracked as a KPI |
-| Cutting over from the legacy pipeline on a date rather than on a criterion | Finance finds the difference after the first chargeback cycle | Parallel run with the four written cutover criteria |
-| Using the FOCUS table for rightsizing and usage-type analysis | Operation-level detail is not in the schema (AWS's own CID guidance) | Native export stays enabled; FOCUS serves reporting, allocation, reconciliation |
 | Quoting an adoption story's outcome figure as a benchmark | The published figures (allocation coverage, hours saved) are vendor-mediated and unsourced | Cite the mechanism, not the number |
 | Hand-building Azure plus GCP ingestion when the team lives in one ecosystem | Months of per-vendor modelling that a maintained consolidator already encodes | Evaluate CID or FinOps hubs first; build when SaaS or on-prem is first-class |
 

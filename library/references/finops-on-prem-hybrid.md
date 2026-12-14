@@ -50,7 +50,7 @@ rather than repeating them:
 
 | If the question is about | Go to |
 |---|---|
-| Building the data-centre rate card and mapping on-premises rows to FOCUS | `finops-focus.md`, "Beyond the three clouds" |
+| Mapping on-premises rows to FOCUS columns | `finops-focus.md`, "Beyond the three clouds" |
 | Comparing the data centre and a cloud on one unit cost; the utilisation crossover | `finops-kpis-benchmarking.md`, "Unit economics" section (paragraph "Comparing environments") |
 | Migrating a workload from on-premises: baselines, network cost model, double-bubble cost | `finops-onboarding-workloads.md` |
 | BYOL, licence mobility and Azure Hybrid Benefit in the cloud | `finops-itam.md`, `finops-azure-commitments.md` |
@@ -80,17 +80,32 @@ hidden in the rates
 ([FinOps for Data Center: Practical Cost Modeling and FOCUS Alignment](https://www.finops.org/wg/finops-for-data-center-practical-cost-modeling-focus-alignment/),
 FinOps Foundation working group, last updated 12 March 2026).
 
-The order of work therefore differs from cloud: rate card first (`finops-focus.md`),
+The order of work therefore differs from cloud: rate card first (below),
 then the internal bill (below), then usage data in the shared pipeline, then
 behaviour. Optimisation without the first two produces savings nobody can see.
 
 ---
 
-## Setting the rate: what the rate card section does not say
+## Setting the rate: the rate card
 
-The rate-card method (asset cost, service chargeback, consumable units, a steady
-utilisation assumption, a fixed review cycle) is in `finops-focus.md`. Three points
-from practice complete it.
+The FinOps Foundation's data-centre paper (CC BY 4.0, last updated 12 March 2026) gives
+the method in two elements: **Asset Cost**, knowing the assets and their costs well
+enough to price services, and **Service Chargeback**, how services are offered, priced
+and consumed. Build an internal rate card from hardware, facilities, platform software,
+operational staffing and supporting services, expressed in consumable units
+(vCPU-hours, GB-months, GB transferred). Meter usage from hypervisor counters, SNMP,
+switch and router statistics and power telemetry; where metering is incomplete, divide
+the annual cost of a service by a realistic expected consumption. Review the rate card
+on a fixed cycle, annually or twice a year, not after every usage swing. Two rules from
+the paper decide whether the numbers mean anything: "rates based on perfect utilization
+produce artificially low prices", so price at a steady, realistic utilisation and report
+idle capacity as its own cost line rather than folding it into the rates; and the goal
+is "clarity, predictability, and shared understanding rather than perfection", not
+accounting-level reconciliation. Heineken's and UnitedHealth Group's FinOps X talks are
+the practitioner accounts. The FOCUS columns the resulting rows map to are in
+`finops-focus.md`, "Beyond the three clouds".
+
+Three points from practice complete it.
 
 **Split a bundled host into CPU and memory meters by borrowing a published ratio.**
 On-premises hosts are bought as one unit, but workloads are sized in vCPU and memory,
@@ -311,7 +326,7 @@ the exit as a project with an end date, and model the run-state network cost sep
 
 ## See also
 
-- `finops-focus.md` - the data-centre rate card and FOCUS mapping
+- `finops-focus.md` - mapping on-premises rows to FOCUS columns
 - `finops-kpis-benchmarking.md` - comparing environments, unit cost and the utilisation
   crossover; pricing a feature inside shared services
 - `finops-allocation-showback.md` - shared-services allocation and showback design
