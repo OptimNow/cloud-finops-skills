@@ -639,10 +639,11 @@ September 2026).
   every current Claude model the output rate is five times the base input rate
   ([Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing), read
   20 October 2026). A strict schema also removes the retry a malformed answer would
-  trigger: OpenAI's Structured Outputs guarantee adherence to the supplied JSON Schema,
-  with "no need to validate or retry incorrectly formatted responses"
+  trigger: OpenAI's Structured Outputs constrain completed, non-refusal output
+  to the supplied JSON Schema, so a well-formed answer needs no format retry; refusals
+  and responses cut off by the token limit still need handling
   ([OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs),
-  read 20 October 2026)
+  read 15 December 2026)
 
 **Caching:**
 - Cache system prompts and static context (Anthropic and OpenAI support prompt caching)

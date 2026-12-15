@@ -17,7 +17,7 @@ yet tagged.
 ### New and corrected content
 
 - **The AI model and developer-tool references were re-read against the vendors' pages
-  on 15 December 2026, and 47 statements corrected.** Among them: fast mode on Opus 5 is
+  on 15 December 2026, and 49 statements corrected.** Among them: fast mode on Opus 5 is
   still a research preview; Priority Tier is legacy; the old 1M beta is retired and those
   models stop at 200K; Haiku 5.5 changes the small-to-large price spread; Cursor's Auto
   modes, the Codex fast mode multipliers and the Windsurf Teams plan are updated;
