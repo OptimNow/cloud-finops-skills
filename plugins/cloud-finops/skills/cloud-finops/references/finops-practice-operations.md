@@ -46,8 +46,13 @@ governance part of **Governance, Policy & Risk**.
 
 The Framework's own background is in `finops-framework.md` (phases, maturity, the
 State of FinOps placement data); the consultancy lens is in `optimnow-methodology.md`.
-A per-capability maturity scorecard is not covered yet; for a maturity assessment,
-start from the Framework's maturity model in `finops-framework.md`.
+A per-capability maturity scorecard is not covered yet. Two published instruments
+exist: the FinOps Foundation's FinOps Assessment Tool (<https://assessment.finops.org>,
+CC BY 4.0) and FinOps++ (<https://github.com/FinOpsPP/Framework-Assessment>,
+Apache 2.0), a community project, not a Foundation product, that recasts the
+Foundation assessment as a NIST CSF community profile of weighted, versioned actions
+(both read 15 December 2026). Otherwise start from the Framework's maturity model in
+`finops-framework.md`.
 
 | If the question is about | Go to |
 |---|---|

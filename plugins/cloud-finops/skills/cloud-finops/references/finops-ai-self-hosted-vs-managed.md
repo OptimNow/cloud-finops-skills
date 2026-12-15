@@ -114,10 +114,11 @@ To this you add:
 ## The hidden cost surface of self-hosting
 
 This is the part TCO calculators omit. It is also where most self-hosting projects bleed
-their savings. In five-layer terms (the Tokenomics Foundation stack referenced in
-`finops-for-ai.md`), self-hosting means taking ownership of L2, L3 and L4 - capacity,
-inference stack, model and quantisation - while a managed API leaves you only L5,
-routing and governance. Everything below is the operational bill for those three layers.
+their savings. In seven-layer terms (the Tokenomics Foundation stack referenced in
+`finops-for-ai.md`), self-hosting on rented GPUs means taking ownership of L2, L3 and
+L4 - infrastructure management, inference stack, model management - while a managed
+API leaves you only L5 and L6, access and control and demand. Everything below is the
+operational bill for those three layers.
 The figures in this section are working estimates, not measurements: indicative ranges
 to replace with the client's own numbers.
 

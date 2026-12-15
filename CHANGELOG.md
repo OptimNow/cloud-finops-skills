@@ -16,6 +16,17 @@ yet tagged.
 
 ### New and corrected content
 
+- **The Tokenomics Foundation stack is now seven layers, and the prompt compression
+  lever warns about the cache.** The Foundation republished its stack as L0 energy to
+  L6 demand and entry points; `finops-for-ai.md` and `finops-ai-self-hosted-vs-managed.md`
+  use the new layers and cite the new paper, the old link being dead. Compressing a
+  cached prefix (system prompt, tool definitions) forfeits cache reads, so the bill can
+  rise while the prompt shrinks: compress only the uncached part.
+- **A maturity assessment now has somewhere to start, and MongoDB Atlas is named as a
+  FOCUS source.** `finops-practice-operations.md` points to the FinOps Foundation's
+  FinOps Assessment Tool and to FinOps++, a community assessment built on the NIST
+  Cybersecurity Framework; the per-capability scorecard itself is still deferred.
+  `finops-framework.md` records that MongoDB Atlas produces a FOCUS 1.3 report.
 - **The FOCUS 1.5 row now covers the whole published release, ratified on 3 December
   2026.** Beyond the AI model billing properties it lists the requester columns
   (`PrincipalId`, `CredentialId`, `RequesterDetails`) that put the user, service account or

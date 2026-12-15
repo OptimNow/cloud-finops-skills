@@ -281,7 +281,7 @@ a data centre and AWS on one unit-cost basis (see "Comparing environments" in
 | FinOps Education & Enablement | Training teams - Engineering, Finance, Product, Procurement - to incorporate FinOps into daily work |
 | Invoicing & Chargeback | Reconciling invoices and implementing financial accountability (showback, soft chargeback, hard chargeback) |
 | FinOps Assessment | Measuring maturity across all capabilities and producing per-capability scorecards |
-| Automation, Tools & Services | Evaluating and integrating tools and automation that support FinOps capabilities. FOCUS-conformant exports are available from AWS, Azure, GCP, Oracle, Tencent, Huawei, OVHCloud, Alibaba, and Nebius. |
+| Automation, Tools & Services | Evaluating and integrating tools and automation that support FinOps capabilities. FOCUS-conformant exports are available from AWS, Azure, GCP, Oracle, Tencent, Huawei, OVHCloud, Alibaba, and Nebius. SaaS and data platforms are following: MongoDB Atlas produces a FOCUS 1.3 report from its Invoices page or its FOCUS Data API ([MongoDB docs](https://www.mongodb.com/docs/atlas/billing/focus-report/), read 15 December 2026). |
 | Intersecting Disciplines | Integration with adjacent operating disciplines (ITAM, ITSM, ITFM, Security, Sustainability, Procurement); the operating model, RACI, governance forums and FinOps-ITFM handoffs are in `finops-practice-operations.md` |
 
 ### Building FinOps teams: Reactive vs intentional approaches
