@@ -37,7 +37,8 @@ questions:
 The State of FinOps 2026 survey (6th edition, 1,192 respondents, published February 2026)
 reports that 31% of respondents managed AI spend in 2024, 63% in 2025 and 98% in 2026;
 that respondents rank AI cost management as the skillset their FinOps teams most need
-to develop; and that 81% are exploring how AI can improve FinOps work itself. Many
+to develop; and that respondents rate using AI within their FinOps practice above the midpoint of
+importance on average, ranking AI for FinOps among their top future priorities. Many
 respondents also report being asked to self-fund AI investments through efficiency
 gains, which ties FinOps directly to how AI programmes are funded. The survey's
 organisational findings (reporting line, team structure, scope) sit in
@@ -259,12 +260,12 @@ exposed via DCGM Exporter:
 | DCGM metric | What it measures | When to use it |
 |---|---|---|
 | `DCGM_FI_DEV_GPU_UTIL` | (legacy) GPU did something this interval | **Ignore** for rightsizing decisions |
-| `DCGM_FI_PROF_GR_ENGINE_ACTIVE` | Fraction of time the graphics engine is active | First honest signal of compute usage |
-| `DCGM_FI_PROF_SM_ACTIVE` | Fraction of SMs with at least one warp resident | Parallel-occupancy signal |
-| `DCGM_FI_PROF_SM_OCCUPANCY` | Resident warps / max warps per SM | Density of SM utilisation |
-| `DCGM_FI_PROF_PIPE_TENSOR_ACTIVE` | Tensor core pipeline activity | Critical for ML inference / training - separates "doing matrix maths" from "doing kernel launches" |
-| `DCGM_FI_PROF_DRAM_ACTIVE` | GPU memory bandwidth in use | Detects memory-bound workloads (signal to move to higher-bandwidth SKU or batch differently) |
-| `DCGM_FI_DEV_FB_USED` | Frame buffer (GPU memory) used | Sizing decisions, MIG candidacy, OOM risk |
+| `DCGM_FI_PROF_GR_ENGINE_ACTIVE` (canonical name now `DCGM_FI_PROF_GR_ENGINE_UTIL_RATIO`) | Fraction of time the graphics or compute engines are active | First honest signal of compute usage |
+| `DCGM_FI_PROF_SM_ACTIVE` (now `DCGM_FI_PROF_SM_UTIL_RATIO`) | Fraction of time at least one warp is active on an SM, averaged over all SMs | Parallel-occupancy signal |
+| `DCGM_FI_PROF_SM_OCCUPANCY` (now `DCGM_FI_PROF_SM_OCCUPANCY_RATIO`) | Resident warps / max warps per SM | Density of SM utilisation |
+| `DCGM_FI_PROF_PIPE_TENSOR_ACTIVE` (now `DCGM_FI_PROF_TENSOR_UTIL_RATIO`) | Tensor core pipeline activity | Critical for ML inference / training - separates "doing matrix maths" from "doing kernel launches" |
+| `DCGM_FI_PROF_DRAM_ACTIVE` (now `DCGM_FI_PROF_DRAM_UTIL_RATIO`) | Fraction of cycles the device memory interface is busy (bandwidth in use) | Detects memory-bound workloads (signal to move to higher-bandwidth SKU or batch differently) |
+| `DCGM_FI_DEV_FB_USED` (deprecated in DCGM for `DCGM_FI_DEV_FB_USED_BYTES`, in bytes) | Frame buffer (GPU memory) used, in MiB | Sizing decisions, MIG candidacy, OOM risk |
 
 A workload is well-sized when `DCGM_FI_PROF_GR_ENGINE_ACTIVE` and
 `DCGM_FI_PROF_PIPE_TENSOR_ACTIVE` are both > 40-60% during steady-state
@@ -280,12 +281,12 @@ a candidate for code optimisation before infrastructure rightsizing.
   labels for per-workload attribution.
 - **On bare EC2**: deploy DCGM Exporter via systemd or SSM Run Command,
   scrape with a CloudWatch agent or Prometheus.
-- **On SageMaker managed endpoints**: DCGM is not exposed natively. The
-  available CloudWatch metrics (`GPUUtilization`, `GPUMemoryUtilization`)
-  are the legacy signals and overestimate real usage. For honest GPU
-  telemetry on SageMaker, either run a custom container that emits DCGM
-  metrics, or run inference on self-managed EKS with DCGM and use
-  SageMaker only for training / Studio / managed catalogue features.
+- **On SageMaker managed endpoints**: DCGM metrics are exposed natively
+  through SageMaker AI detailed observability, shown in SageMaker AI
+  Insights in CloudWatch once enabled, on all GPU endpoints whatever the
+  inference framework (read 15 December 2026). The classic endpoint
+  metrics (`GPUUtilization`, `GPUMemoryUtilization`) are the legacy
+  signals and overestimate real usage: rightsize on the DCGM ones.
 
 This metric reference is the foundation for the GPU rightsizing
 playbooks: [aws-gpu-instance-oversized](../playbooks/aws-gpu-instance-oversized.md),
@@ -360,7 +361,9 @@ and per-request attribution.
 
 - **Team boundary.** One Anthropic workspace or one OpenAI project per team or product,
   and one API key per service inside it. Keep production out of Anthropic's Default
-  Workspace: it cannot take spend limits, and the legacy Usage and Cost API reports it
+  Workspace: a spend limit on it might not count or stop some of its usage (Console
+  playground, Managed Agents sessions, Claude Code sign-ins) and is not available on
+  Claude Platform on AWS or Claude Models on Google Cloud (Anthropic managed), and the legacy Usage and Cost API reports it
   with a `null` `workspace_id`, so it lands in the unallocated bucket there (the
   Analytics API below gives it its real ID).
 - **Billing data.** Anthropic's Usage and Cost Analytics API (beta since 29 October 2026,
@@ -370,7 +373,8 @@ and per-request attribution.
   computed from usage. Allocate on `amount` (after discounts, before credits), not
   `list_amount`. Priority Tier requests show zero token cost there; the commitment fee is
   billed separately and reconciled from the invoice. Data refreshes within 4 to 24 hours
-  and can be revised until about 7 days after month end, so close a month after that.
+  and values can still change later: there is no fixed date after which a month is
+  final, so read `data_refreshed_at` and reconcile the month close against the invoice.
   The older Usage and Cost API (daily cost report by workspace or description only)
   remains supported as legacy. OpenAI's Costs API
   groups by `project_id`, `user_id`, `line_item`, `api_key_id` and `api_source` in daily
@@ -581,17 +585,20 @@ for every feature is the AI equivalent of running all workloads on ml.p4d.24xlar
 
 What drives the routing decision is the **spread between tiers**, not the absolute rate.
 The spread is the durable, transferable number; the rate card behind it changes every
-few months. Tier structure as observed September 2026:
+few months. Tier structure as read on Anthropic's pricing page, 15 December 2026, on base input:
 
-| Model tier | Use case | Cost ratio vs small tier (Claude) |
+| Model tier | Use case | Cost ratio vs Haiku 4.5 (Claude) |
 |---|---|---|
 | Small / fast (Haiku class) | Classification, routing, simple Q&A | 1x |
-| Mid-tier (Sonnet class) | Complex reasoning, code generation | 2x (Sonnet 5; 3x for Sonnet 4.6) |
-| Large (Opus class) | Research, nuanced judgment | 5x |
-| Frontier (Fable class) | Hardest reasoning, high-stakes work | 10x |
+| Mid-tier (Sonnet class) | Complex reasoning, code generation | 2x (Sonnet 5 and 5.5; 3x for Sonnet 4.6) |
+| Large (Opus class) | Research, nuanced judgment | 4x (Opus 5.5; 5x for Opus 5 and 4.x) |
+| Frontier (Fable class) | Hardest reasoning, high-stakes work | 8x (Fable 5.2; 10x for Fable 5 and 5.1) |
 
-The spread is vendor-specific and compresses across generations: the Claude 3-era
-small-to-large ratio was roughly 60x, the current one is 5-10x, while OpenAI's spread
+Claude Haiku 5.5 is priced at one tenth of Haiku 4.5 for prompts up to 100K tokens, so
+ratios measured against it are ten times higher (Sonnet 20x, Opus 5.5 40x, Fable 5.2
+80x). The spread is vendor-specific and moves across generations: the Claude 3-era
+small-to-large ratio was roughly 60x, it narrowed to 4-8x against Haiku 4.5, and Haiku 5.5
+widens it back to 40-80x, while OpenAI's spread
 depends on the pairing: about 20x within one model family and 150x or more from a nano
 model to a pro reasoning model. A vendor whose spread is 100x rewards
 tiered routing far more than one at 5x, and that alone can decide whether the routing
@@ -646,7 +653,8 @@ September 2026).
   17 November 2026; GPT-5.5 and earlier carry no write charge). On
   OpenAI direct's Responses API, GPT-5.6 and later can also take a 12-hour lifetime
   (`prompt_cache_options.ttl: "12h"`) at 2.5x input per write, with the same read rate
-  (20 October 2026); Azure OpenAI supports only the 30-minute `ttl`
+  (20 October 2026); Azure OpenAI also accepts `ttl: "12h"` on supported Responses API
+  and Decisions API deployments, with 12-hour write charges from 1 November 2026
   (`finops-azure-openai.md`). One 12-hour write costs two 30-minute writes, so it pays
   only where the prefix would otherwise be written three or more times in 12 hours, and
   upgrading live 30-minute coverage bills a new write with no credit. Bedrock

@@ -81,6 +81,7 @@ Re-verification record (which cluster, on which date, so the next run takes anot
 |---|---|---|
 | 2026-11-15 | Google Cloud | `finops-gcp.md` (without the pattern catalogue), `finops-vertexai.md` |
 | 2026-12-12 | AWS billing and commitments | `finops-aws-billing.md` (Cost Explorer, Pricing Calculator, Extended Support, Billing Conductor fee), `finops-aws-commitments.md` (instrument ceilings, Auto Scaling and reservations) |
+| 2026-12-15 | Model vendors and AI developer tools (cycle 1 of the rotation) | `finops-anthropic.md`, `finops-ai-dev-tools.md`, `finops-for-ai.md`, `finops-agentic.md` (493 claims: 409 confirmed, 47 corrected, 37 not verified) |
 
 **Once a quarter, on a 1st:** a release PR after the content lots (its workflow
 redeploys the hosted connector and checks it by calling the endpoint), and a

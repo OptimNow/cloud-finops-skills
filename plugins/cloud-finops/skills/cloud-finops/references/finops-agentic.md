@@ -196,7 +196,8 @@ memory pricing did not change. What this changes for cost design:
   read each time. Fetch the last few events, not the full list.
 - **Event expiry is now a cost lever.** Storage accrues for as long as an event
   lives. The expiry is set per memory resource in days (`eventExpiryDuration`, 3 to
-  365 in the CreateMemory API reference; the CDK construct defaults to 90), so a
+  3,650 in the CreateMemory API reference; the CDK construct accepts 3 to 365 and
+  defaults to 90), so a
   resource left at 90 days for an agent that needs a few days of context pays for
   months of idle storage. Set it to the shortest horizon the agent needs.
 - **Very small events do not shrink below the floor.** Splitting state into many tiny
@@ -237,8 +238,9 @@ An agent that stops instances autonomously is not - regardless of how sophistica
 reasoning is. Governance, not technology capability, is the real constraint on autonomous
 FinOps agents.
 
-AWS's own position, published with the AWS FinOps Agent public preview (10 September
-2026), lands in the same place from the vendor side: a four-tier ladder from read-only
+AWS's own position, published on 10 September 2026 during the public preview of the
+AWS FinOps Agent (preview since 9 June 2026; renamed AWS Ops Agent for FinOps on
+2 December 2026), lands in the same place from the vendor side: a four-tier ladder from read-only
 insights, through human-approved and rule-based mutation, to bounded autonomy, each tier
 paired with a control - transparency, preview, permission scope, then blast-radius caps
 and rollback. Two things are worth borrowing regardless of cloud. Autonomy is granted
@@ -311,7 +313,7 @@ two things first.
 | Tool | One billed unit is | Billed on top | What caps or shrinks it |
 |---|---|---|---|
 | Anthropic web search | One search; a search that errors is not billed | The results as input tokens, while the model keeps searching in the turn and again on later turns. Citation fields are not counted | `max_uses` per turn. From tool version `web_search_20260209`, results are filtered in code before they reach context, with no code execution charge |
-| OpenAI web search (Responses API) | One search action; the model may run several in one request | Search content tokens at the model's rate. On `gpt-4o-mini` and `gpt-4.1-mini`, a fixed block of 8,000 input tokens per call instead. The legacy preview tool on non-reasoning models charges 2.5 times the call fee and no content tokens | `search_context_size` and `return_token_budget` shape what comes back; the guide says the first "does not set an exact token count" and documents no cap on searches |
+| OpenAI web search (Responses API) | One search action; the model may run several in one request | Search content tokens at the model's rate. On `gpt-4o-mini` and `gpt-4.1-mini`, a fixed block of 8,000 input tokens per call instead. The legacy preview tool on non-reasoning models charges 2.5 times the call fee and no content tokens | `search_context_size` and `return_token_budget` shape what comes back; the guide says the first "does not set an exact token count". Searches are capped only through the response-level `max_tool_calls`, shared with every built-in tool |
 | Google Grounding with Google Search, Gemini 3 and later | Each search query the model issues; one prompt may issue several | Model tokens | A monthly free allowance shared across those models (`finops-vertexai.md`, "Gemini Developer API (AI Studio) vs Vertex AI") |
 | Microsoft Grounding with Bing Search (Foundry Agent Service) | One tool call; a run can make several | Model tokens, with no prompt-cache hits: the tool adds a timestamp instruction to every request | `count` sets the results per call. Raw results are not returned, only the model's answer with its citations |
 | Microsoft Web IQ | One API call; search and page extraction are separate endpoints | Nothing on the search side: the caller's model bills what the caller passes to it | The caller trims the JSON results before the model sees them |
@@ -337,12 +339,12 @@ the cost.
   halving the returned tokens saves three tenths. A fetched page can weigh more than a
   search: Anthropic's web fetch tool has no fee beyond tokens, and its documentation
   sizes an average 10 kB page at about 2,500 tokens, a 100 kB documentation page at
-  25,000 and a 500 kB PDF at 125,000 (`max_content_tokens` caps it).
+  25,000 and a 500 kB PDF at 125,000 (`max_content_tokens` caps text pages, not PDFs).
 - **Searches per request is the multiplier, and the model sets it.** Every unit in the
   table counts searches, not user questions. Take the count from the response, not
   from the request log: `usage.server_tool_use.web_search_requests` on Anthropic, the
-  `web_search_call` items on OpenAI, the search queries in the grounding metadata on
-  Gemini, the run steps on Foundry. Budget it as a distribution per task, like any
+  `web_search_call` items on OpenAI, on Gemini `groundingMetadata.webSearchQueries` as a floor only (it lists the
+  queries tied to cited sources, while Gemini 3 and later bill every unique query), the run steps on Foundry. Budget it as a distribution per task, like any
   other agent variable, and set the cap where one exists.
 - **The fee sits outside the token meter.** A cost tracker or a gateway spend cap that
   prices tokens only reads low by the whole search fee. Check that the meter prices
@@ -396,7 +398,7 @@ verifies, settles, and returns the resource with a receipt.
 | Layer | What exists (as of July 2026) |
 |---|---|
 | Protocol | **x402** - open standard, created by Coinbase, now a Linux Foundation project (x402 Foundation; Coinbase and Cloudflare founding members; AWS, Stripe, Google and Visa among the premier members; 40 members at the July 2026 launch). **MPP** (Machine Payments Protocol) - Stripe + Tempo Labs, IETF standards track, adds card rails and streaming payment sessions, backwards-compatible with x402 |
-| Platform rails | **Amazon Bedrock AgentCore Payments** - managed wallets via Coinbase CDP or Stripe (Privy); every payment runs in a *payment session* with a spending cap (`maxSpendAmount`) and expiry; wallets start empty and the end user explicitly grants the agent transaction permission; AgentCore Gateway reaches paid MCP servers/APIs incl. the Coinbase x402 Bazaar catalogue. **Cloudflare Agents SDK** - agents that pay (optional human-in-the-loop confirmation per payment) and services that charge (`paidTool`, one-line middleware) |
+| Platform rails | **Amazon Bedrock AgentCore Payments** - managed wallets via Coinbase CDP or Stripe (Privy); every payment runs in a *payment session* with a spending cap (`maxSpendAmount`) and expiry; wallets start empty and the end user explicitly grants the agent transaction permission; AgentCore Gateway reaches paid MCP servers/APIs incl. the Coinbase x402 Bazaar catalogue. **Cloudflare Agents SDK** - agents that pay (optional human-in-the-loop confirmation per payment) and services that charge (`paidTool` for MCP servers, `x402-hono` middleware for HTTP Workers) |
 | Control plane | **Ampersend** (Edge & Node, on x402 + Google A2A) - team wallets, funding automation, approvals, spend observability. Early entrant; expect a category |
 
 Scale signal: x402.org self-reported counters showed ~75M transactions / ~$24M

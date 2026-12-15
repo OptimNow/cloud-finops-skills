@@ -141,7 +141,7 @@ balance. Sources: [models and pricing](https://docs.grok.com/build/agents-window
 on 10 December 2026; no start date stated).
 
 **Legacy plans keep working as they are.** Hobby, Start, Pro, Pro+, Ultra and Teams
-Standard and Premium seats keep two monthly pools (Cursor Models and Other Models) and
+Standard and Premium seats keep two monthly pools (Included Models and Other Models) and
 on-demand usage. The table below describes them (structure as read on the pricing page in
 August 2026; the page no longer lists these plans, so a legacy seat's price is read from
 the invoice).
@@ -165,11 +165,14 @@ forecast, because a mixed estate of legacy and current plans has two cost shapes
 Token rates depend on which model handles the request. This is the cost variable with the
 widest range:
 
-- **Auto mode** (Cursor's default routing): the earlier flat Auto rate was retired -
-  Auto now bills at the API rate of whichever model it routes to, so its cost tracks
-  the routing mix rather than a fixed figure
-- **First-party models** (Composer, Grok variants): included in the plan's pool with
-  no separately published per-token rate
+- **Auto mode** (Cursor's default routing) has three modes: Cost (classic Auto, the
+  only mode on individual plans) bills as an included-model request and draws from the
+  weekly pool whatever model serves it; Balance and Intelligence (Teams and Enterprise
+  with the Router on) bill at the routed model's list price, so their cost tracks the
+  routing mix (models and pricing page, read 15 December 2026)
+- **First-party models** (Composer, Grok variants): included in the plan's weekly pool;
+  beyond the pool they bill from prepaid credit at per-token rates published on the
+  models and pricing page
 - **Third-party models** (e.g. the Claude Opus family): on legacy plans they draw from
   the "Other Models" pool and then bill at the provider's rate; on current plans they
   bill at API list price from the first request, outside the pool (see "Current plans"
@@ -180,8 +183,8 @@ Even small shifts in model distribution across a team show up on the invoice fas
 
 ### Max mode
 
-Max mode uses the maximum context window for all models, which increases input token
-consumption per request. It is a legitimate feature for working with large codebases, but
+Max mode (legacy request-based plans only) extends a model's context window beyond its
+default limit, which increases input token consumption per request. It is a legitimate feature for working with large codebases, but
 if enabled organisation-wide by default, the token consumption increase may not be
 justified for every use case.
 
@@ -204,7 +207,7 @@ developer email. This is useful raw data, but it is not a cost management tool:
 
 - No trending (month-over-month spend changes)
 - No alerting in the API; dashboard email spend alerts do not stop usage
-- Team grouping only through Enterprise billing groups; otherwise developer emails
+- Team grouping through Enterprise billing groups or team directory groups (spend and policy within one team); otherwise developer emails
 - No cross-provider view (Cursor spend is isolated from cloud and direct API spend)
 
 For small teams, pulling Admin API data into a spreadsheet may be sufficient. For
@@ -256,16 +259,16 @@ standard API rates. The per-model rates are in the AI Pricing Hub
 carries the tier structure and the ratios between models, not the rates, and neither is
 repeated here.
 
-Anthropic's own data (as of September 2026) puts the average Claude Code user on API
-key mode at around $13 per developer per active day, with 90% of users staying under
+Anthropic's own data (costs page, read 15 December 2026) puts the average across
+enterprise deployments at around $13 per developer per active day, with 90% of users staying under
 $30 per active day, and $150-250 per developer per month at sustained usage. Source:
 https://code.claude.com/docs/en/costs.
 
 **Important cross-reference:** Claude Code usage on API key mode is subject to the same
-billing mechanics documented in `finops-anthropic.md` - Fast mode (2x, Opus-tier only),
+billing mechanics documented in `finops-anthropic.md` - Fast mode (2x, on Opus 5.5, Opus 5, Fable 5.2 and Mythos 5.2 only),
 prompt-caching multipliers, and Batch API discounts. Read the multipliers there and the
 rates in the AI Pricing Hub rather than here; this file states the developer-tool
-consequences, `finops-anthropic.md` is the source of truth for the mechanics. Fast mode was introduced in Claude Code and doubles
+consequences, `finops-anthropic.md` is the source of truth for the mechanics. Fast mode launched in Claude Code and on the Claude API together (7 February 2026) and doubles
 the unit price of a session on the models that support it, which makes it a governance
 question wherever developers can toggle it themselves.
 
@@ -283,8 +286,9 @@ client surfaces those limits proactively in its usage warnings - the spending ca
 reset time and the operator message - rather than only failing silently or after the
 fact (since v2.1.225). Since v2.1.251 (28 August 2026) it also shows a spend-limit bar
 in `/usage` and exposes a `rate_limits.spend_limit` status-line field, both as a
-percentage of the cap rather than a dollar amount; the gateway server must be v2.1.225
-or later. None of this applies to Console API keys or to Team and Enterprise seats,
+percentage of the cap (gateway server v2.1.225 or later); since v2.1.284 they also show
+the estimated spend and the cap in US dollars, and the status-line field gains
+`used_usd`, `limit_usd` and `period`. None of this applies to Console API keys or to Team and Enterprise seats,
 which have their own admin-side alerts. The same release added a per-session
 prompt-cache line to `/cost` (hit ratio, misses, tokens re-cached, warm or cold) and a
 matching `prompt_cache` status object, so developers can see cache efficiency in the
@@ -354,8 +358,9 @@ and Codex share a separate allowance that follows the model and the task, not a 
 of messages, over a five-hour window, a weekly window or both, depending on the plan
 (the Pro tiers have no five-hour limit at present). OpenAI has announced that from December 2026 these plans carry one allowance across
 ChatGPT and Codex, measured in tokens, with Instant chat outside it. No day, no
-allowance size and no price change are published, a small group of users may see it
-earlier, and Enterprise and Edu are not named. Two consequences for sizing:
+allowance size and no price change are published, and Enterprise and Edu are not named;
+Pro and Business Premium have a weekly limit only, Plus and Business Standard a
+five-hour and a weekly window (read 15 December 2026). Two consequences for sizing:
 
 - **A seat's Codex capacity depends on the same person's Chat use.** A plan size or
   credit top-up worked out from Codex usage alone should be re-run on combined usage.
@@ -374,8 +379,9 @@ both read 25 November 2026).
 
 **Fast mode on the subscription path is a consumption multiplier.** Signed in with
 ChatGPT, Codex offers a Fast mode on supported models that draws included plan limits at
-2.5x the Standard rate, and purchased credits or Enterprise pay-as-you-go usage at 2x (as
-of 13 October 2026). It is toggled per session with `/fast`, and it can be persisted as
+2x the Standard rate on the current models (2.5x on the GPT-6.1 and GPT-6 families; the
+Standard rate on ChatGPT Business through 31 December 2026), and purchased credits or
+Enterprise pay-as-you-go usage at 2x (read 15 December 2026). It is toggled per session with `/fast`, and it can be persisted as
 the default in `config.toml` (`service_tier = "fast"` with `[features].fast_mode = true`),
 which is how one configuration line multiplies a whole team's consumption. Fast mode
 credits are not available in API key mode, which uses the API `service_tier` premiums
@@ -395,16 +401,18 @@ https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpri
 (the former Codex rate card, article 20001106, opened this page on 25 November 2026).
 
 **API key mode:** when switched to API key mode, Codex bills per token at standard
-OpenAI API rates for the current Codex-facing models (GPT-5.x-Codex variants).
+OpenAI API rates for whichever API model the key routes to (Codex now recommends
+general GPT-6.x models; the GPT-5.x-Codex variants are legacy, read 15 December 2026).
 **This file deliberately does not carry an OpenAI rate card:** a stale table invites
 a forecast built on retired models.
 
 For OpenAI capacity planning, price against https://openai.com/api/pricing/ at the time
 of the exercise. The structural points that do not rot:
 
-- **The Codex-facing models and the general API models are priced separately** - a
-  Codex seat estimate built from general API rates will be wrong in both directions
-  depending on which model the seat routes to.
+- **Price a Codex seat against the model it routes to** - Codex now recommends general
+  API models at their standard rates, while legacy Codex-specific models such as
+  `gpt-5.3-codex` keep their own rate row; an estimate built on the wrong row is wrong
+  in either direction.
 - **Reasoning-model output tokens dominate.** Where a reasoning model is in play,
   output volume, not input, drives the bill, which inverts the usual prompt-caching
   advice that assumes input-heavy workloads.
@@ -420,7 +428,7 @@ https://openai.com/api/pricing/
 OpenAI claims Codex CLI is approximately 4x more token-efficient than Claude Code, meaning
 the same budget covers more work. This claim should be validated against your own workloads
 before using it for capacity planning. Note that OpenAI's model naming evolves frequently
-(e.g. GPT-5.4, GPT-5.3-Codex, GPT-5.1-Codex-Mini) - verify current model names and rates
+(e.g. GPT-6.3 Astra, GPT-6.2 Sol, GPT-5.4, GPT-5.3-Codex; GPT-5.1-Codex-Mini is already shut down) - verify current model names and rates
 against the OpenAI pricing page.
 
 ### Cost tracking
@@ -462,7 +470,7 @@ SaaS-management inventories).
 | Free | Free | Limited quota | - |
 | Pro | Individual baseline | Daily/weekly usage quota | The former mid-tier at 2x Pro no longer exists |
 | Max | 10x Pro | Larger quota | Top individual tier |
-| Teams | A flat team fee plus seats at 2x Pro | Quota per seat | Centralised billing, admin analytics |
+| Teams | One flat team fee (4x Pro) for up to 100 members, no per-seat price | Shared on-demand team credits | Centralised billing, admin analytics, SAML/OIDC SSO |
 | Enterprise | Custom | Per-seat allocation | SSO, compliance |
 
 Usage beyond the included quota bills at underlying model API pricing. The legacy
@@ -548,8 +556,8 @@ completions. A team defaulting to the most capable model for every request will 
 10-50x more than one using the auto-routing or budget models for standard work.
 
 **Max mode / premium mode governance** - make premium modes opt-in per task, not default-on
-organisation-wide. Max mode increases input token consumption on every request by using the
-full context window.
+organisation-wide. Max mode increases input token consumption on every request by extending
+the context window beyond the model's default.
 
 **Plan tier right-sizing** - track the ratio of included usage to overage spend monthly.
 If overages consistently exceed the subscription cost, either upgrade the tier or
@@ -594,8 +602,9 @@ lifetime the Responses API added on 20 October 2026), and implicit caching
 (the default) writes the prefix up to the latest eligible message on every request that
 misses the cache. A request above 272K input tokens is repriced in full (2x input, 1.5x
 output), so long agent contexts can double their cost at one boundary. And the speed
-tiers are premiums: Fast at 2x and Ultrafast at 6x (listed for GPT-6 Astra and
-GPT-6.1 Sol on OpenAI's pricing page, read 16 October 2026), chosen per request with
+tiers are premiums: Fast at 2x and Ultrafast at 6x (listed for GPT-6 Astra, GPT-6.1 Sol, GPT-6.2 Astra
+and GPT-6.2 Sol; the GPT-6.2 models are at a promotional 3x until 28 February 2027, then
+6x; OpenAI's pricing page, read 15 December 2026), chosen per request with
 `service_tier`. Govern them as
 Anthropic Fast mode is governed: allow-list, never default. Source: <https://developers.openai.com/api/docs/pricing>.
 Since 21 October 2026 OpenAI enforces that allow-list natively: Platform settings
@@ -610,9 +619,10 @@ the policy. Source: <https://developers.openai.com/api/docs/guides/error-codes>.
 **LiteLLM budget caps** - set hard or soft budget limits per team or project at the proxy
 level. Prevents runaway spend from a single developer or workflow. Size a hard cap for
 the output ceiling, not for expected spend: LiteLLM reserves each request's maximum cost
-before sending it, priced from the request's `max_tokens` (or the model's limit when it
-is absent), and replaces the reservation with the actual cost afterwards
-([budgets](https://docs.litellm.ai/docs/proxy/users)). A coding agent asks for a large
+before sending it, priced from its input plus the request's `max_tokens` (or 16,384
+output tokens, capped at the model's output limit, when it sends none), and replaces the
+reservation with the actual cost afterwards
+([budget reservation](https://docs.litellm.ai/docs/proxy/budget_reservation), read 15 December 2026). A coding agent asks for a large
 output ceiling on most calls (Claude Code uses a per-model default, 32,000 tokens for a
 model ID it cannot resolve, as behind some gateways), so each call in flight holds the
 price of its whole ceiling, and a cap sized on expected spend refuses parallel sessions
@@ -627,8 +637,9 @@ concurrent requests overshoot the cap, as LiteLLM documents.
 tokens, for the organisation (`finops-anthropic.md`, "Modifiers").
 
 **Context window management** - the 200K repricing cliff applied to older Claude models
-that reached 1M context via a beta header; the current generation prices flat across a
-1M window (see "Context window pricing" in `finops-anthropic.md`). On current models the
+that reached 1M context via a beta header (retired 30 April 2026); the current
+generation prices flat across a 1M window, except Haiku 5.5, which reprices a whole
+request once its prompt passes 100K tokens (see "Context window pricing" in `finops-anthropic.md`). On current models the
 exposure is therefore token *volume* and context exhaustion, not a rate cliff - monitor
 input tokens because long contexts cost more in absolute terms, not because a threshold
 reprices the request. Check which models the estate pins before designing an
@@ -757,7 +768,7 @@ becomes a cost problem when:
 | **Claude Code** | BYOK or subscription | Pro, Max (5x Pro usage at 5x the price), Ultra (10x at 10x); Team Standard and Premium seats; Enterprise seat plus API-rate usage | API key: per-token at current Claude-model rates (see `finops-anthropic.md` for the rate structure) | Via Anthropic Enterprise | Yes (API key mode) |
 | **OpenAI Codex** | BYOK or subscription | ChatGPT Plus and up | API key: per-token at current Codex-model rates (see OpenAI pricing page) | Via OpenAI Enterprise | Yes (API key mode) |
 | **GitHub Copilot** | Seat + usage | Pro, Pro+ (about 4x Pro), Max (10x Pro); Business (about 2x Pro) and Enterprise (about 2x Business) per seat | AI-credit overage priced on underlying model cost (the legacy flat per-request rate retired June 2026) | Yes (Enterprise seat plus a GitHub Enterprise Cloud seat, about 1.5x the Copilot seat alone) | No (vendor-mediated) |
-| **Windsurf (Devin Desktop)** | Seat + usage | Pro, Max (10x Pro), Teams (a flat team fee plus seats at 2x Pro) | Daily/weekly quota + API-priced overage (credits retired March 2026) | Yes (custom) | No (vendor-mediated) |
+| **Windsurf (Devin Desktop)** | Seat + usage | Pro, Max (10x Pro), Teams (one flat team fee, 4x Pro, up to 100 members) | Daily/weekly quota + API-priced overage (credits retired March 2026) | Yes (custom) | No (vendor-mediated) |
 
 ---
 
@@ -814,7 +825,7 @@ the wrong side of the line from where governance attention usually goes:
   lands 24-48 hours later on the provider bill rather than in a vendor dashboard.
 - **A subscription is not a cheaper way to run API workloads.** Anthropic states that
   Pro, Max and Ultra usage limits assume ordinary, individual use, and that developers
-  building products or services, the Agent SDK included, must use API key
+  building products or services, the Agent SDK included, should use API key
   authentication; routing requests through subscription credentials on behalf of users
   is not permitted. A plan to move shared pipelines or a product's traffic onto Max seats
   to cap spend breaks the terms, so price those workloads at API rates
