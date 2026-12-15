@@ -81,16 +81,17 @@ with a structural disadvantage that compounds with every new model deployment.
 output of decisions stacked across the serving path. The Tokenomics Foundation - a
 Linux Foundation project launched in 2026 to standardise AI cost management, with
 token cost telemetry in the FOCUS specification on its roadmap - decomposes it as a
-five-layer stack in *The Five-Layer Tokenomics Stack*
-(<https://www.tokeneconomics.com/projects/the-five-layer-tokenomics-stack/the-five-layer-tokenomics-stack-paper/>,
-stack concept credited to Ambud Sharma, Pinterest): L1 silicon (chip generation),
-L2 capacity (hardware selection, placement, utilisation), L3 inference stack
-(serving engine, caching, batching), L4 model and quantisation, L5 routing and
-governance (budgets, agent caps). The framing is diagnostic: a unit-cost problem
-blamed on the model (L4) often lives in utilisation (L2) or batching (L3), and the
-only layer most API consumers control is L5 - which is where this file's routing
-and governance guidance operates. The foundation is young; treat its specifications
-as roadmap until published.
+seven-layer stack in *The Seven-Layer Tokenomics Stack*
+(<https://www.tokeneconomics.com/projects/the-seven-layer-tokenomics-stack-paper/>,
+CC BY 4.0, read 15 December 2026; it builds on a five-layer model by Ambud Sharma,
+Pinterest): L0 energy, L1 physical infrastructure, L2 infrastructure management
+(utilisation), L3 inference stack (engine, caching, tools, agent iteration), L4 model
+management and selection, L5 AI access and control (routing, guardrails,
+attribution), L6 demand and entry points. The lower three layers set what a token
+costs; L3 to L6 decide how many are spent. The framing is diagnostic: a unit-cost
+problem blamed on the model (L4) often lives in utilisation (L2) or caching (L3), and
+most API consumers control only L5 and L6 - which is where this file's routing and
+governance guidance operates.
 
 ---
 
@@ -719,7 +720,7 @@ length and routinely dominates. Optimise both sides.
 | Lever | Mechanism | Impact |
 |---|---|---|
 | Lexical pre-filtering | Strip filler ("please", greetings, niceties) via rules before the call | Small per-call, large at fleet scale |
-| Prompt compression | Automated compression (e.g. LLMLingua) removes low-information tokens | Workload-dependent |
+| Prompt compression | Automated compression (e.g. LLMLingua) removes low-information tokens | Workload-dependent; rewriting a cached prefix (system prompt, tool definitions) forfeits cache reads, so compress only the uncached part and compare the total bill before and after |
 | Small-model preprocessing | Cheap model (Haiku-class) condenses input before the expensive model sees it | Pays when big-model rates dominate |
 
 **Input side - during the conversation:**

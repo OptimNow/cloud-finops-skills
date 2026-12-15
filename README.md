@@ -518,7 +518,7 @@ This skill incorporates content derived from the following sources:
   classes in the agentic FinOps reference are adapted from *Big-T Notation* by
   Dan Neff (Adobe), published by the Tokenomics Foundation under
   [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The AI cost and value
-  references also draw on the Foundation's five-layer tokenomics stack paper, its
+  references also draw on the Foundation's seven-layer tokenomics stack paper, its
   proposed definition of the total cost of AI, and the drafts of its consumption and value
   working groups, each cited where it is used.
 
