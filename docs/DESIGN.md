@@ -1421,7 +1421,11 @@ from how the directory works:
     `curl ... | jq` lines of a playbook: it reads a download piped into any program
     as fetch-and-run. The lines now save the answer to a file, and
     `scripts/check-plugin-content.sh` refuses the pattern, where it refused only a
-    pipe into a shell (`docs/directory-submission.md`, section 1.2).
+    pipe into a shell (`docs/directory-submission.md`, section 1.2). The scan of
+    1.60.0 (2026-12-15) still flagged the rewrite (`curl -o` then `jq`): a runbook
+    now names a vendor's read-only endpoint, the fields to read and its API
+    reference, with no command, and the guard also refuses a download written to a
+    file.
 - **Entry-point skills (decision of 2026-12-07).** Four task skills sit beside
   `cloud-finops`: `bill-review`, `commitment-check`, `ai-cost-estimate` and
   `where-to-start`, so the "/" menu in chat and Cowork offers four jobs instead of one
@@ -1585,8 +1589,8 @@ Sources, read on 13 December 2026: <https://code.claude.com/docs/en/code-review-
       `scripts/check-plugin-skill-only.sh`, `scripts/check-plugin-file-limits.sh`
       and `scripts/check-plugin-content.sh`: no `.mcp.json`, no `mcpServers`,
       no file over 256 KiB, at most 480 files, 2,000,000 bytes in total, markdown
-      only, no `$VAR` beside a URL, no download piped into another program, no
-      package launcher).
+      only, no `$VAR` beside a URL, no download piped into another program or
+      written to a file, no package launcher).
       Nothing that is not for the end user goes into that folder. When the size
       check warns (above 1,900,000 bytes), move the next reference of the exit
       order to `library/references/` ("Claude directory listing"); never raise
