@@ -34,7 +34,7 @@ questions:
 
 | You want | Read |
 |---|---|
-| Copilot beside Cursor, Claude Code, Codex and Windsurf: billing architectures, pricing comparison, optimisation levers | `finops-ai-dev-tools.md` |
+| Copilot beside Grok Build (formerly Cursor), Claude Code, Codex and Devin Desktop (formerly Windsurf): billing architectures, pricing comparison, optimisation levers | `finops-ai-dev-tools.md` |
 | Copilot usage behind other agents (`totals_by_client`) and overlap with direct API keys | `finops-ai-dev-tools.md`, "Cost attribution patterns" and "Cross-tool spend overlap" |
 | When a seat stops capping spend | `finops-ai-dev-tools.md`, "The governance gap" |
 | The monthly AI credit pool: its size, what is left of it, what lapses at month end | `finops-sam.md`, "Prepaid credit balances by vendor", and `playbooks/cross-cloud-expiring-prepaid-ai-credits.md` |

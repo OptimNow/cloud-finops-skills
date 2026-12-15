@@ -28,7 +28,7 @@ questions:
 # FinOps for AI Coding Tools
 
 > Cost governance for AI-assisted development tools - covering seat-based IDE assistants
-> (Cursor, GitHub Copilot, Windsurf) and BYOK coding agents (Claude Code, OpenAI Codex).
+> (Grok Build, GitHub Copilot, Devin Desktop) and BYOK coding agents (Claude Code, OpenAI Codex).
 > Billing models, cost drivers, attribution patterns, and optimisation levers.
 >
 > GitHub Copilot's plan structure, AI credits and dated billing changes are in
@@ -63,7 +63,7 @@ optimisation levers are available.
 
 ### Seat + usage (vendor-mediated)
 
-Tools like Cursor, GitHub Copilot, and Windsurf manage the API routing. You pay the tool
+Tools like Grok Build, GitHub Copilot, and Devin Desktop manage the API routing. You pay the tool
 vendor, not the model provider. The vendor decides which models are available, how tokens
 are consumed, and what cost data to expose through dashboards or APIs.
 
@@ -88,7 +88,7 @@ also have no vendor-side cost dashboard unless you build or buy one.
 
 | Dimension | Seat + usage (vendor-mediated) | BYOK / API-direct |
 |---|---|---|
-| Examples | Cursor, Copilot, Windsurf | Claude Code (API key mode), Codex CLI (API key mode) |
+| Examples | Grok Build, Copilot, Devin Desktop | Claude Code (API key mode), Codex CLI (API key mode) |
 | Who you pay | Tool vendor | Model provider (Anthropic, OpenAI) |
 | Billing model | Subscription + token overage | Direct API token consumption |
 | Cost visibility | Vendor dashboard / Admin API | API provider billing + custom tooling |
@@ -98,25 +98,25 @@ also have no vendor-side cost dashboard unless you build or buy one.
 
 ---
 
-## Cursor (primary deep-dive)
+## Grok Build, formerly Cursor (primary deep-dive)
 
-Cursor is one of the most widely adopted AI coding assistants, and its cost mechanics
+Grok Build (formerly Cursor) is one of the most widely adopted AI coding assistants, and its cost mechanics
 are a template for evaluating any seat + usage tool.
 
 ### Pricing model
 
-Cursor has two cost layers: a fixed subscription and variable usage-based token charges.
+Grok Build has two cost layers: a fixed subscription and variable usage-based token charges.
 
-**Current plans (read 17 October 2026).** Cursor is now sold through the X
-Subscription and now trades as Grok Build (its pages redirect to grok.com, read
+**Current plans (read 17 October 2026).** The product is sold through the X
+Subscription and trades as Grok Build (cursor.com pages redirect to grok.com, read
 10 December 2026); each paid plan includes one usage pool shared with Grok.
 Two changes alter the cost shape, not only the price:
 
-- **The pool covers Cursor's own models only** (Grok and Composer). Claude, GPT and
+- **The pool covers Grok Build's own models only** (Grok and Composer). Claude, GPT and
   Gemini sit outside it: on Premium and above they bill at API list price from the first
   request, paid from prepaid credit, and on Teams and Enterprise at API list price plus a
   Token Rate, a flat surcharge per million tokens. Plus has no
-  third-party models at all. A team that relies on Claude or GPT inside Cursor has moved
+  third-party models at all. A team that relies on Claude or GPT inside Grok Build has moved
   from a seat with an included allowance to metered spend from token one.
 - **The pool resets weekly, not monthly.** Usage reports and forecasts built on a
   monthly pool now misread when the allowance runs out.
@@ -130,10 +130,10 @@ Two changes alter the cost shape, not only the price:
 | Teams (a Premium, Super or Ultra seat) | Matches the seat tier | API list price plus Token Rate |
 | Enterprise | Pooled usage | API list price plus Token Rate |
 
-On Teams and Enterprise, the Router's Balance and Intelligence modes choose a Cursor or
+On Teams and Enterprise, the Router's Balance and Intelligence modes choose a Grok Build or
 a third-party model per request; a route to a third-party model bills as third-party
 usage, so the router can create spend nobody chose. Cost mode always draws from the
-pool. Prepaid credit pays for third-party models and for Cursor-model use beyond the
+pool. Prepaid credit pays for third-party models and for Grok Build's own models beyond the
 pool, and each top-up expires 365 days after purchase; Auto Top-up refills it below a
 threshold, and a monthly additional-usage limit caps paid usage whatever the credit
 balance. Sources: [models and pricing](https://docs.grok.com/build/agents-window/models-and-pricing),
@@ -141,7 +141,7 @@ balance. Sources: [models and pricing](https://docs.grok.com/build/agents-window
 on 10 December 2026; no start date stated).
 
 **Legacy plans keep working as they are.** Hobby, Start, Pro, Pro+, Ultra and Teams
-Standard and Premium seats keep two monthly pools (Cursor Models and Other Models) and
+Standard and Premium seats keep two monthly pools (Included Models and Other Models) and
 on-demand usage. The table below describes them (structure as read on the pricing page in
 August 2026; the page no longer lists these plans, so a legacy seat's price is read from
 the invoice).
@@ -156,7 +156,9 @@ the invoice).
 | Teams Premium | 6x the Pro seat, per seat | Larger pool per seat | Per token at model rates |
 | Enterprise | Custom | Custom | Custom |
 
-Annual billing on Pro took about 20% off the monthly seat price. Cursor renames and
+Annual billing on Pro took about 20% off the monthly seat price. The pool ratios in the
+table and this discount are no longer on Grok Build's pages, which say only that Pro+ and
+Ultra include more of each pool than Pro: treat them as unconfirmed (15 December 2026). Grok Build renames and
 restructures tiers frequently - check which lineup each seat is on before building a seat
 forecast, because a mixed estate of legacy and current plans has two cost shapes.
 
@@ -165,29 +167,33 @@ forecast, because a mixed estate of legacy and current plans has two cost shapes
 Token rates depend on which model handles the request. This is the cost variable with the
 widest range:
 
-- **Auto mode** (Cursor's default routing): the earlier flat Auto rate was retired -
-  Auto now bills at the API rate of whichever model it routes to, so its cost tracks
-  the routing mix rather than a fixed figure
-- **First-party models** (Composer, Grok variants): included in the plan's pool with
-  no separately published per-token rate
+- **Auto mode** (Grok Build's default routing) has three modes: Cost (classic Auto, the
+  only mode on individual plans) bills as an included-model request and draws from the
+  weekly pool whatever model serves it; Balance and Intelligence (Teams and Enterprise
+  with the Router on) bill at the routed model's list price, so their cost tracks the
+  routing mix (models and pricing page, read 15 December 2026)
+- **First-party models** (Composer, Grok variants): included in the plan's weekly pool;
+  beyond the pool they bill from prepaid credit at per-token rates published on the
+  models and pricing page
 - **Third-party models** (e.g. the Claude Opus family): on legacy plans they draw from
-  the "Other Models" pool and then bill at the provider's rate; on current plans they
+  the "Other Models" pool and then bill at the provider's rate (no longer stated on the
+  current page, unconfirmed 15 December 2026); on current plans they
   bill at API list price from the first request, outside the pool (see "Current plans"
   above)
 
-A 10-50x gap exists between the cheapest and most expensive models available in Cursor.
+A 10-50x gap exists between the cheapest and most expensive models available in Grok Build.
 Even small shifts in model distribution across a team show up on the invoice fast.
 
 ### Max mode
 
-Max mode uses the maximum context window for all models, which increases input token
-consumption per request. It is a legitimate feature for working with large codebases, but
+Max mode (legacy request-based plans only) extends a model's context window beyond its
+default limit, which increases input token consumption per request. It is a legitimate feature for working with large codebases, but
 if enabled organisation-wide by default, the token consumption increase may not be
 justified for every use case.
 
 ### Cost drivers
 
-Four dimensions explain what is behind a Cursor invoice:
+Four dimensions explain what is behind a Grok Build invoice:
 
 | Dimension | What it reveals | FinOps action |
 |---|---|---|
@@ -198,19 +204,19 @@ Four dimensions explain what is behind a Cursor invoice:
 
 ### Built-in cost tracking and its limits
 
-Cursor's Admin API (Enterprise in its API overview, Team and Enterprise on its dashboard
+Grok Build's Admin API (Enterprise in its API overview, Team and Enterprise on its dashboard
 page; read 10 December 2026) provides structured data by model, token type, and
 developer email. This is useful raw data, but it is not a cost management tool:
 
 - No trending (month-over-month spend changes)
 - No alerting in the API; dashboard email spend alerts do not stop usage
-- Team grouping only through Enterprise billing groups; otherwise developer emails
-- No cross-provider view (Cursor spend is isolated from cloud and direct API spend)
+- Team grouping through Enterprise billing groups or team directory groups (spend and policy within one team); otherwise developer emails
+- No cross-provider view (Grok Build spend is isolated from cloud and direct API spend)
 
 For small teams, pulling Admin API data into a spreadsheet may be sufficient. For
 organisations with dozens or hundreds of developers across multiple teams, you need
 tooling that handles aggregation, team allocation, and alerting. Third-party FinOps
-platforms (Vantage, CloudZero, Finout) support Cursor natively and can provide this
+platforms (Vantage, CloudZero, Finout) support Cursor (now Grok Build) natively and can provide this
 layer.
 
 ---
@@ -256,16 +262,16 @@ standard API rates. The per-model rates are in the AI Pricing Hub
 carries the tier structure and the ratios between models, not the rates, and neither is
 repeated here.
 
-Anthropic's own data (as of September 2026) puts the average Claude Code user on API
-key mode at around $13 per developer per active day, with 90% of users staying under
+Anthropic's own data (costs page, read 15 December 2026) puts the average across
+enterprise deployments at around $13 per developer per active day, with 90% of users staying under
 $30 per active day, and $150-250 per developer per month at sustained usage. Source:
 https://code.claude.com/docs/en/costs.
 
 **Important cross-reference:** Claude Code usage on API key mode is subject to the same
-billing mechanics documented in `finops-anthropic.md` - Fast mode (2x, Opus-tier only),
+billing mechanics documented in `finops-anthropic.md` - Fast mode (2x, on Opus 5.5, Opus 5, Fable 5.2 and Mythos 5.2 only),
 prompt-caching multipliers, and Batch API discounts. Read the multipliers there and the
 rates in the AI Pricing Hub rather than here; this file states the developer-tool
-consequences, `finops-anthropic.md` is the source of truth for the mechanics. Fast mode was introduced in Claude Code and doubles
+consequences, `finops-anthropic.md` is the source of truth for the mechanics. Fast mode launched in Claude Code and on the Claude API together (7 February 2026) and doubles
 the unit price of a session on the models that support it, which makes it a governance
 question wherever developers can toggle it themselves.
 
@@ -283,9 +289,11 @@ client surfaces those limits proactively in its usage warnings - the spending ca
 reset time and the operator message - rather than only failing silently or after the
 fact (since v2.1.225). Since v2.1.251 (28 August 2026) it also shows a spend-limit bar
 in `/usage` and exposes a `rate_limits.spend_limit` status-line field, both as a
-percentage of the cap rather than a dollar amount; the gateway server must be v2.1.225
-or later. None of this applies to Console API keys or to Team and Enterprise seats,
-which have their own admin-side alerts. The same release added a per-session
+percentage of the cap (gateway server v2.1.225 or later); since v2.1.284 they also show
+the estimated spend and the cap in US dollars, and the status-line field gains
+`used_usd`, `limit_usd` and `period`. Anthropic's gateway page describes these warnings for gateway users only and does not
+say whether Console API keys or Team and Enterprise seats get them (unconfirmed, 15 December 2026);
+those have their own admin-side alerts. The same release added a per-session
 prompt-cache line to `/cost` (hit ratio, misses, tokens re-cached, warm or cold) and a
 matching `prompt_cache` status object, so developers can see cache efficiency in the
 client rather than inferring it from billing data - useful for spotting the cache-miss
@@ -349,13 +357,15 @@ usage before credits are drawn
 read 14 November 2026).
 
 **From December 2026 that allowance is shared with Chat.** Until then a Plus, Pro or
-Business seat carries two meters: Chat has its own message limits per model, and Work
+Business seat carries two meters (as OpenAI's article read before its rewrite of
+14-15 December 2026; the current text no longer describes them, so unconfirmed): Chat has its own message limits per model, and Work
 and Codex share a separate allowance that follows the model and the task, not a count
 of messages, over a five-hour window, a weekly window or both, depending on the plan
 (the Pro tiers have no five-hour limit at present). OpenAI has announced that from December 2026 these plans carry one allowance across
 ChatGPT and Codex, measured in tokens, with Instant chat outside it. No day, no
-allowance size and no price change are published, a small group of users may see it
-earlier, and Enterprise and Edu are not named. Two consequences for sizing:
+allowance size and no price change are published, and Enterprise and Edu are not named;
+Pro and Business Premium have a weekly limit only, Plus and Business Standard a
+five-hour and a weekly window (read 15 December 2026). Two consequences for sizing:
 
 - **A seat's Codex capacity depends on the same person's Chat use.** A plan size or
   credit top-up worked out from Codex usage alone should be re-run on combined usage.
@@ -374,8 +384,9 @@ both read 25 November 2026).
 
 **Fast mode on the subscription path is a consumption multiplier.** Signed in with
 ChatGPT, Codex offers a Fast mode on supported models that draws included plan limits at
-2.5x the Standard rate, and purchased credits or Enterprise pay-as-you-go usage at 2x (as
-of 13 October 2026). It is toggled per session with `/fast`, and it can be persisted as
+2x the Standard rate on the current models (2.5x on the GPT-6.1 and GPT-6 families; the
+Standard rate on ChatGPT Business through 31 December 2026), and purchased credits or
+Enterprise pay-as-you-go usage at 2x (read 15 December 2026). It is toggled per session with `/fast`, and it can be persisted as
 the default in `config.toml` (`service_tier = "fast"` with `[features].fast_mode = true`),
 which is how one configuration line multiplies a whole team's consumption. Fast mode
 credits are not available in API key mode, which uses the API `service_tier` premiums
@@ -395,16 +406,18 @@ https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpri
 (the former Codex rate card, article 20001106, opened this page on 25 November 2026).
 
 **API key mode:** when switched to API key mode, Codex bills per token at standard
-OpenAI API rates for the current Codex-facing models (GPT-5.x-Codex variants).
+OpenAI API rates for whichever API model the key routes to (Codex now recommends
+general GPT-6.x models; the GPT-5.x-Codex variants are legacy, read 15 December 2026).
 **This file deliberately does not carry an OpenAI rate card:** a stale table invites
 a forecast built on retired models.
 
 For OpenAI capacity planning, price against https://openai.com/api/pricing/ at the time
 of the exercise. The structural points that do not rot:
 
-- **The Codex-facing models and the general API models are priced separately** - a
-  Codex seat estimate built from general API rates will be wrong in both directions
-  depending on which model the seat routes to.
+- **Price a Codex seat against the model it routes to** - Codex now recommends general
+  API models at their standard rates, while legacy Codex-specific models such as
+  `gpt-5.3-codex` keep their own rate row; an estimate built on the wrong row is wrong
+  in either direction.
 - **Reasoning-model output tokens dominate.** Where a reasoning model is in play,
   output volume, not input, drives the bill, which inverts the usual prompt-caching
   advice that assumes input-heavy workloads.
@@ -417,10 +430,11 @@ https://openai.com/index/introducing-gpt-5-5/,
 https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing,
 https://openai.com/api/pricing/
 
-OpenAI claims Codex CLI is approximately 4x more token-efficient than Claude Code, meaning
-the same budget covers more work. This claim should be validated against your own workloads
+A claim circulates that Codex CLI is about 4x more token-efficient than Claude Code. The
+OpenAI page it was attributed to makes no comparison with Claude Code (read 15 December 2026), so
+treat it as unsourced. This claim should be validated against your own workloads
 before using it for capacity planning. Note that OpenAI's model naming evolves frequently
-(e.g. GPT-5.4, GPT-5.3-Codex, GPT-5.1-Codex-Mini) - verify current model names and rates
+(e.g. GPT-6.3 Astra, GPT-6.2 Sol, GPT-5.4, GPT-5.3-Codex; GPT-5.1-Codex-Mini is already shut down) - verify current model names and rates
 against the OpenAI pricing page.
 
 ### Cost tracking
@@ -431,7 +445,7 @@ via User-Agent header.
 
 ---
 
-## GitHub Copilot (own guide) and Windsurf (comparison)
+## GitHub Copilot (own guide) and Devin Desktop, formerly Windsurf (comparison)
 
 These tools are included for reference. Both are seat + usage tools with vendor-mediated
 billing.
@@ -448,9 +462,9 @@ mechanics, code review billing, model retirements and the billing usage reports 
 `finops-github-copilot.md`; the usage metrics report (`totals_by_client`) is under
 "Cost attribution patterns" below.
 
-### Windsurf (now "Devin Desktop")
+### Devin Desktop (formerly Windsurf)
 
-Windsurf overhauled its pricing in March 2026, retiring the credit system in favour of
+The vendor, then Windsurf, overhauled its pricing in March 2026, retiring the credit system in favour of
 daily/weekly usage quotas, and rebranded to **Devin Desktop** in June 2026 (windsurf.com
 now redirects to devin.ai - expect the vendor name change to surface in invoices and
 SaaS-management inventories).
@@ -460,13 +474,13 @@ SaaS-management inventories).
 | Plan | Seat | Usage model | Notes |
 |---|---|---|---|
 | Free | Free | Limited quota | - |
-| Pro | Individual baseline | Daily/weekly usage quota | The former mid-tier at 2x Pro no longer exists |
+| Pro | Individual baseline | Daily/weekly usage quota | No plan at 2x Pro today; a former mid-tier is not named on the vendor's pages (unconfirmed, 15 December 2026) |
 | Max | 10x Pro | Larger quota | Top individual tier |
-| Teams | A flat team fee plus seats at 2x Pro | Quota per seat | Centralised billing, admin analytics |
-| Enterprise | Custom | Per-seat allocation | SSO, compliance |
+| Teams | One flat team fee (4x Pro) for up to 100 members, no per-seat price | Shared on-demand team credits | Centralised billing, admin analytics, SAML/OIDC SSO |
+| Enterprise | Custom | Per-seat allocation (not on the pricing page, unconfirmed 15 December 2026) | SCIM, role-based access control, central admin controls |
 
 Usage beyond the included quota bills at underlying model API pricing. The legacy
-credit mechanics ($0.04/credit with a 20% margin, add-on credit packs) were retired
+credit mechanics ($0.04/credit, add-on credit packs; the 20% margin often quoted is not on the vendor's page) were retired
 with the March 2026 overhaul and survive only on historical invoices.
 
 ---
@@ -477,14 +491,14 @@ Cost attribution for AI dev tools is harder than for cloud infrastructure. There
 resource IDs, no native tagging, and no equivalent of CUR or Cost Management exports. The
 approach depends on the billing architecture.
 
-### For vendor-mediated tools (Cursor, Copilot, Windsurf)
+### For vendor-mediated tools (Grok Build, Copilot, Devin Desktop)
 
 **Vendor Admin API** (where available): pull usage data by developer email, model, and
 token type. Roll up to teams manually or using virtual tagging in a third-party platform.
 Limitations: Enterprise tier often required, no native team grouping, no alerting.
 
 **Third-party FinOps platforms**: tools like Vantage, CloudZero, or Finout support native
-Cursor integrations and can aggregate spend, create virtual team tags from developer
+Cursor (Grok Build) integrations and can aggregate spend, create virtual team tags from developer
 emails, provide trending and alerting, and show AI dev tool costs alongside cloud
 infrastructure spend.
 
@@ -539,7 +553,7 @@ billing data but limited per-developer or per-team granularity.
 
 ## Optimisation levers
 
-### For seat + usage tools (Cursor, Copilot, Windsurf)
+### For seat + usage tools (Grok Build, Copilot, Devin Desktop)
 
 **Model routing governance** - the lever that moves the bill most, because of the
 10-50x rate gap noted above. Ensure expensive reasoning
@@ -548,8 +562,8 @@ completions. A team defaulting to the most capable model for every request will 
 10-50x more than one using the auto-routing or budget models for standard work.
 
 **Max mode / premium mode governance** - make premium modes opt-in per task, not default-on
-organisation-wide. Max mode increases input token consumption on every request by using the
-full context window.
+organisation-wide. Max mode increases input token consumption on every request by extending
+the context window beyond the model's default.
 
 **Plan tier right-sizing** - track the ratio of included usage to overage spend monthly.
 If overages consistently exceed the subscription cost, either upgrade the tier or
@@ -557,7 +571,7 @@ investigate whether usage patterns can be adjusted. If included usage is consist
 underconsumed, you may be over-provisioned on seats.
 
 **Usage caps on credit-funded plans** - where a tool funds overage from prepaid credit
-(current Cursor plans), set the monthly additional-usage limit (on Teams, also the
+(current Grok Build plans), set the monthly additional-usage limit (on Teams, also the
 per-member default) and the Auto Top-up threshold deliberately; together they are the
 only hard ceiling on third-party model spend, and an Auto Top-up with no monthly limit
 has none.
@@ -594,8 +608,9 @@ lifetime the Responses API added on 20 October 2026), and implicit caching
 (the default) writes the prefix up to the latest eligible message on every request that
 misses the cache. A request above 272K input tokens is repriced in full (2x input, 1.5x
 output), so long agent contexts can double their cost at one boundary. And the speed
-tiers are premiums: Fast at 2x and Ultrafast at 6x (listed for GPT-6 Astra and
-GPT-6.1 Sol on OpenAI's pricing page, read 16 October 2026), chosen per request with
+tiers are premiums: Fast at 2x and Ultrafast at 6x (listed for GPT-6 Astra, GPT-6.1 Sol, GPT-6.2 Astra
+and GPT-6.2 Sol; the GPT-6.2 models are at a promotional 3x until 28 February 2027, then
+6x; OpenAI's pricing page, read 15 December 2026), chosen per request with
 `service_tier`. Govern them as
 Anthropic Fast mode is governed: allow-list, never default. Source: <https://developers.openai.com/api/docs/pricing>.
 Since 21 October 2026 OpenAI enforces that allow-list natively: Platform settings
@@ -610,9 +625,10 @@ the policy. Source: <https://developers.openai.com/api/docs/guides/error-codes>.
 **LiteLLM budget caps** - set hard or soft budget limits per team or project at the proxy
 level. Prevents runaway spend from a single developer or workflow. Size a hard cap for
 the output ceiling, not for expected spend: LiteLLM reserves each request's maximum cost
-before sending it, priced from the request's `max_tokens` (or the model's limit when it
-is absent), and replaces the reservation with the actual cost afterwards
-([budgets](https://docs.litellm.ai/docs/proxy/users)). A coding agent asks for a large
+before sending it, priced from its input plus the request's `max_tokens` (or 16,384
+output tokens, capped at the model's output limit, when it sends none), and replaces the
+reservation with the actual cost afterwards
+([budget reservation](https://docs.litellm.ai/docs/proxy/budget_reservation), read 15 December 2026). A coding agent asks for a large
 output ceiling on most calls (Claude Code uses a per-model default, 32,000 tokens for a
 model ID it cannot resolve, as behind some gateways), so each call in flight holds the
 price of its whole ceiling, and a cap sized on expected spend refuses parallel sessions
@@ -627,8 +643,9 @@ concurrent requests overshoot the cap, as LiteLLM documents.
 tokens, for the organisation (`finops-anthropic.md`, "Modifiers").
 
 **Context window management** - the 200K repricing cliff applied to older Claude models
-that reached 1M context via a beta header; the current generation prices flat across a
-1M window (see "Context window pricing" in `finops-anthropic.md`). On current models the
+that reached 1M context via a beta header (retired 30 April 2026); the current
+generation prices flat across a 1M window, except Haiku 5.5, which reprices a whole
+request once its prompt passes 100K tokens (see "Context window pricing" in `finops-anthropic.md`). On current models the
 exposure is therefore token *volume* and context exhaustion, not a rate cliff - monitor
 input tokens because long contexts cost more in absolute terms, not because a threshold
 reprices the request. Check which models the estate pins before designing an
@@ -715,15 +732,15 @@ Two data sources expose this without a third-party tool:
 ## Cross-tool spend overlap
 
 Many engineering organisations use multiple AI coding tools simultaneously - for example,
-Cursor for IDE-based work and Claude Code for terminal-based agentic tasks, with some
+Grok Build for IDE-based work and Claude Code for terminal-based agentic tasks, with some
 developers also using direct Anthropic or OpenAI API keys for custom scripts.
 
 This is not inherently wasteful. Different tools serve different workflows. But it
 becomes a cost problem when:
 
-- The same developer is paying for a Cursor Teams seat and a Claude Max 5x
+- The same developer is paying for a Grok Build Teams seat and a Claude Max 5x
   subscription but only actively using one
-- Cursor is routing requests to Claude models while the team also pays for direct
+- Grok Build is routing requests to Claude models while the team also pays for direct
   Anthropic API usage for the same models
 - Multiple API keys exist across the organisation with no centralised tracking, creating
   shadow AI spend
@@ -732,7 +749,7 @@ becomes a cost problem when:
 
 ### How to audit
 
-1. List all AI dev tool subscriptions (Cursor, Copilot, Windsurf seats) and API accounts
+1. List all AI dev tool subscriptions (Grok Build, Copilot, Devin Desktop seats) and API accounts
    (Anthropic, OpenAI)
 2. Map developer overlap - which individuals appear in multiple billing streams
 3. Assess whether the overlap is intentional (different tools for different workflows) or
@@ -753,11 +770,11 @@ becomes a cost problem when:
 
 | Tool | Type | Seat cost | Token / usage model | Enterprise option | Proxy-compatible |
 |---|---|---|---|---|---|
-| **Cursor** | Seat + usage | Teams seats at the Premium, Super or Ultra tier (current plans, October 2026); legacy Teams Standard / Premium seats still run | Weekly pool for Cursor's own models; third-party models metered from the first request (current plans) | Yes (custom) | No (vendor-mediated) |
+| **Grok Build (formerly Cursor)** | Seat + usage | Teams seats at the Premium, Super or Ultra tier (current plans, October 2026); legacy Teams Standard / Premium seats still run | Weekly pool for Grok Build's own models; third-party models metered from the first request (current plans) | Yes (custom) | No (vendor-mediated) |
 | **Claude Code** | BYOK or subscription | Pro, Max (5x Pro usage at 5x the price), Ultra (10x at 10x); Team Standard and Premium seats; Enterprise seat plus API-rate usage | API key: per-token at current Claude-model rates (see `finops-anthropic.md` for the rate structure) | Via Anthropic Enterprise | Yes (API key mode) |
 | **OpenAI Codex** | BYOK or subscription | ChatGPT Plus and up | API key: per-token at current Codex-model rates (see OpenAI pricing page) | Via OpenAI Enterprise | Yes (API key mode) |
 | **GitHub Copilot** | Seat + usage | Pro, Pro+ (about 4x Pro), Max (10x Pro); Business (about 2x Pro) and Enterprise (about 2x Business) per seat | AI-credit overage priced on underlying model cost (the legacy flat per-request rate retired June 2026) | Yes (Enterprise seat plus a GitHub Enterprise Cloud seat, about 1.5x the Copilot seat alone) | No (vendor-mediated) |
-| **Windsurf (Devin Desktop)** | Seat + usage | Pro, Max (10x Pro), Teams (a flat team fee plus seats at 2x Pro) | Daily/weekly quota + API-priced overage (credits retired March 2026) | Yes (custom) | No (vendor-mediated) |
+| **Devin Desktop (formerly Windsurf)** | Seat + usage | Pro, Max (10x Pro), Teams (one flat team fee, 4x Pro, up to 100 members) | Daily/weekly quota + API-priced overage (credits retired March 2026) | Yes (custom) | No (vendor-mediated) |
 
 ---
 
@@ -790,16 +807,16 @@ The two billing architectures above have very different blast radii, and budgets
 the wrong side of the line from where governance attention usually goes:
 
 - **Subscription / seat plans cap spend within a plan period, on two conditions.** A
-  Cursor seat, a Copilot seat, or a Claude Code Max plan has a ceiling: once the included
+  Grok Build seat, a Copilot seat, or a Claude Code Max plan has a ceiling: once the included
   usage is consumed, the developer hits a rate limit, not an overage cliff. That holds
-  only while paid usage past the allowance is off: third-party models on Cursor's current
+  only while paid usage past the allowance is off: third-party models on Grok Build's current
   plans, Claude usage credits and Copilot AI Credits paid usage all bill past it (see each
   tool's section; for Copilot, `finops-github-copilot.md`). It also holds only until the
   vendor changes the plan. A flat price
   over a cost that moves with usage leaves the margin risk with the vendor, and this file
   records four plan changes that moved usage onto metered billing or a tighter allowance:
-  Cursor's third-party models, Copilot's move to AI credits (`finops-github-copilot.md`),
-  Windsurf's quotas and Fable
+  Grok Build's third-party models, Copilot's move to AI credits (`finops-github-copilot.md`),
+  Devin Desktop's quotas and Fable
   outside Claude plan limits. Treat the seat line as bounded for the current period only,
   re-baseline at each plan change, and on an enterprise agreement ask for a price lock and
   a notice period before the allowance or a model's credit cost changes. (The margin
@@ -814,7 +831,7 @@ the wrong side of the line from where governance attention usually goes:
   lands 24-48 hours later on the provider bill rather than in a vendor dashboard.
 - **A subscription is not a cheaper way to run API workloads.** Anthropic states that
   Pro, Max and Ultra usage limits assume ordinary, individual use, and that developers
-  building products or services, the Agent SDK included, must use API key
+  building products or services, the Agent SDK included, should use API key
   authentication; routing requests through subscription credentials on behalf of users
   is not permitted. A plan to move shared pipelines or a product's traffic onto Max seats
   to cap spend breaks the terms, so price those workloads at API rates

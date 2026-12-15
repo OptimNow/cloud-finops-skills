@@ -1,7 +1,7 @@
 ---
 name: cross-cloud-coding-agent-token-waste
 scope: cross-cloud
-service: AI coding agents (Claude Code / Cursor / GitHub Copilot / Codex)
+service: AI coding agents (Claude Code / Grok Build, formerly Cursor / GitHub Copilot / Codex)
 waste_category: ai-ml-inefficiency
 confidence: likely
 questions:
@@ -16,7 +16,7 @@ questions:
 
 ## Problem
 
-Agentic coding tools (Claude Code, Cursor, GitHub Copilot, Codex, and the
+Agentic coding tools (Claude Code, Grok Build (formerly Cursor), GitHub Copilot, Codex, and the
 open-source CLIs) bill by the token, and the whole conversation history is
 re-sent as input on every turn, so spend compounds with conversation length
 rather than with the number of tasks completed. In the sessions OptimNow has
@@ -122,7 +122,7 @@ your own workload before a fleet rollout.
    cache away.
 3. **Cap and route.** Set per-seat or per-key dollar budgets (native admin
    controls, or a gateway such as LiteLLM or Portkey) and route routine work to a
-   cheaper tier (RouteLLM, Cursor Auto, a cheap-tier-in-front gateway). Reserve
+   cheaper tier (RouteLLM, Grok Build Auto, a cheap-tier-in-front gateway). Reserve
    the frontier model for work where it raises the success rate, which usually
    also shrinks human verification time.
 4. **Cut context re-ingestion.** This is the quadratic driver behind bill-shock.
