@@ -12,7 +12,7 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
-## Unreleased
+## 1.60.0 (15 December 2026)
 
 ### New and corrected content
 
@@ -74,8 +74,31 @@ yet tagged.
   folder target (claude-code, gemini-cli) and a project target is refused. The
   generated files are unchanged (release review RR-baseline-11 to RR-baseline-14).
 
+### Upgrading
+
+- **Claude directory plugin**: the directory still holds the plugin at 1.52.0, so what
+  reaches you depends on whether it publishes this version. When it does, a copy that
+  follows the directory receives everything released since 1.52.0.
+- **Claude Code marketplace** (`cloud-finops@optimnow`): run
+  `/plugin update cloud-finops@optimnow` once this version is tagged.
+- **Hosted connector** (`https://mcp.optimnow.io/mcp`): nothing to do; the release
+  deploys it. Its catalogue is unchanged (55 references, 50 playbooks), and its seven
+  tools keep their names, descriptions and parameters. An argument longer than its cap
+  now gets the answer for an unknown value, and a value quoted back is cut to 200
+  characters; no real call is affected.
+- **PyPI package**: `pip install -U cloud-finops-mcp`.
+- **Installer**: run it again to pick up the corrected content. It now keeps a dated
+  backup of any file it did not write, and refuses a symbolic link in the destination.
+- **ChatGPT and Gemini**: run the installer again and re-upload the knowledge files. On
+  ChatGPT, paste the new `instructions.md` too: its AI coding tools row names Grok Build
+  and Devin Desktop.
+
 ### For maintainers
 
+- **The directory refused a re-read of 1.59.0 on 15 December 2026** at its policy
+  step: it could not read seven commits of versions it had seen before. All seven are
+  on `main` and in the release tags from v1.52.0, and the repository is public; this
+  version replaces that candidate.
 - **The Claude directory read 1.59.0 on 13 December 2026.** It meets the directory
   policy, where the six versions before it were held, and its publication waits for a
   reviewer to lift the hold those versions left on the plugin. The scan raised one new

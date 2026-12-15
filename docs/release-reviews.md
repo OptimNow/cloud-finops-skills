@@ -16,3 +16,4 @@ in the maintainer's private report until its fix is released.
 
 | Release | Range reviewed | Date | Effort | Verdict |
 | :- | :- | :- | :- | :- |
+| 1.60.0 | `v1.59.0..b30396c` | 2026-12-15 | high | **Clear** (Blocking 0, Important 7, Nit 13) |
