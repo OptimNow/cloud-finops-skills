@@ -21,7 +21,7 @@ yet tagged.
   still a research preview; Priority Tier is legacy; the old 1M beta is retired and those
   models stop at 200K; Haiku 5.5 changes the small-to-large price spread; Cursor's Auto
   modes, the Codex fast mode multipliers and the Windsurf Teams plan are updated;
-  SageMaker now exposes DCGM GPU metrics; AgentCore memory expiry runs to 3,650 days.
+  SageMaker now exposes DCGM GPU metrics; AgentCore memory expiry runs to 3,650 days. Claims no vendor page settles are now flagged in the file with their read date, and the AI coding tools guide calls Cursor and Windsurf by their current names, Grok Build and Devin Desktop.
 - **The Tokenomics Foundation stack is now seven layers, and the prompt compression
   lever warns about the cache.** The Foundation republished its stack as L0 energy to
   L6 demand and entry points; `finops-for-ai.md` and `finops-ai-self-hosted-vs-managed.md`
