@@ -140,7 +140,7 @@ the waitlist:
 
 | Model | Fast mode premium | Status (9 November 2026) |
 |---|---|---|
-| Claude Fable 5.2 | 2x the standard rate | Available since its release on 9 November 2026; Mythos 5.2 the same, on the Claude API |
+| Claude Fable 5.2 | 2x the standard rate | Available since its release on 9 November 2026; Mythos 5.2 also on the Claude API (its start date is not on Anthropic's pages, unconfirmed 15 December 2026) |
 | Claude Opus 5.5 | 2x the standard rate | Generally available since 15 October 2026 |
 | Claude Opus 5 | 2x the standard rate | Research preview: beta header, account-manager or waitlist access |
 | Claude Opus 4.8 | None since 30 November 2026 | Removed: a fast request now returns an error (release notes, read 5 December 2026) |

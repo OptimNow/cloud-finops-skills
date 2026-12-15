@@ -179,9 +179,10 @@ context windows that balloon to hundreds of thousands of tokens. Effective archi
 use short-term memory for recent exchanges and long-term memory for persistent preferences
 and organisational context, with explicit token budgets for each layer.
 
-**AgentCore short-term memory bills by data volume, not by event (since 6 October
-2026).** Through 5 October the AgentCore pricing page listed one short-term memory
-dimension, a flat rate per new event. From 6 October it lists three: ingestion and
+**AgentCore short-term memory bills by data volume, not by event (since October
+2026).** Before, the AgentCore pricing page listed one short-term memory dimension, a
+flat rate per new event. Now it lists three (AWS's What's New is dated 12 October 2026;
+the 6 October cutover day is not on AWS's pages, unconfirmed 15 December 2026): ingestion and
 retrieval per GB of event data, and storage per GB-month prorated over each event's
 time to live (TTL). Ingestion and retrieval bill each event at a minimum of 12 KB and
 a maximum of 64 KB whatever its real size; storage uses the real size. Long-term
@@ -190,7 +191,8 @@ memory pricing did not change. What this changes for cost design:
 - **Small, frequent events got cheaper to write.** On the rates listed in October
   2026, ingesting an event at the 12 KB floor costs about one twentieth of the old
   per-event rate, and one at the 64 KB cap about one quarter (arithmetic from the
-  pricing page; re-check the page before quoting a number).
+  October 2026 pricing page; the old per-event rate is no longer published, so the
+  ratios cannot be re-checked).
 - **Reading and keeping history now cost money.** Retrieval is billed per GB read,
   so an agent that reloads its whole session history on every turn pays for that
   read each time. Fetch the last few events, not the full list.
@@ -212,7 +214,8 @@ Sources: [AWS What's New, 12 October 2026](https://aws.amazon.com/about-aws/what
 on active CPU (zero during I/O waits) and on memory held for the session's whole life.
 On V1, memory allocated at a peak stays billed until the session ends. V2 reclaims
 memory idle for 120 seconds throughout the session, at higher CPU and memory rates than
-V1. Since 12 November 2026 V2 is the default for new runtimes in 19 commercial Regions;
+V1 (the pricing page lists V2 only: the V1 rates and the V1 memory behaviour are
+unconfirmed, 15 December 2026). Since 12 November 2026 V2 is the default for new runtimes in 19 commercial Regions;
 existing runtimes stay on V1 until moved, and a new runtime stays on V1 only if
 `platformVersion` is set to `V1`
 ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/new-agentcore-runtime-default/),
@@ -399,12 +402,13 @@ verifies, settles, and returns the resource with a receipt.
 
 | Layer | What exists (as of July 2026) |
 |---|---|
-| Protocol | **x402** - open standard, created by Coinbase, now a Linux Foundation project (x402 Foundation; Coinbase and Cloudflare founding members; AWS, Stripe, Google and Visa among the premier members; 40 members at the July 2026 launch). **MPP** (Machine Payments Protocol) - Stripe + Tempo Labs, IETF standards track, adds card rails and streaming payment sessions, backwards-compatible with x402 |
+| Protocol | **x402** - open standard, created by Coinbase, now a Linux Foundation project (x402 Foundation; initially developed by Coinbase, Cloudflare and Stripe; AWS, Cloudflare, Coinbase, Google, Stripe and Visa among the premier members; 40 members at the July 2026 launch). **MPP** (Machine Payments Protocol) - Stripe + Tempo Labs, IETF standards track, adds card rails and streaming payment sessions, backwards-compatible with x402 |
 | Platform rails | **Amazon Bedrock AgentCore Payments** - managed wallets via Coinbase CDP or Stripe (Privy); every payment runs in a *payment session* with a spending cap (`maxSpendAmount`) and expiry; wallets start empty and the end user explicitly grants the agent transaction permission; AgentCore Gateway reaches paid MCP servers/APIs incl. the Coinbase x402 Bazaar catalogue. **Cloudflare Agents SDK** - agents that pay (optional human-in-the-loop confirmation per payment) and services that charge (`paidTool` for MCP servers, `x402-hono` middleware for HTTP Workers) |
 | Control plane | **Ampersend** (Edge & Node, on x402 + Google A2A) - team wallets, funding automation, approvals, spend observability. Early entrant; expect a category |
 
 Scale signal: x402.org self-reported counters showed ~75M transactions / ~$24M
-volume / ~22k sellers over 30 days in July 2026 - an average of ~$0.32 per
+volume / ~22k sellers over 30 days in July 2026 (the counters are no longer on the site,
+unconfirmed 15 December 2026) - an average of ~$0.32 per
 transaction. Micro-transactions at high frequency, not few large charges.
 
 **FinOps implications:**

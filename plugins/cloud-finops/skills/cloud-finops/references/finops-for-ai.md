@@ -133,7 +133,7 @@ allowance). Book credit purchases as prepayments, not usage, and allocate from t
 gateway's per-request cost logs; unused OpenRouter credits can expire after a year.
 
 **Real-time cost ingestion** - token counts must be captured as model responses are
-returned, not retrieved from billing exports. Cost Explorer lags 24-48 hours - acceptable
+returned, not retrieved from billing exports. Cost Explorer refreshes at least once every 24 hours and some data arrives later (AWS gives no upper bound) - acceptable
 for EC2, not for workloads where a misconfigured agent can generate thousands of dollars
 within hours.
 
@@ -342,7 +342,7 @@ version); log full request and response content only for sampled traffic or erro
 | Training job attribution | SageMaker tags -> CUR | AzureML resource group + tags -> Cost Management | Vertex AI project labels -> BigQuery |
 | Inference attribution | Tags on provisioned throughput + app instrumentation | Separate AOAI accounts + tags + app instrumentation | Project labels + API call labels + Cloud Monitoring |
 | Token-level unit economics | App instrumentation + CloudWatch | App instrumentation + Azure Monitor | App instrumentation + Cloud Monitoring |
-| AI cost visibility | Bedrock inference profiles (limited) | Cost Management AI views | AI Cost Summary Agent (preview) + Cloud Billing "Originating products" filter/group-by and Gemini Enterprise preset report |
+| AI cost visibility | Bedrock inference profiles (limited) | Cost Management data shown per agent and per model deployment in the Foundry portal (preview); no "AI view" in Cost Management itself | AI Cost Summary Agent (preview) + Cloud Billing "Originating products" filter/group-by and Gemini Enterprise preset report |
 
 As of July 2026, Anthropic ships native cost governance tooling directly (announced 2 July
 2026, independent of any model release): admin spend analytics by group and user, model
@@ -599,8 +599,9 @@ ratios measured against it are ten times higher (Sonnet 20x, Opus 5.5 40x, Fable
 80x). The spread is vendor-specific and moves across generations: the Claude 3-era
 small-to-large ratio was roughly 60x, it narrowed to 4-8x against Haiku 4.5, and Haiku 5.5
 widens it back to 40-80x, while OpenAI's spread
-depends on the pairing: about 20x within one model family and 150x or more from a nano
-model to a pro reasoning model. A vendor whose spread is 100x rewards
+depends on the pairing: from about 25x (GPT-5.6) to 80-100x (GPT-6) within one model family, and 150x or more
+from a nano model to a pro reasoning model (worked out from OpenAI's pricing table,
+15 December 2026; OpenAI states no ratio). A vendor whose spread is 100x rewards
 tiered routing far more than one at 5x, and that alone can decide whether the routing
 harness is worth building.
 
@@ -649,7 +650,8 @@ September 2026).
 - Cache system prompts and static context (Anthropic and OpenAI support prompt caching)
 - Check whether the provider bills cache **writes** before treating caching as free.
   Anthropic always has. OpenAI direct and Azure OpenAI do from the GPT-5.6 family onwards
-  (1.25x the input rate, and on OpenAI direct that includes the Batch and Flex tiers, at
+  (1.25x the input rate on OpenAI direct; Azure's pages confirm the write charge but
+  show no multiplier, unconfirmed 15 December 2026. On OpenAI direct that includes the Batch and Flex tiers, at
   1.25x their discounted input rate, though Flex is not offered on new models since
   17 November 2026; GPT-5.5 and earlier carry no write charge). On
   OpenAI direct's Responses API, GPT-5.6 and later can also take a 12-hour lifetime
@@ -659,7 +661,7 @@ September 2026).
   (`finops-azure-openai.md`). One 12-hour write costs two 30-minute writes, so it pays
   only where the prefix would otherwise be written three or more times in 12 hours, and
   upgrading live 30-minute coverage bills a new write with no credit. Bedrock
-  depends on the model: Claude writes at 1.25x or 2x by TTL, recent OpenAI models and
+  depends on the model: Claude writes at 1.25x or 2x by TTL (Anthropic's multipliers; Bedrock's pages give none, unconfirmed 15 December 2026), recent OpenAI models and
   Kimi K3 at 1.25x, older OpenAI models at no premium. Vertex AI writes Gemini caches at
   the standard input rate (explicit caches add a storage charge, see
   `finops-vertexai.md`), but Claude on Vertex AI bills Anthropic's write premium, 1.25x

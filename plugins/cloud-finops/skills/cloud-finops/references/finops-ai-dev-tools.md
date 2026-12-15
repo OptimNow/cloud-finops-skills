@@ -156,7 +156,9 @@ the invoice).
 | Teams Premium | 6x the Pro seat, per seat | Larger pool per seat | Per token at model rates |
 | Enterprise | Custom | Custom | Custom |
 
-Annual billing on Pro took about 20% off the monthly seat price. Cursor renames and
+Annual billing on Pro took about 20% off the monthly seat price. The pool ratios in the
+table and this discount are no longer on Cursor's pages, which say only that Pro+ and
+Ultra include more of each pool than Pro: treat them as unconfirmed (15 December 2026). Cursor renames and
 restructures tiers frequently - check which lineup each seat is on before building a seat
 forecast, because a mixed estate of legacy and current plans has two cost shapes.
 
@@ -174,7 +176,8 @@ widest range:
   beyond the pool they bill from prepaid credit at per-token rates published on the
   models and pricing page
 - **Third-party models** (e.g. the Claude Opus family): on legacy plans they draw from
-  the "Other Models" pool and then bill at the provider's rate; on current plans they
+  the "Other Models" pool and then bill at the provider's rate (no longer stated on the
+  current page, unconfirmed 15 December 2026); on current plans they
   bill at API list price from the first request, outside the pool (see "Current plans"
   above)
 
@@ -288,8 +291,9 @@ fact (since v2.1.225). Since v2.1.251 (28 August 2026) it also shows a spend-lim
 in `/usage` and exposes a `rate_limits.spend_limit` status-line field, both as a
 percentage of the cap (gateway server v2.1.225 or later); since v2.1.284 they also show
 the estimated spend and the cap in US dollars, and the status-line field gains
-`used_usd`, `limit_usd` and `period`. None of this applies to Console API keys or to Team and Enterprise seats,
-which have their own admin-side alerts. The same release added a per-session
+`used_usd`, `limit_usd` and `period`. Anthropic's gateway page describes these warnings for gateway users only and does not
+say whether Console API keys or Team and Enterprise seats get them (unconfirmed, 15 December 2026);
+those have their own admin-side alerts. The same release added a per-session
 prompt-cache line to `/cost` (hit ratio, misses, tokens re-cached, warm or cold) and a
 matching `prompt_cache` status object, so developers can see cache efficiency in the
 client rather than inferring it from billing data - useful for spotting the cache-miss
@@ -353,7 +357,8 @@ usage before credits are drawn
 read 14 November 2026).
 
 **From December 2026 that allowance is shared with Chat.** Until then a Plus, Pro or
-Business seat carries two meters: Chat has its own message limits per model, and Work
+Business seat carries two meters (as OpenAI's article read before its rewrite of
+14-15 December 2026; the current text no longer describes them, so unconfirmed): Chat has its own message limits per model, and Work
 and Codex share a separate allowance that follows the model and the task, not a count
 of messages, over a five-hour window, a weekly window or both, depending on the plan
 (the Pro tiers have no five-hour limit at present). OpenAI has announced that from December 2026 these plans carry one allowance across
@@ -425,8 +430,9 @@ https://openai.com/index/introducing-gpt-5-5/,
 https://help.openai.com/en/articles/11481834-chatgpt-rate-card-business-enterpriseedu-credit-based-pricing,
 https://openai.com/api/pricing/
 
-OpenAI claims Codex CLI is approximately 4x more token-efficient than Claude Code, meaning
-the same budget covers more work. This claim should be validated against your own workloads
+A claim circulates that Codex CLI is about 4x more token-efficient than Claude Code. The
+OpenAI page it was attributed to makes no comparison with Claude Code (read 15 December 2026), so
+treat it as unsourced. This claim should be validated against your own workloads
 before using it for capacity planning. Note that OpenAI's model naming evolves frequently
 (e.g. GPT-6.3 Astra, GPT-6.2 Sol, GPT-5.4, GPT-5.3-Codex; GPT-5.1-Codex-Mini is already shut down) - verify current model names and rates
 against the OpenAI pricing page.
@@ -468,13 +474,13 @@ SaaS-management inventories).
 | Plan | Seat | Usage model | Notes |
 |---|---|---|---|
 | Free | Free | Limited quota | - |
-| Pro | Individual baseline | Daily/weekly usage quota | The former mid-tier at 2x Pro no longer exists |
+| Pro | Individual baseline | Daily/weekly usage quota | No plan at 2x Pro today; a former mid-tier is not named on the vendor's pages (unconfirmed, 15 December 2026) |
 | Max | 10x Pro | Larger quota | Top individual tier |
 | Teams | One flat team fee (4x Pro) for up to 100 members, no per-seat price | Shared on-demand team credits | Centralised billing, admin analytics, SAML/OIDC SSO |
-| Enterprise | Custom | Per-seat allocation | SSO, compliance |
+| Enterprise | Custom | Per-seat allocation (not on the pricing page, unconfirmed 15 December 2026) | SCIM, role-based access control, central admin controls |
 
 Usage beyond the included quota bills at underlying model API pricing. The legacy
-credit mechanics ($0.04/credit with a 20% margin, add-on credit packs) were retired
+credit mechanics ($0.04/credit, add-on credit packs; the 20% margin often quoted is not on the vendor's page) were retired
 with the March 2026 overhaul and survive only on historical invoices.
 
 ---
