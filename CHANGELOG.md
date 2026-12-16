@@ -16,6 +16,12 @@ yet tagged.
 
 ### New and corrected content
 
+- **Two unit-cost bases are now stated.** The App Service playbook warns that
+  consolidating apps onto one plan bills the compute to the plan, so per-app cost
+  becomes an estimate (Microsoft Learn: billing stays at plan level even with per-app
+  scaling). The on-premises rate card asks every per-TB storage rate to say whether it
+  is raw, usable or effective capacity, and to be compared with the cloud's own billing
+  basis (provisioned GB for most EBS volumes, data stored for gp3a and io2a).
 - **The runbook on expiring prepaid AI credits describes the OpenRouter balance and burn
   without a command.** It names the two read-only endpoints (`/api/v1/credits` and
   `/api/v1/activity`), the management key they need, the fields to read and how to turn
