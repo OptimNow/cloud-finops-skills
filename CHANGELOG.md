@@ -12,6 +12,17 @@ each tagged release, as do the **hosted connector** at `mcp.optimnow.io` and the
 An "Unreleased" section, when there is one, lists what is merged to `main` and not
 yet tagged.
 
+## Unreleased
+
+### New and corrected content
+
+- **Two unit-cost bases are now stated.** The App Service playbook warns that
+  consolidating apps onto one plan bills the compute to the plan, so per-app cost
+  becomes an estimate (Microsoft Learn: billing stays at plan level even with per-app
+  scaling). The on-premises rate card asks every per-TB storage rate to say whether it
+  is raw, usable or effective capacity, and to be compared with the cloud's own billing
+  basis (provisioned GB for most EBS volumes, data stored for gp3a and io2a).
+
 ## 1.60.0 (15 December 2026)
 
 ### New and corrected content

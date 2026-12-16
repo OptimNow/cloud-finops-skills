@@ -131,6 +131,16 @@ write it down before the first reprice.
 and every comparison with the cloud. Store the price as its own dimension with an
 effective date, so a new rate applies forward only.
 
+**State the capacity basis of a storage rate.** A per-TB rate means nothing until it
+says whether it prices raw capacity, usable capacity after protection, or effective
+capacity after deduplication and compression, and which data-reduction ratio was
+assumed and where it was measured; array vendors report capacity in different ways
+(Tom Mack, Visual One Intelligence, FinOps Weekly, November 2026). Compare the rate
+with the cloud's own billing basis, not only its list rate: most Amazon EBS volume
+types bill the GB provisioned until the storage is released
+([Amazon EBS pricing](https://aws.amazon.com/ebs/pricing/), read 16 December 2026),
+while gp3a and io2a bill the data stored (`finops-whats-new.md`, 30 November 2026).
+
 ---
 
 ## Running the internal bill

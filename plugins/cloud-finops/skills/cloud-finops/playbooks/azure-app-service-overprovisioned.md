@@ -95,6 +95,16 @@ AzureMetrics
 3. **Consolidate low-traffic apps** onto a single shared plan. Each App
    Service plan you eliminate saves a flat hourly. Test isolation
    carefully if apps have different security boundaries.
+   Consolidation also moves the cost to one meter: on dedicated tiers
+   each VM instance of the plan is charged and the apps on it share
+   those instances, so the billing data carries the compute charge on
+   the plan, not on the apps. Per-app scaling does not change this:
+   plan capacity and billing stay at the plan level
+   ([App Service plans](https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans),
+   read 16 December 2026). Where chargeback needs per-app cost, keep a
+   plan per cost owner, or split the plan cost by a documented driver
+   (per-app CPU time or requests from Azure Monitor) and label the
+   result an estimate.
 4. **Move dev / test environments to Basic or Free tier**. The cost
    delta vs production is meaningful and dev/test rarely need
    Premium-only features.
