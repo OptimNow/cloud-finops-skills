@@ -209,7 +209,8 @@ read on 2026-12-13:
 | `Unrecognized field in plugin.json` (3 findings) | Warning | Most likely `documentationUrl`, `supportUrl` and `privacyPolicyUrl`, which the plugins reference lists as directory listing fields that Claude Code ignores. The finding itself names `privacyPolicyUrl` as an exception. Keep them: the listing reads them |
 | `Field from another tool's manifest` (`icon`) | Warning | The directory reads `icon` for the listing and Claude Code ignores it. No action |
 | `File has a line that may change package-manager settings` (`playbooks/azure-blob-version-and-soft-delete-sprawl.md`; `FILE_REGISTRY_REDIRECT` on 1.59.0, which adds that the finding by itself does not stop a version) | Warning | The playbook runs no package manager and writes no configuration file: its commands are read-only `az ... list` and `az ... show` piped to `jq`. Probably a false positive. Open the finding in the portal to read the line it points at before changing anything |
-| `RUNTIME_FETCH_EXEC` (`playbooks/cross-cloud-expiring-prepaid-ai-credits.md`), on 1.59.0 | Warning; the scan says an organisation that is not Verified can have a version refused for it | Two detection lines piped `curl` into `jq`. The scan reads a download piped into any program as fetch-and-run: it does not tell a JSON filter from an interpreter. Reworded on 2026-12-13: each answer is saved to a file and read from it. `scripts/check-plugin-content.sh` now refuses a download piped into any program in the plugin folder, where it refused only a pipe into a shell |
+| `RUNTIME_FETCH_EXEC` (`playbooks/cross-cloud-expiring-prepaid-ai-credits.md`), on 1.59.0 | Warning; the scan says an organisation that is not Verified can have a version refused for it | Two detection lines piped `curl` into `jq`. The scan reads a download piped into any program as fetch-and-run: it does not tell a JSON filter from an interpreter. Reworded on 2026-12-13: each answer is saved to a file and read from it. `scripts/check-plugin-content.sh` now refuses a download piped into any program in the plugin folder, where it refused only a pipe into a shell. The scan of 1.60.0 (15 December 2026) still raised it on the rewritten lines, which saved the answer with `curl -o` and read the file with `jq`: it reads a fetched file read on the next line as fetch-and-run too. The runbook now names the two read-only endpoints, the fields to read and the vendor's API reference, with no command, and the guard refuses a download written to a file (`-o`, `-O`, `--output`, a `>` redirect, `wget`) |
+| `Contains a download-and-run command` (`references/finops-focus.md`), on 1.60.0 | Warning, new on 1.60.0 (15 December 2026) | The file holds no command: its one code block is a data-flow diagram, and the scan does not say which line it matched. The prose added by PR 451 describes an ETL that takes a token from a metadata service and pulls exports; no line was changed for it. Read the line number the portal gives for the finding, if it gives one, before rewording |
 
 ### 1.3 Listing details
 
@@ -645,7 +646,7 @@ who add both see one set of tools.
 - The plugin stays skill-only (`scripts/check-plugin-skill-only.sh`): no `.mcp.json`
   in the plugin folder, no `mcpServers` key in `plugin.json`.
 - The plugin folder holds markdown and the manifest only, with no
-  uppercase `$VAR` beside a URL, no download piped into another program and no package launcher
+  uppercase `$VAR` beside a URL, no download piped into another program or written to a file, and no package launcher
   (`scripts/check-plugin-content.sh`). Developer tooling stays at the repository
   root, where the scanner never reads it.
 - A connector-URL change touches every copy listed in the CLAUDE.md checklist:

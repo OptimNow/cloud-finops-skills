@@ -66,17 +66,20 @@ allowances reset each period with no rollover: GitHub Copilot Business and Enter
 monthly AI credits, Cursor's weekly pool, Microsoft capacity packs and the monthly API
 credits of Claude Max, Ultra and Team.
 
-Read-only queries for the vendors that expose one. Replace the placeholders; keys stay
-out of shell history.
+Read-only sources for the vendors that expose one.
+
+- **OpenRouter.** Two read-only endpoints, both called with a management key (an ordinary
+  inference key is refused). `GET /api/v1/credits` returns `total_credits` (purchased) and
+  `total_usage` (used): the remaining balance is the difference. `GET /api/v1/activity`
+  returns one row per day and endpoint for the last 30 completed UTC days, with `usage` in
+  credits spent: sum it and divide by 30 for the daily burn. Request format and fields:
+  <https://openrouter.ai/docs/api/api-reference/credits/get-remaining-credits> and
+  <https://openrouter.ai/docs/api/api-reference/analytics/get-user-activity-grouped-by-endpoint>
+  (read 15 December 2026).
+
+Replace the placeholders; keys stay out of shell history.
 
 ```bash
-# OpenRouter: remaining balance, then average daily burn over the last 30 days.
-# Each answer is saved to a file, then read from it.
-curl -s https://openrouter.ai/api/v1/credits -H "Authorization: Bearer <OPENROUTER_MANAGEMENT_KEY>" -o openrouter-credits.json
-jq '.data.total_credits - .data.total_usage' openrouter-credits.json
-curl -s https://openrouter.ai/api/v1/activity -H "Authorization: Bearer <OPENROUTER_MANAGEMENT_KEY>" -o openrouter-activity.json
-jq '[.data[].usage] | add / 30' openrouter-activity.json
-
 # GitHub Copilot: included AI credits drawn in a month (check unitType first), and seats
 gh api --method GET -H "X-GitHub-Api-Version: 2026-03-10" "/enterprises/<enterprise>/settings/billing/ai_credit/usage?year=2026&month=11" --jq '[.usageItems[].discountQuantity] | add'
 gh api --method GET /orgs/<org>/copilot/billing --jq '.seat_breakdown'

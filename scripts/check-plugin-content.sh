@@ -31,10 +31,13 @@
 #      since 2026-12-13, a download piped into any other program. The scan of
 #      1.59.0 raised RUNTIME_FETCH_EXEC on two `curl ... | jq` lines of a
 #      playbook: it does not tell a JSON filter from an interpreter, and says an
-#      organisation that is not Verified can have the version refused for it. A
-#      runbook saves the answer to a file (`curl ... -o answer.json`) and reads
-#      the file on the next line. Markdown table rows are not matched by the
-#      wider rule, since their column separators are pipes too;
+#      organisation that is not Verified can have the version refused for it.
+#      Markdown table rows are not matched by the wider rule, since their column
+#      separators are pipes too. Since 2026-12-15, a download written to a file
+#      (`curl ... -o answer.json`, `-O`, `--output`, `wget`, a `>` redirect) is
+#      refused as well: the scan of 1.60.0 still raised the finding on the two
+#      lines rewritten that way. A runbook names the vendor's read-only endpoint,
+#      says which fields to read, and links the vendor's API reference;
 #   4. a package launcher that fetches and runs code: `npx`, `bunx`, `uvx`,
 #      `pipx run`, `uv run`, `pnpm dlx`, `yarn dlx` (recommend the tool, link
 #      its repository, show the installed command).
@@ -86,7 +89,17 @@ while IFS= read -r -d '' path; do
       | grep -vE '^[0-9]+:[[:space:]]*\|' \
       | grep -vE '(curl|wget)[^|]*\|[[:space:]]*(sudo[[:space:]]+)?(ba|z|da)?sh\b' || true)"; [[ -n "$hits" ]]; then
     while IFS= read -r line; do
-      echo "REFUSED: $path:${line%%:*}: a download piped into another program reads as fetch-and-run (RUNTIME_FETCH_EXEC); save the answer to a file with -o, then read the file" >&2
+      echo "REFUSED: $path:${line%%:*}: a download piped into another program reads as fetch-and-run (RUNTIME_FETCH_EXEC); name the endpoint and the fields to read, and link the vendor's API reference" >&2
+    done <<<"$hits"
+    errors=$((errors + 1))
+  fi
+  # A download written to a file (`curl ... -o x.json`, `wget ...`): the scan
+  # reads a fetched file read on the next line as fetch-and-run too. Table rows
+  # are skipped, as above.
+  if hits="$(grep -nE '(^|[[:space:]`(])(curl[[:space:]](.*[[:space:]])?((-[A-Za-z]*[oO]|--output|--remote-name)([[:space:]=]|$)|>[[:space:]]*[^[:space:]&])|wget[[:space:]])' "$path" \
+      | grep -vE '^[0-9]+:[[:space:]]*\|' || true)"; [[ -n "$hits" ]]; then
+    while IFS= read -r line; do
+      echo "REFUSED: $path:${line%%:*}: a download written to a file reads as fetch-and-run (RUNTIME_FETCH_EXEC); name the endpoint and the fields to read, and link the vendor's API reference" >&2
     done <<<"$hits"
     errors=$((errors + 1))
   fi
@@ -110,4 +123,4 @@ MSG
   exit 1
 fi
 
-echo "OK: $PLUGIN_DIR holds markdown, LICENSE, the manifest and the SVG icon only, with no credential variable beside a URL, no download piped into another program and no package launcher."
+echo "OK: $PLUGIN_DIR holds markdown, LICENSE, the manifest and the SVG icon only, with no credential variable beside a URL, no download piped into another program or written to a file, and no package launcher."

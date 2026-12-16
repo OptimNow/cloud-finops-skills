@@ -22,6 +22,23 @@ yet tagged.
   scaling). The on-premises rate card asks every per-TB storage rate to say whether it
   is raw, usable or effective capacity, and to be compared with the cloud's own billing
   basis (provisioned GB for most EBS volumes, data stored for gp3a and io2a).
+- **The runbook on expiring prepaid AI credits describes the OpenRouter balance and burn
+  without a command.** It names the two read-only endpoints (`/api/v1/credits` and
+  `/api/v1/activity`), the management key they need, the fields to read and how to turn
+  them into a balance and a daily burn, and links OpenRouter's API reference (read 15
+  December 2026). The Claude directory's scan read the earlier commands as fetch-and-run.
+
+### For maintainers
+
+- **The directory refused 1.60.0 on 15 December 2026**, for the same reason as its
+  re-read of 1.59.0: it could not read seven commits of 12 to 16 November 2026 to
+  compare with. All seven are in the public repository and download as archives; an
+  appeal is the way out, not a new version. The same scan still raised
+  `RUNTIME_FETCH_EXEC` on the runbook above, whose answer was saved with `curl -o` and
+  read with `jq`, and raised it on `finops-focus.md`, which holds no command (the line is
+  not named). `scripts/check-plugin-content.sh` now also refuses a download written to a
+  file in the plugin folder (`-o`, `-O`, `--output`, a `>` redirect, `wget`). The
+  findings are in `docs/directory-submission.md`, section 1.2.
 
 ## 1.60.0 (15 December 2026)
 

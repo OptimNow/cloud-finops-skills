@@ -4,8 +4,10 @@
 patterns the Claude directory's scan reports. On 13 December 2026 the scan of
 1.59.0 raised RUNTIME_FETCH_EXEC on two runbook lines that piped ``curl`` into
 ``jq``: the guard refused a download piped into a shell and nothing else, so
-the two lines had passed CI. These tests pin the wider rule, and the cases it
-must leave alone.
+the two lines had passed CI. They were rewritten to save the answer to a file
+and read it, and on 15 December 2026 the scan of 1.60.0 still raised the
+finding on them, so a download written to a file is refused too. These tests
+pin both rules, and the cases they must leave alone.
 
 Each test builds a throwaway repository holding a copy of the script and one
 markdown file in a fake plugin folder.
@@ -73,7 +75,7 @@ def test_a_download_piped_into_jq_is_refused_and_the_message_says_what_to_write(
     assert result.returncode == 1
     assert f"{PLAYBOOK}:3: a download piped into another program" in result.stderr
     assert "RUNTIME_FETCH_EXEC" in result.stderr
-    assert "save the answer to a file with -o" in result.stderr
+    assert "link the vendor's API reference" in result.stderr
     # One line, one finding: the wider rule does not repeat the shell rule's.
     assert "curl-pipe-to-shell" not in result.stderr
 
@@ -85,21 +87,45 @@ def test_wget_piped_into_an_interpreter_is_refused(tmp_path):
     assert "a download piped into another program" in result.stderr
 
 
-def test_saving_the_answer_then_reading_the_file_passes(tmp_path):
-    # What the runbook writes instead. The pipe inside the jq program is not a download's.
+@pytest.mark.parametrize(
+    "line",
+    [
+        f"curl -s {API} -o credits.json",
+        f"curl -s {API} --output credits.json",
+        "curl -sO https://example.com/report.json",
+        f"curl -s {API} > credits.json",
+        "wget https://example.com/report.json",
+    ],
+)
+def test_a_download_written_to_a_file_is_refused(tmp_path, line):
+    # The rewrite of 1.59.0's two lines, in shape: the scan of 1.60.0 still flagged it.
+    result = _check(tmp_path, "```bash", line, "jq '[.data[].usage] | add / 30' credits.json", "```")
+
+    assert result.returncode == 1
+    assert f"{PLAYBOOK}:4: a download written to a file" in result.stderr
+    assert "RUNTIME_FETCH_EXEC" in result.stderr
+
+
+def test_an_endpoint_named_in_prose_passes(tmp_path):
+    # What the runbook writes now: the endpoint, the fields, the vendor's reference.
     result = _check(
         tmp_path,
-        "```bash",
-        f"curl -s {API} -o credits.json",
-        "jq '[.data[].usage] | add / 30' credits.json",
-        "```",
+        "`GET /api/v1/credits` returns `total_credits` and `total_usage`; see",
+        "<https://api.example.com/docs/credits>.",
     )
 
     assert result.returncode == 0, result.stderr
 
 
 def test_a_logical_or_after_a_download_is_not_a_pipe(tmp_path):
-    result = _check(tmp_path, f"curl -sf {API} -o credits.json || echo 'the vendor did not answer'")
+    result = _check(tmp_path, f"curl -sf {API} || echo 'the vendor did not answer'")
+
+    assert result.returncode == 0, result.stderr
+
+
+def test_a_curl_with_a_redirect_to_stderr_only_passes(tmp_path):
+    # `2>&1` is not a file: the redirect rule needs a target that is not `&`.
+    result = _check(tmp_path, f"curl -sf {API} 2>&1")
 
     assert result.returncode == 0, result.stderr
 
