@@ -35,6 +35,9 @@ read 16 November 2026).
 
 ## Detection
 
+Azure Advisor also lists this as a preview cost recommendation; the query below adds
+age and size.
+
 First signal, from inventory: connections that reference the gateway, on either side
 (a VNet-to-VNet connection names the second gateway as `virtualNetworkGateway2`), and
 whether point-to-site is configured:

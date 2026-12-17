@@ -165,8 +165,18 @@ definition (v0.5.2, September 2026) frames AI economics as converting energy and
 into AI capabilities and consuming them to realise measurable business value, and its
 executive director has proposed *total cost of AI* (TCA) as the numerator of AI unit
 economics: everything converted into AI capability, over realised value that clears a
-quality bar. It is a proposal under working-group review, not a standard, but it is the
-framing this file already uses and the two halves map cleanly. The numerator is the full
+quality bar. The FinOps Foundation has since published a two-step method ("The Total Cost
+of AI (TCA) and per Product TCA", last updated 18 November 2026). Step 1 builds a fully
+loaded rate per delivery path, meaning how AI capacity is bought (self-hosted, CSP-hosted
+service, model provider API, seat-based subscription, SaaS-embedded AI): five cost pools
+(direct consumption or capacity, shared infrastructure, platform labour,
+platform-provision costs, idle and committed waste) over units delivered (tokens or
+active seats). Step 2 multiplies each rate by a product's usage across three drivers
+(product runtime, build and maintain, team agents and assistants) and adds
+product-specific costs such as delivery labour and human review. Idle and committed
+waste stays a visible pool in the rate. It is the Foundation's method, not a standard,
+and it is the framing this file already uses
+(<https://www.finops.org/wg/total-cost-of-ai-tca/>, read 17 December 2026). The numerator is the full
 cost surface in `finops-for-ai.md`, of which model consumption is routinely a minority;
 the denominator is the booked value described under "Book the value somewhere" below.
 Source: Tokenomics Brief, "Why Tokens Aren't the AI Bill: Introducing Total Cost of AI"

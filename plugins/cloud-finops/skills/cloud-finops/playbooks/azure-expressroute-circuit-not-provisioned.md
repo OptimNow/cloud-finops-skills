@@ -38,6 +38,9 @@ read 16 November 2026).
 
 ## Detection
 
+Azure Advisor also lists this as a preview cost recommendation; the query below adds
+age and size.
+
 Two signals: the provider state, and whether anything uses the circuit. A gateway
 connection to a circuit is a `connections` resource whose `peer` is the circuit:
 

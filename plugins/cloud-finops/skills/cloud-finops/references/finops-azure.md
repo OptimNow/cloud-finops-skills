@@ -301,6 +301,15 @@ rightsizing opportunities. A new Azure customer following Advisor at default set
 sees only a fraction of its rightsizing surface (5-15% is a working estimate; verify
 in the estate); the remainder needs custom queries (see KQL pattern below) to surface.
 
+Advisor's Cost tab also lists four idle or orphaned resource types as preview
+recommendations: unattached managed disks (replica disks of Azure Site Recovery are
+excluded), App Service plans with no apps, ExpressRoute circuits left in a
+not-provisioned state and virtual network gateways with no connections. Treat them as a
+first list. The Resource Graph queries in the playbooks add age and size, and cover
+types the Advisor page does not list (public IP addresses, network interfaces,
+snapshots). Source: [Advisor cost recommendations](https://learn.microsoft.com/en-us/azure/advisor/advisor-reference-cost-recommendations),
+read 17 December 2026.
+
 ### The configurable rule is a display filter, not a tuning knob
 
 Microsoft introduced configurable rules in late 2023 at:
