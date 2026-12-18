@@ -344,6 +344,20 @@ pricing ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/12/ai-
 [creating an AI cost budget](https://docs.aws.amazon.com/cost-management/latest/userguide/create-ai-cost-budget.html),
 all read 5 December 2026).
 
+**Amazon Bedrock Gateway limits (preview, access on request).** A gateway policy sets
+dollar or request caps per caller, team, model or API, and refuses a request with HTTP
+429 before it reaches a model once a balance is overdrawn. Four things to check before
+relying on it as a budget control. The gateway governs only requests sent to its own
+path: a caller who can invoke a model directly bypasses it unless a deny policy forces
+the path. Spend is counted at the model's published on-demand price, not at contracted
+rates, and a model missing from the gateway price list counts at a default rate. Cost
+is known only after a request has run, so a cap can be overdrawn and the overdraft
+carries into the next window. Balances are per Region. Use it as a per-user stop beside
+the account-level AI budget, and do not read its balances as the bill
+([spend and rate limits](https://docs.aws.amazon.com/bedrock/latest/userguide/gateway-spend.html),
+[gateway overview](https://docs.aws.amazon.com/bedrock/latest/userguide/gateway.html),
+both read 18 December 2026).
+
 **Baseline per workload, on unit signals.** An account total hides a feature-level
 spike: one agent doubling its spend moves a large AI bill by a few points. Baseline
 each workload and owner on ratios that move before the bill does: tokens per request,

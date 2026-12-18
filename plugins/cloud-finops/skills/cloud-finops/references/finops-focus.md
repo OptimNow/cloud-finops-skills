@@ -129,8 +129,9 @@ SKU Price pages, read 12 and 14 December 2026; the 1.5 changelog page says none 
 - **Ask providers for 1.3 recency metadata and 1.4 reconciliation datasets by name.**
   Until a provider ships them, month-end finalisation is a guess (see the finalisation
   section). Check which versions the FOCUS validator covers before relying on it for a newer
-  one: its README names 1.2 only
-  (<https://github.com/finopsfoundation/focus_validator>, read 12 December 2026).
+  one: release v2.3.0 (9 December 2026) adds 1.4 and 1.5 support, though the README
+  still names 1.2 only (<https://github.com/finopsfoundation/focus_validator/releases>,
+  read 18 December 2026).
 - **Aim AI cost attribution at the 1.5 names, and do not expect them in an export
   yet.** The model and token properties are published, so they are the vocabulary to
   map each channel's model strings to (`finops-for-ai.md`, Phase 1). No provider export
@@ -569,8 +570,10 @@ Three classes of source, in increasing order of effort:
 - **Vendors with a native FOCUS export.** As of October 2026 these include Grafana Cloud
   (1.2, since June 2025), Snowflake (a 1.3 view, `SNOWFLAKE.BILLING.FOCUS_COST_USAGE_V1_3`,
   daily grain, history from January 2026, several conditional columns empty and
-  `InvoiceId` populated only after month end for on-demand accounts), Databricks and
-  Alibaba Cloud. Treat each like a fourth cloud: read its conformance notes, write its
+  `InvoiceId` populated only after month end for on-demand accounts), Pinecone (1.4, Enterprise
+  plans, a zip of CSV files, cost data up to three days behind usage;
+  <https://docs.pinecone.io/guides/assistant/admin/download-usage-report>, read
+  18 December 2026), Databricks and Alibaba Cloud. Treat each like a fourth cloud: read its conformance notes, write its
   column map, expect nulls where the spec says mandatory. The Alibaba export, for
   example, arrived with tags as JSON strings, numeric identifiers in name columns and
   nulls in `ContractedCost`; the pipeline that landed it carries those rows with a

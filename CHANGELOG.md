@@ -28,6 +28,17 @@ yet tagged.
   them into a balance and a daily burn, and links OpenRouter's API reference (read 15
   December 2026). The Claude directory's scan read the earlier commands as fetch-and-run.
 
+- **Amazon Bedrock Gateway limits are described as a per-user stop, not a budget.** The
+  anomaly reference says what the preview does and where it differs from the bill: it
+  governs only its own path, counts spend at the published on-demand price, can be
+  overdrawn and keeps its balances per Region (AWS documentation, read 18 December 2026).
+- **Image and video generation get a line in AI unit economics.** They bill per image by
+  resolution and step count, or as output tokens per image or per second of video, so the
+  unit to track is cost per accepted asset, regenerations included.
+- **Two FOCUS facts are brought up to date.** The validator's release v2.3.0 covers FOCUS
+  1.4 and 1.5, and Pinecone is listed among the vendors with a native export (1.4,
+  Enterprise plans).
+
 ### For maintainers
 
 - **The directory refused 1.60.0 on 15 December 2026**, for the same reason as its
