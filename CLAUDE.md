@@ -8,6 +8,12 @@ Project context for AI assistants and human contributors working on this reposit
 
 Do not add `Co-Authored-By`, `Claude-Session` or "Generated with Claude Code" lines to commit messages or pull request descriptions.
 
+`main` takes a pull request and a green `Drift checks + MCP tests`, with no approval (since 2026-12-18): a
+plain `gh pr merge --squash` works, and so does `--auto`. **Never merge a pull request that the maintainer's
+account did not open, and never queue auto-merge on one, without the maintainer's explicit yes for that pull
+request.** A green check proves nothing there, since such a pull request can change the checks themselves
+(`docs/DESIGN.md`, "Lessons learned", entry of 2026-12-18).
+
 ## What this repo is
 
 A structured, model-agnostic FinOps knowledge skill for AI agents. The `plugins/cloud-finops/skills/cloud-finops/`
