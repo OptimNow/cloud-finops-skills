@@ -37,6 +37,9 @@ pricing page before sizing a business case.
 
 ## Detection
 
+Azure Advisor also lists this as a preview cost recommendation; the query below adds
+age and size.
+
 ```kusto
 // Azure Resource Graph - find all unattached managed disks
 resources

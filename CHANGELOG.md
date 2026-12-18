@@ -28,6 +28,14 @@ yet tagged.
   them into a balance and a daily burn, and links OpenRouter's API reference (read 15
   December 2026). The Claude directory's scan read the earlier commands as fetch-and-run.
 
+- **Three updates from published sources.** The total cost of AI paragraph now carries
+  the FinOps Foundation's two-step method (a fully loaded rate per delivery path, then a
+  per-product total), in place of "a proposal under review". The Azure Advisor section
+  and three Azure playbooks say that Advisor now lists unattached disks, empty App
+  Service plans, not-provisioned ExpressRoute circuits and gateways with no connections
+  as preview cost recommendations. The M&A inventory step now includes the AI estate:
+  model-provider organisations and keys, coding tool seats, prepaid credits, data terms
+  and self-hosted models.
 - **Amazon Bedrock Gateway limits are described as a per-user stop, not a budget.** The
   anomaly reference says what the preview does and where it differs from the bill: it
   governs only its own path, counts spend at the published on-demand price, can be
