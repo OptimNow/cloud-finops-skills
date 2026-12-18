@@ -929,6 +929,63 @@ Sonnet; Azure, Google and cost-platform connectors alone; why loading moved betw
 the two days. Still open: a general cost question asked while a connector is present
 does not load the skill (row in `docs/ROADMAP.md`).
 
+### A required approval that nobody could give made every merge a forced one (2026-12-18)
+
+The maintainer asked why auto-merge never worked on this repository. The setting was
+on. The ruleset of `main` ("Protect main") asked for one approving review, and the
+repository belongs to a user account with one collaborator: GitHub does not let an
+author approve their own pull request, so the approval could not arrive. Auto-merge
+waits for every requirement and never uses the administrator bypass, so it waited
+without end, whether queued in GitHub or from the Claude app.
+
+What the history showed that day:
+
+- The 15 latest merged pull requests (#443 to #458) were each merged by hand with the
+  bypass (`gh pr merge --admin`), with no review and the review decision still at
+  "review required".
+- All 427 pull requests were opened by the maintainer's account. No outside
+  contributor and no Dependabot pull request: there is no `.github/dependabot.yml`,
+  so the merge step of `dependabot-automerge.yml` has never run.
+- A merge with the bypass also passes over the required check
+  (`Drift checks + MCP tests`). The rule meant to add a control had removed one: only
+  the habit of reading CI first kept a red pull request out of `main`.
+
+**What changed.** `required_approving_review_count` went from 1 to 0 in that ruleset.
+The rest stands: a pull request is required, the check is required, no force-push, no
+deletion of `main`, the administrator bypass. A pull request now merges with a plain
+`gh pr merge --squash`, and `--auto` merges it when the check turns green.
+`require_extra_approval_for_unattributed_changes` stays on; GitHub's documentation
+says it has no effect at zero approvals.
+
+**What keeps an outside pull request out.** Removing the approval does not open `main`
+to others:
+
+- Only an account with write access can merge or queue auto-merge, one pull request at
+  a time. There is one such account.
+- The workflows of a pull request from a fork wait for the maintainer's approval, for
+  every outside contributor (`all_external_contributors`), so the required check
+  cannot turn green without the maintainer.
+- On a pull request from a fork the workflow token is read-only, so
+  `dependabot-automerge.yml` can neither approve nor merge it.
+- GitHub's documentation says auto-merge is dropped when someone without write access
+  pushes to the pull request. Not tested here.
+
+**What it does change.** Until that day GitHub refused a plain merge to a session
+using the maintainer's login, and the session's own permission layer refused the
+forced one, so every merge passed through the maintainer's hand. That is no longer
+true. Hence the rule in CLAUDE.md, "Commits and pull requests": a pull request the
+maintainer's account did not open is never merged, and never queued for auto-merge,
+without the maintainer's explicit yes. On such a pull request a green check proves
+nothing, because the pull request can change the checks themselves: the diff is read
+before its workflows are approved to run.
+
+For a release, what stands between a merge and a publication is unchanged: a draft
+does not merge, a release PR is not marked ready without the `/release-review` block,
+and PyPI and the hosted deploy wait for the approval of the `pypi` environment. The
+tag and the GitHub Release are created at the merge, before that approval.
+
+To go back: Settings, Rules, Rulesets, "Protect main", required approvals at 1.
+
 ## Roadmap
 
 Moved to [`docs/ROADMAP.md`](ROADMAP.md): deliberately-deferred work, the reasoning
