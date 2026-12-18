@@ -293,7 +293,15 @@ not 6 weeks. Plan accordingly.
 1. **Inventory and freeze (months 1-2).** Inventory the acquired estate's
    accounts, subscriptions, billing relationships, commitment portfolio,
    tagging conventions, and tooling. Freeze new commitment purchases until
-   the integration plan is approved.
+   the integration plan is approved. Put the AI estate on the same inventory:
+   model-provider organisations and API keys (often paid by card and absent
+   from the cloud bill), AI coding tool seats, prepaid credits and AI
+   commitments with their end dates, the data terms of each contract
+   (retention, zero data retention, training opt-in, residency), and any
+   self-hosted models, whose cost is hardware and hosting, not API calls.
+   Salesforce reported 28 unmanaged AI provider organisations found in
+   discovery across 19 acquisitions in 18 months (Omkar Gokhale, FinOps
+   Foundation Tech Value Summit, November 2026).
 2. **Reconcile to the parent's allocation pipeline (months 2-4).** Map the
    acquired estate's tags to the parent's tag taxonomy. Decide whether to
    re-tag or use a translation layer. Map the acquired cost centres to the
