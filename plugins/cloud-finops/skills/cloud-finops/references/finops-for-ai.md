@@ -470,6 +470,12 @@ Once costs are attributed, translate them from infrastructure metrics to busines
 - Query answered
 - Report generated
 
+**Media generation has its own meters.** Image and video output is not priced like text.
+Depending on the provider it bills per image, by resolution and step count, or as output
+tokens at a fixed count per image or per second of video that rises with resolution. Read
+the meter on the provider's pricing page before modelling, and take cost per accepted
+asset as the unit, regenerations included: a rejected clip is billed like a kept one.
+
 **Step 2 - Calculate the three-layer cost per unit** (illustrative figures for a support
 conversation, written February 2026; the shape is the point, not the numbers):
 
