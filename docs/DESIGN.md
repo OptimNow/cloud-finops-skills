@@ -955,7 +955,10 @@ The rest stands: a pull request is required, the check is required, no force-pus
 deletion of `main`, the administrator bypass. A pull request now merges with a plain
 `gh pr merge --squash`, and `--auto` merges it when the check turns green.
 `require_extra_approval_for_unattributed_changes` stays on; GitHub's documentation
-says it has no effect at zero approvals.
+says it has no effect at zero approvals. Auto-merge can be queued only while
+something is outstanding: on a pull request whose check is already green GitHub
+refuses it as having nothing to wait for, and the plain merge is the equivalent
+(seen on #459, the pull request of this entry).
 
 **What keeps an outside pull request out.** Removing the approval does not open `main`
 to others:
