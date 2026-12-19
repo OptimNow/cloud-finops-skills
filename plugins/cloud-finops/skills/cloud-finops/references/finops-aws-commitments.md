@@ -110,12 +110,22 @@ Source: https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.htm
    **SageMaker training plans are a capacity reservation, not a discount.** A plan is
    one or more Reserved Capacity blocks of accelerated ml instances (1 to 182 days in
    1-day steps; 1, 2, 4, 8, 16, 32 or 64 instances; bookable up to 8 weeks ahead), paid
-   up front, for one target resource (training jobs, HyperPod, inference endpoints or
-   Studio apps) that cannot be swapped afterwards. The purchase is final: it cannot be
-   cancelled or resized, only extended to a new end date. Size it to a scheduled
-   workload, give idle hours inside the block an owner, and do not count it as Savings
-   Plan coverage ([SageMaker training plans](https://docs.aws.amazon.com/sagemaker/latest/dg/reserve-capacity-with-training-plans.html),
-   read 23 November 2026).
+   up front, bought for one target resource type (training jobs, HyperPod, inference
+   endpoints or Studio apps). The purchase is final: it cannot be cancelled or resized,
+   only extended to a new end date. Since 17 December 2026 the owner can add or remove
+   other eligible resource types after purchase (never the type the plan was bought
+   for, and not on a plan with UltraServer capacity), so idle hours in a training block
+   can serve inference or Studio work, and can share the plan through AWS RAM with
+   accounts, OUs or the whole organisation, in the plan's Region. The owner pays for the
+   whole plan: consumer accounts are not charged for the capacity or for the compute
+   time their workloads use on it, so its cost sits in the owner's account and has to be
+   allocated by usage in showback. Size it to a scheduled workload, give idle hours
+   inside the block an owner, and do not count it as Savings Plan coverage
+   ([SageMaker training plans](https://docs.aws.amazon.com/sagemaker/latest/dg/reserve-capacity-with-training-plans.html),
+   read 23 November 2026;
+   [resource types](https://docs.aws.amazon.com/sagemaker/latest/dg/training-plan-associate-resource-types.html)
+   and [sharing](https://docs.aws.amazon.com/sagemaker/latest/dg/training-plan-resource-sharing-ram.html),
+   read 19 December 2026).
 
    **EC2 Auto Scaling fills reservations first only when told to (as of December
    2026).** By default an Auto Scaling group prioritises Availability Zone balance
@@ -424,24 +434,35 @@ Reserved Instance or Savings Plan can carry its own sharing preference ("level s
 set from its inventory page whether it was bought in a linked account or the payer. It
 names the accounts allowed to use the discount through a Cost Category whose rules use
 the Accounts dimension only, and it overrides the organisation's group sharing preference
-for that commitment. This is the answer to "stop one business unit's plan covering
-another's usage": scope the plan to the unit's accounts instead of turning sharing off
-for the whole organisation. The cost of doing so is utilisation: hours the unit does not
-use are no longer absorbed elsewhere, so a scoped plan needs the unit's own usage floor,
-not the organisation's. Credits follow the same model: Credit Group Sharing in Billing
-Preferences sets the default every new credit inherits, and a credit can be split by
+for that commitment. The rule chosen must include the account that owns the commitment;
+the management account can be named in a level-sharing rule but cannot sit in a sharing
+group, and one Cost Category can serve credits and commitments alike. This is the answer
+to "stop one business unit's plan covering another's usage": scope the plan to the
+unit's accounts instead of turning sharing off for the whole organisation. For Reserved
+Instances and Savings Plans, group and level sharing each take a mode, chosen when the
+preference is set. **Prioritized**
+serves the owner, then the named accounts, then lets what is left flow to the other
+sharing-activated accounts of the organisation: it fits "our plan covers us first" and
+keeps utilisation. **Restricted** keeps the remainder inside the group or rule, and its
+cost is utilisation: hours the unit does not use are no longer absorbed elsewhere, so a
+Restricted plan needs the unit's own usage floor, not the organisation's. Keep it for a
+legal or budget fence. Either mode only narrows sharing among accounts that have sharing
+turned on. Credits follow the same model (a credit shared at level has no mode): Credit
+Group Sharing in Billing Preferences sets the default every new credit inherits, and a
+credit can be split by
 amount, percentage or evenly and transferred to other linked accounts of the payer. Each
 part keeps the original's expiry date and service eligibility and its sharing setting,
 and the receiving account consumes a transferred credit first; splits are permanent, at
 most 100 per credit family. Timing: a change made before the month closes is reapplied to
 the month to date, and the final bill uses the preferences in place at 23:59:59 UTC on
-the last day of the month. The Billing guide states that for sharing preferences in
-general; it does not restate it for level sharing, so treat it as unverified for a single
-commitment. Sources:
+the last day of the month; AWS restates the rule for group and level sharing alike in
+its blog of 15 December 2026. Sources:
 <https://aws.amazon.com/about-aws/whats-new/2026/11/aws-benefits-sharing-capabilities/>,
 <https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/ri-turn-off.html> and
 <https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/credits-split-transfer.html>,
-read 21 November 2026.
+read 21 November 2026; the modes and the shared Cost Category from the
+[AWS Cloud Financial Management blog, 15 December 2026](https://aws.amazon.com/blogs/aws-cloud-financial-management/use-the-same-sharing-controls-and-cost-categories-for-credits-savings-plans-and-reserved-instances/)
+and the first Billing guide page above, read 19 December 2026.
 
 **Recommended layering approach:**
 

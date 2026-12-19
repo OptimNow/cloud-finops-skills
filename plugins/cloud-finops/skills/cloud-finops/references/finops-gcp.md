@@ -465,7 +465,23 @@ read 15 November 2026).
 | Lever | Discount depth | How it applies | Trade-off |
 |---|---|---|---|
 | **Slot commitments** (capacity commits) | 20% (1yr) / 40% (3yr) on Enterprise | Always-on baseline; PAYG slots bill on top at the edition rate when usage exceeds the baseline | High lock-in; only pays off when workload can be binpacked into the baseline or the team accepts the performance penalty of stretching peak work across longer windows |
-| **BigQuery spend-based CUDs** (introduced at Cloud Next 2025) | 10% (1yr) / 20% (3yr) | Applies **hourly** across all capacity SKUs (Standard, Enterprise, Enterprise Plus); no baseline-vs-overage split | Lower headline discount, but no architectural rework, no overage stack, and the discount survives an edition switch |
+| **BigQuery spend-based CUDs** (introduced at Cloud Next 2025) | 10% (1yr) / 20% (3yr) | Applies **hourly** across all capacity SKUs (Standard, Enterprise, Enterprise Plus); no baseline-vs-overage split | Lower headline discount, but no architectural rework, no overage stack, and the discount survives an edition switch in either direction |
+
+**A slot commitment can follow an edition upgrade in place, never a downgrade (Preview,
+15 December 2026).** In this Preview, `bq update --edition` moves reservations and
+capacity commitments to Enterprise or Enterprise Plus in place, without deleting and
+recreating them. It is one-way: there is no downgrade. It is also refused when it would raise flexible slots overall: reservations
+upgraded without their commitments would draw from a pool with no committed slots, and
+their baseline would bill as flexible slots. Move the commitment with its reservations,
+upgrade every reservation of a group together, and expect a refusal for reservations
+with continuous assignments, and for Enterprise Plus in Omni regions. The page does not
+say what an upgrade does to the commitment's term or rate: confirm both before the
+move, and check first which workloads need the higher edition's features, since its
+slot-hour rate is higher. There is still no way down, which is where the spend-based CUD
+keeps its advantage ([reservation tasks](https://docs.cloud.google.com/bigquery/docs/reservations-tasks),
+"Upgrade the edition of reservations or commitments", and
+[release notes](https://docs.cloud.google.com/bigquery/docs/release-notes) of
+15 December 2026, read 19 December 2026).
 
 **The slot-commitment trap (the math that catches teams out).** A 500-slot
 1-year commitment at 20% discount **can net out as a cost increase** when the
@@ -500,7 +516,7 @@ maturity (Crawl or early Walk):
 3. **Spend-based CUDs on top of PAYG**: cover the predictable baseline at
    10/20% without architectural rework or concurrency trade-offs. Applies
    across all capacity SKUs, so the discount does not strand if the team
-   later switches editions.
+   later switches editions, down as well as up.
 4. **Slot commitments**: only when there is a stable, binpackable
    baseline AND the team has re-architected concurrency to fit it. Start
    small (50-100 slots) and expand based on observed waste factor.

@@ -126,10 +126,7 @@ read 31 October 2026.
 **November 2026.** Copilot code review on Azure Repos (GA 17 November 2026) bills GitHub
 AI credits to the Azure subscription linked to the Azure DevOps organisation, so it lands
 on the Azure bill, not the GitHub invoice: allocate and budget it in Azure Cost
-Management. Adaptive review effort (public preview) picks Lite, Balanced or Max per pull
-request but never above the maximum level set for the enterprise, organisation or
-repository, so that setting is the ceiling to govern; the changelog gives no credit cost
-per level ([GitHub changelog, 17 November 2026](https://github.blog/changelog/2026-11-17-copilot-code-review-adaptive-effort-secret-detection-and-more), read 21 November 2026).
+Management ([GitHub changelog, 17 November 2026](https://github.blog/changelog/2026-11-17-copilot-code-review-adaptive-effort-secret-detection-and-more), read 21 November 2026).
 From 30 December 2026, on Copilot Business and Enterprise, code reviews by members with
 a Copilot licence are billed to the organisation that owns the repository wherever no
 billing choice was saved. Organisation billing requires AI Credits paid usage and can
@@ -142,6 +139,33 @@ text and image tokens that draw on AI credits; an organisation or enterprise own
 disable its model in the model policy
 ([GitHub Docs](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/image-generation),
 read 12 December 2026).
+
+**Code review effort: a relative cost per level (1 : 6 : 40), and a default that changes
+on 14 January 2027.** Adaptive and Max review effort are GA since 15 December 2026.
+Adaptive picks Lite, Balanced or Max per pull request, never above the maximum review
+effort set for the enterprise, organisation or repository, so that setting is the
+ceiling to govern. GitHub now publishes an estimated AI-credit cost per review (the
+figures are on the GitHub Docs page cited below; this file keeps the ratio): on
+average a Balanced review uses about 6 times a Lite review and a Max review about 40
+times. The typical ranges overlap widely and grow with pull request size
+and custom instructions, so read the ratio as an average, not a rule. Each further
+review, automatic reviews of new pushes included, uses credits again. On 14 January
+2027 the built-in default moves from Balanced to Adaptive wherever nothing else sets
+the level (a level chosen for the review, the level of the pull request's previous
+review, or one saved in personal, repository, organisation or enterprise settings),
+and Adaptive can pick Max where the ceiling allows it. Before that date, save Balanced
+as the review effort level to keep today's behaviour, or set the maximum review effort
+below Max so that Adaptive, once the default, chooses among the lower levels only. Max, Adaptive
+and scan settings saved during the preview now apply even in organisations that had
+preview features off, so check what was saved. The dependency-vulnerability and
+licence-compliance scans (GA, off by default) add to the AI credits a review uses; the
+Secret Protection AI Scan (GA, off by default) uses Secret Protection AI credits.
+Automatic reviews at Adaptive effort dispatched from 15 to 31 December 2026 cost 30%
+less (manual reviews and the other levels are excluded), so re-baseline code review
+spend in January: the discount ends on 31 December and the default changes on the 14th
+([GitHub changelog, 15 December 2026](https://github.blog/changelog/2026-12-15-copilot-code-review-max-adaptive-security-scans-and-holiday-discount/)
+and [GitHub Docs, estimated consumption](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review#estimated-consumption),
+read 19 December 2026).
 
 ---
 

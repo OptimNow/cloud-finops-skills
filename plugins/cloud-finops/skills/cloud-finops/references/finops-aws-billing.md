@@ -201,8 +201,8 @@ right tool for detailed attribution and custom tooling.
 **Useful Cost Explorer features:** rightsizing and Savings Plans recommendations, cost
 anomaly detection (set it up before you need it), cost categories, and:
 - **Bedrock product attributes** (since 8 October 2026) - group and filter Bedrock cost
-  by model, model provider, inference type and feature in Cost Explorer, Budgets and
-  Dashboards; the attribute keys, the 1 September 2026 data start and the known gaps
+  by model, model provider, inference type and feature in Cost Explorer and Dashboards
+  (filter only in Budgets); the attribute keys, the 1 September 2026 data start and the known gaps
   are in `finops-bedrock.md`, "Cost Explorer integration"
 
 ### AWS Pricing Calculator in the console (estimates on your own rates)
@@ -508,7 +508,8 @@ Three optional early controls act on the forecast rather than the actual:
 
 **Latency, stated as an inference.** The docs give no evaluation cadence. AWS Budgets
 data refreshes up to three times a day, 8 to 12 hours apart, and Cost Anomaly Detection
-reads Cost Explorer data with up to 24 hours of delay. A spend limit sits on the same
+reads Cost Explorer data with up to 24 hours of delay (exports: 14 hours under
+Prioritize timeliness, `finops-anomaly-management.md`). A spend limit sits on the same
 feed, so it bounds the month but does not see a burst earlier than an anomaly alert
 does. For the fast-burn services, the earlier levers stay in place: Bedrock
 tokens-per-minute quotas act on every request, CloudWatch alarms on `AWS/Bedrock` token

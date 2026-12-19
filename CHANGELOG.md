@@ -16,6 +16,16 @@ yet tagged.
 
 ### New and corrected content
 
+- **Eight updates from the provider pages of 12 to 19 December 2026.** Corrected: a
+  SageMaker training plan can now take other resource types after purchase and be shared
+  across accounts, and its owner pays for all of it; a Savings Plan or Reserved Instance
+  scoped to a team still passes its unused part to the organisation in Prioritized mode,
+  and only Restricted mode fences it; GitHub Copilot code review has a published cost
+  ratio per effort level (1 : 6 : 40) and its default becomes Adaptive on 14 January
+  2027; AWS cost data can arrive within 14 hours, with tags and Cost Categories a day
+  behind. Added: in-place BigQuery edition upgrades (Preview), Bedrock attributes in Cost
+  Category rules, the Databricks request-level cost table (Beta), and Claude Enterprise
+  tags on chats and sessions outside projects (beta).
 - **Two unit-cost bases are now stated.** The App Service playbook warns that
   consolidating apps onto one plan bills the compute to the plan, so per-app cost
   becomes an estimate (Microsoft Learn: billing stays at plan level even with per-app
