@@ -511,7 +511,8 @@ it is not a billing surface for raw API platform spend:
 **Assessment (as of July 2026):** this is a meaningful step toward native cost
 governance, but Finout's analysis suggests it is not yet a complete solution -
 notably around granular allocation and cross-workload attribution, and it does
-not cover raw API platform spend.
+not cover raw API platform spend. Project tags and chat and session tags (December
+2026, "Enterprise billing context" below) have since added a native allocation key.
 
 **Additional native signal (as of August 2026):** Claude Code now surfaces gateway
 spend limit warnings proactively - displaying the spending cap, reset time, and
@@ -656,11 +657,22 @@ dimensions:
   project's value from the CMDB or finance system. A project can carry several tags,
   with one value per tag key. Usage counts toward the value the project had when the usage occurred, so a
   retag does not restate past spend: tag projects before usage starts, and read a retag
-  as effective from its date. Console organisations have no project tags and break cost
-  down by workspace. Sources:
+  as effective from its date. Since 16 December 2026 work outside projects can carry the
+  same tag (beta): an owner sets the tag's *Chats and sessions* setting, off by default,
+  to Optional or to Required (users must set a value on new chats and sessions; the tag
+  must use predefined values), members
+  then tag their chats and their Claude Code and Cowork sessions, and the Usage and Cost
+  Analytics API reports by tag across projects, chats and sessions. A report by project
+  tag alone still counts that usage but lists it under no tag value, so a chargeback built on project tags
+  under-reports: set the tag to Required where chargeback depends on it, and show the
+  untagged remainder as its own line. Console organisations have no project tags and
+  break cost down by workspace. Sources:
   [project tags](https://platform.claude.com/docs/en/manage-claude/project-tags) and
   [release notes](https://platform.claude.com/docs/en/release-notes/overview), read
-  12 December 2026.
+  12 December 2026;
+  [chat and session tags](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags/chat-and-session-tags)
+  and the [tag settings article](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags),
+  read 19 December 2026.
 - **Linked billing (beta, 17 November 2026) moves a customer's token cost off your
   invoice.** A company building on Claude lets a customer link its own Claude
   organisation, then names the payer on each `/v1/messages` or `/v1/chat/completions`

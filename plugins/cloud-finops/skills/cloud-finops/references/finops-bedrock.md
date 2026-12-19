@@ -226,7 +226,15 @@ Attribute data starts on **1 September 2026** (AWS documentation), so a
 an earlier date to fail or return nothing rather than to fall back to usage types.
 Costs with no value for the chosen attribute are grouped into one bucket. The attributes combine with cost allocation tags on Application
 Inference Profiles, Projects or Workspaces and with IAM principal tags, which is what
-turns "spend by model" into "spend by model by team".
+turns "spend by model" into "spend by model by team". Since 15 December 2026 the same
+four attributes also work in **Cost Category rules** (Is, Is not, Contains, Starts with,
+Ends with; combined with accounts and tags), so "all Claude models used by accounts X
+and Y" becomes a named grouping that Cost Explorer, Budgets and CUR read, with no tag on
+the request. Prefer a rule on the model name (AWS's own example is Model Contains
+Claude) to a rule on the provider, which misses models with an empty provider value
+(below), and set the category's default value so that rows with no attribute value stay
+visible ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-cost-categories-amazon-bedrock/),
+read 19 December 2026).
 
 The same four attributes reached **CUR 2.0 through AWS Data Exports on 20 July 2026**:
 model provider, model name, inference type and feature sit in the `product` map

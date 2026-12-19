@@ -89,6 +89,29 @@ for it, so the first-time-spend signal in "New-region and new-service detection"
 is what covers a new service's first days. Source:
 <https://docs.aws.amazon.com/cost-management/latest/userguide/manage-ad.html>
 
+**Cost data in 14 hours, with tags a day behind (since 14 December 2026).** *Cost data
+delivery* is a free preference on the General tab of the Cost Management Preferences
+page, set on the payer or standalone account and inherited by member accounts: read the
+current choice there first, since it decides which latency applies. *Prioritize
+timeliness* delivers
+95% of a typical customer's costs to CUR 2.0, legacy CUR and FOCUS exports within 14
+hours of usage, and to Cost Explorer, Cost Anomaly Detection and AWS Budgets within 24
+hours. *Prioritize consistency*, which accounts that existed before the launch keep
+until they switch, delivers every field together, in most cases within 30 hours. AWS
+gives these timings as typical, not as a commitment. The trade-off sits in the fields
+that follow later: blended rate, cost allocation tags, account names and Cost Categories
+catch up within 24 hours in most cases, split cost allocation data for ECS and EKS
+within about 18 hours, and tax becomes a rolling estimate. A tag-based showback, budget
+or anomaly monitor that reads the freshest rows therefore under-allocates: run burst
+detection on the fresh rows by account and service, and run allocation on rows at least
+a day old. Payer and standalone accounts that first turn on Cost Explorer from
+11 December 2026 start on Prioritize timeliness, so a new organisation has this
+behaviour without having chosen it. Sources:
+[AWS What's New, 14 December 2026](https://aws.amazon.com/about-aws/whats-new/2026/14/cost-data-delivery-preference/),
+[Cost data delivery](https://docs.aws.amazon.com/cost-management/latest/userguide/cost-data-delivery.html)
+and [field timing](https://docs.aws.amazon.com/cost-management/latest/userguide/cdd-field-timing.html),
+read 19 December 2026.
+
 ### Azure Cost Management anomaly detection
 
 Built into Azure Cost Management, at no charge, and scoped to the **subscription only**:
@@ -283,9 +306,12 @@ GenAI and agentic workloads break two assumptions the rest of this file relies o
 that cost signals are timely enough to alert on, and that a real anomaly moves the
 total. Both fail for token spend.
 
-**The billing-latency gap.** Cost and cost-allocation exports lag. Cloud Cost Explorer
-and CUR land 24-48 hours after the usage happens, and provider cost reports are
-typically daily-grained. Token *usage* telemetry, by contrast, lands in minutes. For a
+**The billing-latency gap.** Cost and cost-allocation exports lag. On AWS, cost data
+lands roughly a day after the usage happens: within about 30 hours on the long-standing
+setting, and under the Prioritize timeliness preference within 14 hours for the exports
+and 24 for Cost Explorer ("AWS Cost Anomaly Detection" above). Provider cost reports are
+typically daily-grained. Token *usage* telemetry, by contrast,
+lands in minutes. For a
 workload where a misconfigured agent can burn thousands of dollars within hours, waiting
 for the cost export is waiting too long. The same holds for the new AWS Settings spend
 limit, which is a type of AWS Budgets and reads the same feed: it caps the month, it

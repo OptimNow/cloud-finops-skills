@@ -229,6 +229,24 @@ flows into `system.ai_gateway.external_model_spend`. It applies only to requests
 after it is set, and not to Databricks-hosted partner models. Source:
 <https://docs.databricks.com/aws/en/ai-gateway/create-model-provider-services>.
 
+**Request-level cost through Unity Gateway (Beta, 17 December 2026).**
+`system.ai_gateway.cost` records, for each Unity Gateway request, the Databricks charges
+for hosted models and the estimated spend on external models, with one row per charge
+component: sum the rows of a request, do not count them. Joined to
+`system.ai_gateway.usage` and traces, it gives spend by model, user or coding-agent
+session, where `system.billing.usage` stops at the endpoint. External-model lines are
+estimates, not invoices, and the release note does not say whether the price multiplier
+above reaches this table: compare a discounted provider's lines with
+`external_model_spend` before trusting them, and reconcile hosted-model lines to
+`system.billing.usage` before a Beta table feeds chargeback. The usage table (not the
+cost table, whose delay the release note does not give) now lands
+within a few minutes of each request instead of within an hour, and since 12 December
+2026 it carries the request identities (`run_by`, `run_as`) and budget decisions (Public
+Preview), which suits near-real-time detection of a runaway agent. Sources:
+[release notes, December 2026](https://docs.databricks.com/aws/en/release-notes/product/2026/december)
+and [system tables](https://docs.databricks.com/aws/en/admin/system-tables/), read
+19 December 2026.
+
 ---
 
 ## Compute Optimization Patterns (15)
