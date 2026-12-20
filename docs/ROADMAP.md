@@ -29,8 +29,13 @@ write more.
 **Every week.** The news digest, a private cloud routine, reads the source list every
 Saturday morning and proposes at most eight changes, each confirmed on the provider's
 own page and naming the file and section it belongs in (see "Content update pipeline"
-in `docs/DESIGN.md`). A second routine digests recorded talks; its queue of 250 talks
-ends with the batch of 21 December 2026. The chosen items are applied in a session,
+in `docs/DESIGN.md`). Recorded talks go into the same document since 26 December 2026:
+a routine that runs earlier on Saturday keeps a short queue of new talks from four
+channels, at most three added a week, and digests up to five whose transcripts are
+ready; a talk is a lead, so each mechanic it suggests is confirmed on the provider's
+page before it becomes an item, and the talk items join the digest's numbering. The
+weekday digest of a 250-talk backlog ended with its last batch on 21 December 2026.
+The chosen items are applied in a session,
 and before the merge one read-only agent per applied claim re-reads it on its primary
 page: the September 2026 batch needed a correction on every item (nine applied items,
 nine corrections). The laptop scan runs in silent mode until its trial ends and opens

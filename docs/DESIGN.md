@@ -10,7 +10,11 @@ Two circuits used to watch the same sources. The "FinOps news digest" is a priva
 Claude cloud routine, outside this repository: every Saturday morning it reads the
 source list, confirms each item on the provider's own page and writes a digest to
 Drive with at most eight items to act on, each carrying the file and section it
-belongs in. The `pipeline/` folder is the other half, on the maintainer's laptop
+belongs in. Since 2026-12-26 the same document also carries the week's recorded talks:
+a second routine, run earlier that morning, digests up to five talks from a short queue
+and confirms each mechanic on the provider's own page before it becomes an item (a talk
+is a lead, never the source), and the digest numbers news and talk items in one
+sequence. The `pipeline/` folder is the other half, on the maintainer's laptop
 (gitignored, not part of the public distribution): it holds the apply path, the
 guard rails and the review loop. Between 2026-10-01 and 2026-11-28 it also ran its
 own scan and opened a public "Content update" issue, which is the part that was
