@@ -172,14 +172,14 @@ CATALOGUE_URL = "https://optimtoken.optimnow.io/api/llm-models?limit=1"
 CATALOGUE_MAX_AGE_DAYS = 2
 TRIAGE_LABEL = "content-update"  # in the skill repository: scan issues waiting for a human
 
-# The lot of the 15th (docs/ROADMAP.md, "Fortnightly operating rhythm"). Its step 2 is
-# the rotating re-verification: one domain cluster's dated figures against the provider's
-# own pages, one cluster a month. Nothing schedules the lot, it is written by hand, and
-# until 2026-11-28 the weekly scan's "Content update" issue was its de facto reminder.
-# The scan opens nothing since the two watch circuits were merged, so this check carries
-# the line instead. It is read as state, not as a date: once content has landed on the
-# default branch the line goes quiet by itself, and it says nothing in the first half of
-# the month, which belongs to the lot of the 1st.
+# The lot of the 15th (docs/ROADMAP.md, "Operating rhythm"). Its first step is the
+# rotating re-verification: one domain cluster's dated figures against the provider's
+# own pages, one cluster a month. A private cloud routine runs the lot and opens a draft
+# pull request; until 2026-11-28 the weekly scan's "Content update" issue was its de facto
+# reminder. The scan opens nothing since the two watch circuits were merged, so this check
+# carries the line instead: it says whether the lot's content reached the default branch.
+# It is read as state, not as a date: once content has landed on the default branch the
+# line goes quiet by itself, and it says nothing in the first half of the month.
 LOT_DAY = 15
 # Content lives in two folders since the plugin became a bounded edition (2026-12-12):
 # a lot that touches only a reference the plugin leaves out is still a lot.
