@@ -22,8 +22,10 @@ What it reads, through the GitHub REST API and four public endpoints:
   - open issues carrying an alarm label (`price-drift`, `companion-tools`, `mcp-parity`,
     `price-anomaly`, ...), and the open `content-update` issues waiting for triage;
   - from the 15th of the month: whether the lot of the 15th has started, read as content
-    landed on the skill's default branch since that day. Nothing schedules that lot, and
-    since 2026-11-28 no scan issue arrives as its reminder;
+    landed on the skill's default branch since that day. A private routine runs that lot,
+    and since 2026-11-28 no scan issue arrives as its reminder;
+  - from the Sunday on: whether the weekly apply routine opened its pull request (a
+    `claude/weekly-*` branch) since the Saturday;
   - in those five repositories and in seven smaller ones: every open issue or pull
     request written by someone else (not the owner, not a bot) that the owner has not
     answered, and, in the seven, the latest run of each workflow on the default branch;
@@ -187,6 +189,18 @@ LOT_PATHS = ("plugins/cloud-finops/skills/cloud-finops", "library/references")
 LOT_WHERE = " or ".join(LOT_PATHS)
 LOT_LABEL = "lot du 15"
 LOT_PAGE = 20  # one page of commits is enough to answer "has it started"
+
+# The weekly apply (docs/ROADMAP.md, "Operating rhythm"): every Saturday a private cloud
+# routine applies the items of the morning's digest and opens a draft pull request from a
+# branch named claude/weekly-<date>. A run that fails sends no mail anyone reads, so from
+# the Sunday on this line asks whether that pull request exists. It is read as state: a
+# weekly pull request created since the Saturday, open, merged or closed, keeps it quiet.
+# On the Saturday itself it says nothing, because the routine runs after the checkpoint.
+# A digest with nothing to act on opens no pull request, and the line says so rather than
+# calling the week fine.
+WEEKLY_PREFIX = "claude/weekly-"
+WEEKLY_LABEL = "PR de la semaine"
+WEEKLY_PAGE = 30  # newest pull requests first; a week opens far fewer than this
 
 
 class NotRead(Exception):
@@ -623,10 +637,59 @@ def judge_lot(commits: list[dict], now: dt.datetime, start: dt.datetime) -> Find
         where,
         "not started",
         f"no commit under {LOT_WHERE} on {SKILL.branch} since {start.date()} "
-        f"({waited} day(s)). Step 2 of the lot is the rotating re-verification, "
-        f"one cluster of dated figures against the provider's pages; nothing "
-        f"schedules it and no scan issue arrives as a reminder",
+        f"({waited} day(s)). The lot's first step is the rotating re-verification, "
+        f"one cluster of dated figures against the provider's pages; a private routine "
+        f"runs it on the 15th and opens a draft pull request, and none has landed",
         f"https://github.com/{SKILL.slug}/blob/{SKILL.branch}/docs/ROADMAP.md",
+    )
+
+
+def weekly_window(now: dt.datetime) -> dt.datetime | None:
+    """Midnight on the last Saturday, or None on the Saturday itself."""
+    days = (now.weekday() - 5) % 7  # Monday is 0, Saturday is 5
+    if days == 0:
+        return None
+    return (now - dt.timedelta(days=days)).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+def weekly_pulls(token: str | None) -> list[dict]:
+    """The newest pull requests of the skill repository, whatever their state."""
+    query = urllib.parse.urlencode(
+        {"state": "all", "sort": "created", "direction": "desc", "per_page": WEEKLY_PAGE}
+    )
+    return github(f"/repos/{SKILL.slug}/pulls?{query}", token)
+
+
+def judge_weekly(pulls: list[dict], now: dt.datetime, start: dt.datetime) -> Finding:
+    """Did the weekly apply open its pull request since the Saturday?"""
+    where = f"{SKILL.label}: {WEEKLY_LABEL}"
+    for pull in pulls:
+        ref = (pull.get("head") or {}).get("ref") or ""
+        if not ref.startswith(WEEKLY_PREFIX):
+            continue
+        try:
+            created = parse_time(pull.get("created_at") or "")
+        except ValueError:
+            continue
+        if created < start:
+            continue
+        state = "merged" if pull.get("merged_at") else pull.get("state", "?")
+        return Finding(
+            "ok",
+            where,
+            "opened",
+            f"#{pull.get('number')} ({state}) from {ref}, created {created.date()}",
+            pull.get("html_url", ""),
+        )
+    return Finding(
+        "hand",
+        where,
+        "no pull request",
+        f"no pull request from a {WEEKLY_PREFIX}* branch since {start.date()} "
+        f"({(now - start).days} day(s)). Either Saturday's digest had nothing to act on "
+        f"(its email says so) or the weekly apply routine did not run or stopped: "
+        f"open its last run",
+        "https://claude.ai/code/routines",
     )
 
 
@@ -806,6 +869,13 @@ def collect(now: dt.datetime, token: str | None) -> list[Finding]:
             findings.append(judge_lot(lot_commits(start, token), now, start))
         except NotRead as exc:
             findings.append(Finding("unread", f"{SKILL.label}: {LOT_LABEL}", "not read", str(exc)))
+
+    start = weekly_window(now)
+    if start is not None:
+        try:
+            findings.append(judge_weekly(weekly_pulls(token), now, start))
+        except NotRead as exc:
+            findings.append(Finding("unread", f"{SKILL.label}: {WEEKLY_LABEL}", "not read", str(exc)))
 
     for label, url in SERVERS:
         try:

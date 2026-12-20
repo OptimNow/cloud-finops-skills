@@ -61,6 +61,21 @@ Code sessions, each applied claim re-read on its primary page by agents other th
 one that wrote it, and not through the apply path above, which has not run for real
 since its repair on 2026-11-29. Whether to keep that path is open.
 
+**The weekly apply (since December 2026).** A private cloud routine takes over that
+session every Saturday, after the digest. It applies every item the digest marks to act
+on, from the provider's own page and the guide behind an announcement, writes the
+`provider-changes.yaml` entries, and opens one draft pull request from a
+`claude/weekly-<date>` branch with a table of what was applied, what verification
+changed and what was left out. Two checks stand between the writer and the maintainer.
+`scripts/check-added-claims.py` refuses every date, rate or figure on an added line of the
+library that neither the change's sources nor the file already carry: the deterministic
+rule of `pipeline/verify_applied.py`, made public so that a routine in the cloud can run
+it. And each applied claim is read against its page by a sub-agent that did not write it
+and sees only the changed lines and the source, with a second pass that looks for
+sentences a reader could misapply. The maintainer reads the pull request and merges it;
+the routine never merges. A run that fails leaves no pull request, and the daily
+checkpoint says so from the Sunday on ("Family jobs check" below).
+
 **The scan is on four weeks' notice (from 2026-11-28).** The Saturday laptop task
 keeps running in silent mode: `run_scan.py --silent` writes
 `pipeline/state/SILENT-<date>.md` and tells no one. Run with
@@ -229,7 +244,11 @@ rhythm" in `docs/ROADMAP.md`), whose de facto reminder, the scan's issue, went w
 merged watch circuit. A private cloud routine runs the lot and opens a draft pull
 request; the line is the check that its content landed: from the 15th of the
 month the script asks whether content has landed on the default branch since that day,
-and says so each morning until it has. Three choices to keep. "Not read" is its own section and its own
+and says so each morning until it has. In the same way, from the Sunday on it asks
+whether the weekly apply opened its pull request (a `claude/weekly-*` branch) since the
+Saturday, and says nothing on the Saturday itself, when the routine runs after it; a
+week whose digest had nothing to act on opens none, and the line names both causes
+instead of calling the week fine. Three choices to keep. "Not read" is its own section and its own
 exit code (2), never "fine": without a token the private repository of the site cannot
 be read, and the report says so line by line. It changes nothing: no re-run, no merge,
 no issue. And it is not a CI step, because a pull request here must not go red over
