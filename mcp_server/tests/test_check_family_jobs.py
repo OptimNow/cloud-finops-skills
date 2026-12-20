@@ -164,6 +164,8 @@ def _scripted(
     steps_unreadable=False,
     site_alarms=None,
     job_comments=None,
+    weekly_pulls=({"number": 470, "state": "open", "head": {"ref": "claude/weekly-2026-11-14"},
+                   "created_at": "2026-11-14T09:20:00Z", "html_url": "https://example.test/470"},),
 ):
     """Replace every outside call. All jobs ran this morning unless told otherwise.
 
@@ -203,6 +205,8 @@ def _scripted(
             event = "push" if workflow == "ci.yml" else "schedule"
             conclusion = "failure" if failing == workflow else "success"
             return {"workflow_runs": [_run("2026-11-16", conclusion, event)]}
+        if "/pulls?" in path and "state=all" in path:
+            return list(weekly_pulls) if slug == check.SKILL.slug else []
         if "/pulls?" in path:
             if bot_pull_in and f"/repos/{bot_pull_in}/" in path:
                 return [{"number": 9, "title": "Weekly refresh", "user": {"login": check.BOT},
@@ -228,7 +232,8 @@ def test_a_quiet_monday_exits_0_and_says_so_first(check, monkeypatch):
     assert "**Nothing needs a hand.**" in report
     assert "## Needs a hand" not in report
     # jobs + CI + triage + servers + catalogue + the lot of the 15th (NOW is the 16th)
-    assert report.count("\n- ") == len(check.JOBS) + len(check.CI_WORKFLOWS) + 1 + len(check.SERVERS) + 2
+    # + the weekly pull request (NOW is a Monday)
+    assert report.count("\n- ") == len(check.JOBS) + len(check.CI_WORKFLOWS) + 1 + len(check.SERVERS) + 3
 
 
 def test_one_failed_job_exits_1_and_is_listed_before_everything_that_is_fine(check, monkeypatch):
@@ -737,3 +742,64 @@ def test_a_step_that_cannot_be_read_leaves_the_failure_as_it_was_and_says_so(che
     [finding] = [f for f in findings if f.level == "hand"]
     assert finding.what == "last run failed"
     assert "the step it stopped at could not be read: HTTP 502" in finding.detail
+
+
+# ------------------------------------------------- the weekly pull request (2026-12-20)
+# Every Saturday a private routine applies the digest's items and opens a draft pull
+# request from a claude/weekly-<date> branch. From the Sunday on, the checkpoint asks
+# whether it exists, read as state.
+
+SATURDAY = dt.datetime(2026, 12, 26, 0, 0, tzinfo=dt.timezone.utc)
+
+
+def _weekly_pull(number, ref, created, state="open", merged_at=None):
+    return {"number": number, "state": state, "merged_at": merged_at, "head": {"ref": ref},
+            "created_at": created, "html_url": f"https://example.test/{number}"}
+
+
+def test_nothing_is_said_about_the_weekly_pull_request_on_the_saturday(check):
+    assert check.weekly_window(dt.datetime(2026, 12, 26, 6, 30, tzinfo=dt.timezone.utc)) is None
+
+
+def test_the_weekly_window_opens_at_midnight_on_the_last_saturday(check):
+    assert check.weekly_window(dt.datetime(2026, 12, 27, 6, 30, tzinfo=dt.timezone.utc)) == SATURDAY
+    assert check.weekly_window(dt.datetime(2027, 1, 1, 6, 30, tzinfo=dt.timezone.utc)) == SATURDAY
+
+
+def test_no_weekly_pull_request_needs_a_hand_and_names_both_causes(check):
+    now = dt.datetime(2026, 12, 27, 6, 30, tzinfo=dt.timezone.utc)
+    finding = check.judge_weekly([], now, check.weekly_window(now))
+    assert finding.level == "hand"
+    assert finding.what == "no pull request"
+    assert "since 2026-12-26" in finding.detail
+    assert "nothing to act on" in finding.detail
+    assert "did not run" in finding.detail
+
+
+def test_a_weekly_pull_request_since_the_saturday_closes_the_line_whatever_its_state(check):
+    now = dt.datetime(2026, 12, 29, 6, 30, tzinfo=dt.timezone.utc)
+    for pull, state in (
+        (_weekly_pull(470, "claude/weekly-2026-12-26", "2026-12-26T09:20:00Z"), "open"),
+        (_weekly_pull(470, "claude/weekly-2026-12-26", "2026-12-26T09:20:00Z", "closed", "2026-12-27T10:00:00Z"), "merged"),
+        (_weekly_pull(470, "claude/weekly-2026-12-26", "2026-12-26T09:20:00Z", "closed"), "closed"),
+    ):
+        finding = check.judge_weekly([pull], now, check.weekly_window(now))
+        assert finding.level == "ok"
+        assert f"#470 ({state})" in finding.detail
+
+
+def test_an_older_weekly_pull_request_or_another_branch_does_not_count(check):
+    now = dt.datetime(2026, 12, 27, 6, 30, tzinfo=dt.timezone.utc)
+    pulls = [
+        _weekly_pull(469, "claude/weekly-2026-12-19", "2026-12-19T09:20:00Z", "closed", "2026-12-19T12:00:00Z"),
+        _weekly_pull(471, "claude/update-circuit-2026-12-26", "2026-12-26T15:00:00Z"),
+    ]
+    assert check.judge_weekly(pulls, now, check.weekly_window(now)).level == "hand"
+
+
+def test_the_weekly_line_reads_the_skill_repository_pull_requests_of_every_state(check, monkeypatch):
+    _scripted(check, monkeypatch, weekly_pulls=())
+    findings = check.collect(NOW, "token")
+    [finding] = [f for f in findings if f.where.endswith(check.WEEKLY_LABEL)]
+    assert finding.level == "hand"
+    assert "since 2026-11-14" in finding.detail
