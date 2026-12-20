@@ -303,7 +303,7 @@ cloud-finops-skills/
 │                             requests only: a change to a workflow or a
 │                             guard also edits CLAUDE.md or docs/DESIGN.md,
 │                             or the description says `no-doc:` and why.
-│                             Three scripts are not CI guards:
+│                             Four scripts are not CI guards:
 │                             check-hosted-connector.py calls the hosted
 │                             connector and compares its version and its two
 │                             catalogues with a checkout; the release chain and
@@ -311,8 +311,14 @@ cloud-finops-skills/
 │                             check-family-jobs.py reads every scheduled job of
 │                             the five OptimNow repositories (last run, default
 │                             branch, pull requests and alarm issues a job left,
-│                             live servers) and says what needs a hand; run by
-│                             hand or by the Monday-morning routine.
+│                             the weekly apply's pull request, live servers) and
+│                             says what needs a hand; run by hand or by the
+│                             daily checkpoint routine.
+│                             check-added-claims.py lists every date and figure
+│                             a change adds to the library that neither its
+│                             sources nor the file already carry; run by the
+│                             weekly apply routine and by hand, tested in
+│                             mcp_server/tests/.
 │                             release-review-scope.py finds the previous release
 │                             tag, sorts the files changed since into what the
 │                             release review reads in full, what it searches for

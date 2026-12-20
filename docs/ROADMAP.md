@@ -35,11 +35,13 @@ channels, at most three added a week, and digests up to five whose transcripts a
 ready; a talk is a lead, so each mechanic it suggests is confirmed on the provider's
 page before it becomes an item, and the talk items join the digest's numbering. The
 weekday digest of a 250-talk backlog ended with its last batch on 21 December 2026.
-The chosen items are applied in a session,
-and before the merge one read-only agent per applied claim re-reads it on its primary
-page: the September 2026 batch needed a correction on every item (nine applied items,
-nine corrections). The laptop scan runs in silent mode until its trial ends and opens
-no issue.
+Later that morning a private routine applies every item to act on and opens one draft
+pull request ("Content update pipeline", "The weekly apply", in `docs/DESIGN.md`): each
+applied claim is re-read on its primary page by an agent that did not write it, and
+`scripts/check-added-claims.py` refuses a date or figure the sources do not carry, because
+the September 2026 batch needed a correction on every item (nine applied items, nine
+corrections). The maintainer reads the pull request and merges it. The laptop scan runs
+in silent mode until its trial ends and opens no issue.
 
 **Every month, on the 15th.** A private cloud routine runs the lot of the 15th and
 opens a draft pull request, which the maintainer reads and merges; the daily checkpoint
