@@ -454,9 +454,9 @@ def test_the_state_of_a_workflow_is_asked_only_when_a_job_is_late_or_never_ran(c
 
 
 # ------------------------------------------------- the lot of the 15th (2026-11-28)
-# Nothing schedules the lot (docs/ROADMAP.md, "Fortnightly operating rhythm") and the
-# scan's issue, which was its de facto reminder, stopped when the two watch circuits
-# were merged. So the checkpoint carries the line, read as state and not as a date.
+# A routine runs the lot (docs/ROADMAP.md, "Operating rhythm"), but the scan's issue,
+# which was its de facto reminder, stopped when the two watch circuits were merged. So
+# the checkpoint carries the line, read as state and not as a date.
 
 
 def test_nothing_is_said_about_the_lot_in_the_first_half_of_the_month(check):

@@ -14,79 +14,71 @@ This file is the public subset of the roadmap: the entries that concern contribu
 users of the skill. Internal product and positioning work is tracked in a private
 maintainer file.
 
-## Fortnightly operating rhythm (adopted 2026-10-01)
+## Operating rhythm
 
-Since 2026-11-28 the watch is the weekly news digest, every Saturday, and the
-pipeline applies the items chosen from it (see the "Content update pipeline"
-section of `docs/DESIGN.md`); the digest is triaged within the week. The scan,
-weekly since 2026-11-14 (the same section corrects the date this line gave until
-then), runs in silent mode and opens no issue.
-The lots below stay on the 1st and the 15th. From October 2026 each half-month also carries one *lot*,
-alternating in shape so that no single kind of debt accumulates. Every lot
-is hand-written from primary sources. The applier is back in use since
-2026-11-28, under its `.FROZEN` name, for digest items aimed at a reference
-file and for nothing else (see "Refresh pipeline (P1)" below). The September
-2026 batch needed a correction on every item (nine applied items, nine
-corrections), which is what `pipeline/verify_applied.py` and the check of each
-applied claim against its primary page are there for.
+Rewritten on 2026-12-20 to describe what runs. From October to December 2026 this
+section set a fortnightly rhythm: a content lot on the 1st and a quality lot on the
+15th. The last pull request run as a lot of the 1st was #222, on 1 October 2026.
 
-The constraint this rhythm is built around comes from probe cycles 4 to 7
-(the routing record below): **content closes a gap only where the phrasing
-already routes.** So roughly a third of the budget goes to measurement and
-routing rather than new files, and a lot that does not convert its probe
-becomes a routing item, not a reason to write more.
+The constraint the rhythm is built around comes from probe cycles 4 to 7 (the routing
+record below): **content closes a gap only where the phrasing already routes.** So
+roughly a third of the budget goes to measurement and routing rather than new files,
+and a lot that does not convert its probe becomes a routing item, not a reason to
+write more.
 
-**Run on the 1st (digest plus content):**
+**Every week.** The news digest, a private cloud routine, reads the source list every
+Saturday morning and proposes at most eight changes, each confirmed on the provider's
+own page and naming the file and section it belongs in (see "Content update pipeline"
+in `docs/DESIGN.md`). A second routine digests recorded talks; its queue of 250 talks
+ends with the batch of 21 December 2026. The chosen items are applied in a session,
+and before the merge one read-only agent per applied claim re-reads it on its primary
+page: the September 2026 batch needed a correction on every item (nine applied items,
+nine corrections). The laptop scan runs in silent mode until its trial ends and opens
+no issue.
 
-1. Triage the week's digest and apply the chosen items: through
-   `pipeline/run_digest.py` and the apply path for a reference file, by hand
-   from the provider's primary page for a playbook, which the applier does not
-   write.
-2. Ship one content lot from the ranked list below: two to three playbooks, or
-   one reference section.
-3. Regenerate the two coverage matrices and the heat maps, update the
-   `install.sh` named-pattern routing, open the PR.
-4. Before merge, fan out one read-only agent per applied claim to verify it
-   against the primary source (the step that caught all nine September
-   corrections).
+**Every month, on the 15th.** A private cloud routine runs the lot of the 15th and
+opens a draft pull request, which the maintainer reads and merges; the daily checkpoint
+carries a line from the 15th until content reaches `main`. The lot runs no watch of its
+own and does two things:
 
-**Run on the 15th (digest plus quality):**
+1. Rotating re-verification: one cluster's dated figures and mechanics claims against
+   the provider's current pages, three clusters in turn so that the whole surface is
+   read every quarter (rotation table in the maintainer-local
+   `pipeline/MONTHLY_WORKFLOW.md`, record below). A claim the run could not reach is
+   listed as such, for the next run or for a pass by hand.
+2. Hygiene pass: the CI scripts, footers, as-of dates older than two quarters, the
+   price-figure grep as a review prompt, and the "if I change X" table in
+   `DEPENDENCIES.md` for any pricing-hub or ROI-calculator claim touched since the
+   last pass.
 
-1. Triage the week's digest as above.
-2. Rotating re-verification: one domain cluster's dated figures and mechanics
-   claims against provider docs (rotation table in the maintainer-local
-   `pipeline/MONTHLY_WORKFLOW.md`). This moves the pass from the 1st, where
-   it sat before October 2026, to the 15th, so that each half-month carries
-   one heavy step; the "Content update pipeline" section of `CLAUDE.md` says
-   the same, and the maintainer-local doctrine needs the same edit.
-3. One probe cycle: the four controls (P11, P12, P13, P31) plus one probe
-   targeting the lot shipped on the 1st, on both surfaces, with the
-   visible-evidence discipline. Record the verdicts in
-   `pipeline/coverage-probes.md`.
-   Queued for the next cycle (2026-10-20), two probes per file, one advisory
-   and one symptom- or account-phrased: forecast accuracy against drift
-   (`finops-forecasting.md`), commitment ownership and policy-exception
-   decision rights (`finops-practice-operations.md`), an on-premises internal
-   bill and per-core hybrid billing (`finops-on-prem-hybrid.md`), and Cloud
-   Logging ingestion with the VPC Flow Logs exclusion trap
-   (`gcp-cloud-logging-ingestion-sprawl`). Exact wording and grounding
-   markers are in the maintainer-local battery.
-4. Hygiene pass: footers, as-of dates older than two quarters, the price-figure
-   grep as a review prompt, and the cross-repo table in `CLAUDE.md` for any
-   pricing-hub or ROI-calculator claim touched since the last pass.
+**Every quarter, with the lot of January, April, July and October.** One probe cycle:
+the four controls (P11, P12, P13, P31) plus one probe aimed at a recent content lot, on
+both surfaces, with the visible-evidence discipline. Record the verdicts in
+`pipeline/coverage-probes.md`. Queued on 2026-10-20, two probes per file, one advisory
+and one symptom- or account-phrased: forecast accuracy against drift
+(`finops-forecasting.md`), commitment ownership and policy-exception decision rights
+(`finops-practice-operations.md`), an on-premises internal bill and per-core hybrid
+billing (`finops-on-prem-hybrid.md`), and Cloud Logging ingestion with the VPC Flow
+Logs exclusion trap (`gcp-cloud-logging-ingestion-sprawl`). Exact wording and grounding
+markers are in the maintainer-local battery.
+
+**Content lots, when there is time.** One lot from the ranked list below: two to three
+playbooks, or one reference section. Regenerate the two coverage matrices and the heat
+maps, update the `install.sh` named-pattern routing, and before the merge have one
+read-only agent per new claim check it against its primary source.
 
 Re-verification record (which cluster, on which date, so the next run takes another):
 
 | Date | Cluster | Files |
 |---|---|---|
-| 2026-11-15 | Google Cloud | `finops-gcp.md` (without the pattern catalogue), `finops-vertexai.md` |
-| 2026-12-12 | AWS billing and commitments | `finops-aws-billing.md` (Cost Explorer, Pricing Calculator, Extended Support, Billing Conductor fee), `finops-aws-commitments.md` (instrument ceilings, Auto Scaling and reservations) |
-| 2026-12-15 | Model vendors and AI developer tools (cycle 1 of the rotation) | `finops-anthropic.md`, `finops-ai-dev-tools.md`, `finops-for-ai.md`, `finops-agentic.md` (493 claims: 420 confirmed, 49 corrected, 24 not verified and flagged in place) |
+| 2026-11-15 | B, Google Cloud part (before the rotation had it) | `finops-gcp.md` (without the pattern catalogue), `finops-vertexai.md` |
+| 2026-12-12 | C, AWS billing and commitments part (before the rotation had it) | `finops-aws-billing.md` (Cost Explorer, Pricing Calculator, Extended Support, Billing Conductor fee), `finops-aws-commitments.md` (instrument ceilings, Auto Scaling and reservations) |
+| 2026-12-15 | A, model vendors and AI developer tools (cycle 1 of the rotation) | `finops-anthropic.md`, `finops-ai-dev-tools.md`, `finops-for-ai.md`, `finops-agentic.md` (493 claims: 420 confirmed, 49 corrected, 24 not verified and flagged in place) |
 
-**Once a quarter, on a 1st:** a release PR after the content lots (its workflow
-redeploys the hosted connector and checks it by calling the endpoint), and a
-re-read of this file to
-re-rank the list below against what engagements actually asked.
+**Releases** are the maintainer's decision and have no fixed day (`CLAUDE.md`,
+"Releases and the hosted connector"); the release workflow redeploys the hosted
+connector and checks it by calling the endpoint. **Once a quarter**, re-read this file
+to re-rank the list below against what engagements actually asked.
 
 ### Ranked content list (recoverable spend first, demand evidence second, matrix zeros last)
 
@@ -585,7 +577,7 @@ longer frontmatter block, since the `description` field was banned for rendering
   `README.md`'s install table. Maintenance burden: a GitHub Action that re-builds the
   artefacts on each release, plus a manual re-upload to ChatGPT (their API does not
   expose a "publish new version" endpoint for Custom GPTs). Cadence target: a monthly
-  refresh, after the content lot of the 1st.
+  refresh, after the monthly lot of the 15th.
 
 - **Public Gemini Gem for Gemini users.** Same shape as the ChatGPT GPT. Build
   steps: (1) run `./install.sh --tool gemini` to produce the 10 grouped knowledge

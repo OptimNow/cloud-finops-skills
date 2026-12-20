@@ -52,6 +52,11 @@ How a change reaches a reference file now:
    raw output there publishes its noise. Any GitHub trail is opened by hand and holds
    approved items only.
 
+**In practice, as of 2026-12-20.** The four digests of December were applied in Claude
+Code sessions, each applied claim re-read on its primary page by agents other than the
+one that wrote it, and not through the apply path above, which has not run for real
+since its repair on 2026-11-29. Whether to keep that path is open.
+
 **The scan is on four weeks' notice (from 2026-11-28).** The Saturday laptop task
 keeps running in silent mode: `run_scan.py --silent` writes
 `pipeline/state/SILENT-<date>.md` and tells no one. Run with
@@ -75,10 +80,10 @@ each run needed 2-4 hours of human review; twice-monthly again from 2026-08-10, 
 match the scan's 15-day lookback window; weekly since 2026-11-14. The lookback now
 overlaps from one run to the next, and the scan skips what it has already processed.
 
-**Rotating AI-pricing re-verification pass.** The 15th-of-month run (the 1st
-until October 2026; see the "Fortnightly operating rhythm" section of
-`docs/ROADMAP.md`) additionally carries a re-verification pass (one domain cluster per month, full surface
-quarterly). It exists because the scan detects news from sources but cannot
+**Rotating AI-pricing re-verification pass.** The monthly lot of the 15th (the 1st
+until October 2026; see the "Operating rhythm" section of `docs/ROADMAP.md`), run by a
+private cloud routine that opens a draft pull request, carries a re-verification pass
+(one domain cluster per month, full surface quarterly). It exists because the scan detects news from sources but cannot
 detect silent staleness in figures already sitting in the reference files - which
 is how the June 2025 AWS GPU price cuts went uncorrected for 14 months (fixed in
 PR #129). Since the dated-price rule (PR #141) and the figure purge (PR #142),
@@ -215,9 +220,10 @@ API and four public endpoints, and prints first what needs a hand: a job whose l
 failed or is older than its cadence allows, a red default branch, a pull request a job
 opened, an open alarm issue, a hosted server that does not answer, a stale catalogue.
 Its first run found one such item nobody had seen (the weekly ELO refresh had failed
-three days earlier). Since 2026-11-28 it also carries the lot of the 15th, which no job
-schedules ("Fortnightly operating rhythm" in `docs/ROADMAP.md`) and whose de facto
-reminder, the scan's issue, went with the merged watch circuit: from the 15th of the
+three days earlier). Since 2026-11-28 it also carries the lot of the 15th ("Operating
+rhythm" in `docs/ROADMAP.md`), whose de facto reminder, the scan's issue, went with the
+merged watch circuit. A private cloud routine runs the lot and opens a draft pull
+request; the line is the check that its content landed: from the 15th of the
 month the script asks whether content has landed on the default branch since that day,
 and says so each morning until it has. Three choices to keep. "Not read" is its own section and its own
 exit code (2), never "fine": without a token the private repository of the site cannot
