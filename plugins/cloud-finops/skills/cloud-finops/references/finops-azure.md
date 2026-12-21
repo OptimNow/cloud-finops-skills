@@ -233,9 +233,10 @@ What to do before the date:
 - **Know what a commitment protects.** A reservation bought before 1 February 2027 keeps
   its price to term, then its usage bills at the prices in force. It covers the compute
   meter only, so the VM's disks and software meters take whatever rise applies to their
-  own meters. A savings plan keeps its hourly commitment in currency, but from 1 February
-  that commitment covers less usage in these regions and the overflow bills at the new
-  pay-as-you-go price: utilisation stays full while coverage falls. Buying reservations
+  own meters. A savings plan keeps its hourly commitment in currency, not its rates
+  (current savings plan pricing applies), and from 1 February that commitment covers
+  less usage in these regions and the overflow bills at the new pay-as-you-go price:
+  utilisation stays full while coverage falls. Buying reservations
   before the date to keep today's price fits stable usage only, weighed against the
   exchange retirement on the same date and the series that can no longer be reserved
   (`finops-azure-commitments.md`).

@@ -35,7 +35,7 @@
 | `finops-whats-new-earlier.md` | What changed - earlier months of the 90-day digest |
 | `finops-whats-new.md` | What changed - verified provider changes, rolling 90 days |
 
-## Pattern index (213)
+## Pattern index (214)
 
 One line per pattern: its name and the service it applies to. The entry itself,
 in the file named above each list, gives the type of inefficiency, the signal to
@@ -199,10 +199,11 @@ Also in `finops-aws-patterns-networking.md`: "Direct Connect flat-rate pricing".
 
 Also in `finops-aws-patterns-other.md`: "CloudWatch metrics in OpenTelemetry format: one enrichment level is free", "Security services: billing mechanics that list prices hide".
 
-### Azure compute (13): `finops-azure-patterns.md`, section "Compute Optimization Patterns"
+### Azure compute (14): `finops-azure-patterns.md`, section "Compute Optimization Patterns"
 
 - Underutilized Azure Reserved Instance Due To Workload Drift (Reservations)
 - Oversized Hosting Plan For Azure Functions (Functions)
+- Unbounded Scale-Out On The Azure Functions Premium Plan (Functions)
 - Missing Scheduled Shutdown For Non Production Azure Virtual Machines (Virtual Machines)
 - Orphaned And Overprovisioned Resources In AKS Clusters (AKS)
 - Orphaned Kubernetes Resources (AKS)

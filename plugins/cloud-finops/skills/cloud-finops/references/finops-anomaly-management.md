@@ -450,6 +450,14 @@ itself the first time it catches a real security incident.
 - **Aggregating commitment-discount application into the deviation calculation.** A
   Reservation purchase that lowers one workload's on-demand spend should be reported
   as a discrete event, not netted against unrelated spend changes.
+- **Counting on Azure's native detector to catch slow growth.** It compares each day's
+  subscription total with a forecast trained on the previous 60 days ("Azure Cost
+  Management anomaly detection" above), so a cost that climbs over weeks, such as log
+  ingestion growing with verbosity, can become part of the expected range instead of
+  being flagged. Microsoft does not state this; it follows from the documented model.
+  Watch drift against a fixed amount as well: a budget with a forecasted-cost alert
+  ([budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets),
+  read 21 December 2026), or a monthly comparison per meter against an earlier month.
 
 ---
 

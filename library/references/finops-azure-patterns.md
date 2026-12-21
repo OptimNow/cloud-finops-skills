@@ -36,7 +36,7 @@ questions:
 > an open, practitioner-governed library powered by PointFive, credited here as
 > the Hub asks of anyone who reuses its content.
 
-### Compute Optimization Patterns (13)
+### Compute Optimization Patterns (14)
 
 **Underutilized Azure Reserved Instance Due To Workload Drift**
 Service: Azure Reservations | Type: Commitment Misalignment
@@ -59,6 +59,16 @@ Teams often choose the Premium or App Service Plan for Azure Functions to avoid 
 - Do not move Linux apps to the classic Consumption plan: Linux hosting on it retires on 30 September 2028 and gets no new features or language versions ([Consumption plan (legacy)](https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan), read 10 November 2026)
 - Pilot plan downgrades in non-production or latency-tolerant environments, and estimate the saving before switching
 - Choose the Flex Consumption instance size deliberately (512, 2,048 or 4,096 MB): on-demand execution is billed in GB-seconds of the memory provisioned while an instance is active, so an oversized instance multiplies the bill, and always-ready instances carry no free grant ([Flex Consumption plan](https://learn.microsoft.com/en-us/azure/azure-functions/flex-consumption-plan), read 14 November 2026)
+
+**Unbounded Scale-Out On The Azure Functions Premium Plan**
+Service: Azure Functions | Type: Inefficient Configuration
+
+The Elastic Premium plan bills the cores and memory of every instance allocated to it, per second, and always bills at least one instance. An app scales out until it reaches the plan's maximum burst (a plan setting), or its own scale-out limit if one is set. A burst of messages against a downstream that throttles, such as a database, can then keep many instances running, and each one is billed while it runs. This is the Azure counterpart of the Lambda retry storm in `finops-aws-patterns-compute.md`.
+
+- Set the app's limit (`functionAppScaleLimit`) to the throughput the downstream can sustain: Microsoft gives a downstream component with limited throughput, such as a database, as the usual reason to limit scale-out. The value runs from 1 up to the plan's maximum burst, which it cannot exceed; `0` or `null` means no app limit
+- The app limit caps one app, while the apps of a plan share its instances: lower the plan's maximum burst as well when no app in the plan needs it
+- Where latency is acceptable, a low limit drains a backlog on fewer instances instead of paying for retries at full width
+- Load-test HTTP apps at their expected peak before lowering the limit: a limit set too low can raise latency or reject requests ([Premium plan](https://learn.microsoft.com/en-us/azure/azure-functions/functions-premium-plan), [Event-driven scaling, "Limit scale-out"](https://learn.microsoft.com/en-us/azure/azure-functions/event-driven-scaling#limit-scale-out), read 21 December 2026)
 
 **Missing Scheduled Shutdown For Non Production Azure Virtual Machines**
 Service: Azure Virtual Machines | Type: Inefficient Configuration
