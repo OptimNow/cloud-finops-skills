@@ -290,8 +290,12 @@ and France South 11%, West Europe (Amsterdam), Norway East and Norway West 9%, S
 Asia 8% (Azure Service Health notice, October 2026). A reservation bought or renewed
 before the date keeps today's price to term on the compute meter only (the VM's disks
 take the rise), and a savings plan's hourly commitment covers less usage in these regions
-from the date. Renewing early to keep today's price fits stable usage only: the five
-locks below decide it. Which series take which rise, the storage meters in scope and how
+from the date. A savings plan does not lock its rates, in any region: prices under
+savings plans are subject to change, a change takes effect on the first day of a month,
+and current savings plan pricing applies whatever the purchase date
+([savings plans](https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/savings-plan-overview),
+read 21 December 2026). Renewing early to keep today's price fits stable usage only: the
+five locks below decide it. Which series take which rise, the storage meters in scope and how
 to size the exposure: `finops-azure.md`, "Region placement for cost".
 
 **Reserve only at high conviction across five lock dimensions, for the full term:**

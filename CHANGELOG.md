@@ -16,6 +16,15 @@ yet tagged.
 
 ### New and corrected content
 
+- **Three Azure points from the last talks of the YouTube queue (batch 51).** A new
+  pattern in the Azure catalogue: on the Functions Premium plan an app scales out to the
+  plan's maximum burst unless its own limit (`functionAppScaleLimit`) is set, and every
+  instance it adds is billed while it runs; the pattern sizes that limit to what the
+  database behind the app can sustain. The anomaly reference warns that Azure's native
+  detector, trained on the previous 60 days, can learn a slow climb as normal (our
+  reading of the documented model, labelled as such). The two Azure commitment files say that a savings plan does not lock its rates:
+  current savings plan pricing applies whatever the purchase date (Microsoft Learn, read
+  21 December 2026).
 - **Eight updates from the provider pages of 12 to 19 December 2026.** Corrected: a
   SageMaker training plan can now take other resource types after purchase and be shared
   across accounts, and its owner pays for all of it; a Savings Plan or Reserved Instance

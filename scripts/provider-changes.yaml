@@ -687,7 +687,7 @@ entries:
     service: "Azure Functions"
     change: "Linux hosting on the classic Consumption plan retires, and gets no new features or language versions in the meantime. Linux apps moved off Premium to cut cost should go to Flex Consumption, not to the classic Consumption plan."
     file: "finops-azure-patterns"
-    section: "Compute Optimization Patterns (13)"
+    section: "Compute Optimization Patterns (14)"
     source: "https://learn.microsoft.com/en-us/azure/azure-functions/consumption-plan"
   - date: "2028-05-01"
     provider: "Azure"
