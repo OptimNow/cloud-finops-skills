@@ -2,6 +2,8 @@
 
 <!-- mcp-name: io.github.OptimNow/cloud-finops -->
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-optimnow-cloud-finops-skills-04fa075b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-optimnow-cloud-finops-skills-04fa075b)
+
 MCP server exposing the [OptimNow Cloud FinOps skill](https://github.com/OptimNow/cloud-finops-skills)
 (reference library + named-pattern playbooks) as queryable tools for any
 MCP-aware client (Claude Code, Cursor, Codex CLI, Windsurf, Aider, Cline, etc.).

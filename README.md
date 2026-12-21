@@ -10,6 +10,8 @@
 [![Latest release](https://img.shields.io/github/v/release/OptimNow/cloud-finops-skills?label=release&color=2C2C2C)](https://github.com/OptimNow/cloud-finops-skills/releases/latest)
 [![License: CC BY-SA 4.0](https://img.shields.io/badge/licence-CC%20BY--SA%204.0-C1C1C1?labelColor=2C2C2C)](https://creativecommons.org/licenses/by-sa/4.0/)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-optimnow-cloud-finops-skills-04fa075b/badge.svg)](https://www.tensorblock.co/mcp/servers/github-optimnow-cloud-finops-skills-04fa075b)
+
 [![Claude plugin: install the skill](https://img.shields.io/badge/Claude%20plugin-Install%20the%20skill-D97757?style=for-the-badge&logo=claude&logoColor=white&labelColor=2C2C2C)](https://claude.ai/customize/plugins/id/9d1f1714-07ca-4cb4-b658-bddba8f2ec92%40anthropic-plugin-directory)
 [![Claude connector: add the MCP server](https://img.shields.io/badge/Claude%20connector-Add%20the%20MCP%20server-D97757?style=for-the-badge&logo=claude&logoColor=white&labelColor=2C2C2C)](https://claude.ai/directory/optimnow-cloud-finops)
 
