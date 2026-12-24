@@ -695,7 +695,18 @@ Conductor pro forma".
 - **Tax settings are inherited, not set per unit.** If the payer has tax inheritance
   enabled, members inherit the payer's tax settings. If the invoice issuer is not Amazon
   Web Services, Inc., members inherit the receiver's tax settings.
-- **Assignment changes take effect on the next billing cycle**, never retroactively.
+- **The configuration in place at the end of the month decides that month's invoice.**
+  Accounts can be added to or removed from a unit at any time: AWS uses the latest
+  configuration at month end, and the invoice received at the start of the next month
+  reflects it
+  ([UpdateInvoiceUnit](https://docs.aws.amazon.com/aws-cost-management/latest/APIReference/API_invoicing_UpdateInvoiceUnit.html),
+  read 24 December 2026). With daily invoice consolidation, the configuration at the end
+  of each day applies to that day's invoice.
+- **Payment method and payment terms are the payer's.** Invoice units inherit both, and
+  the page states no exception
+  ([Invoice Configuration](https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/invoice-configuration.html),
+  read 24 December 2026). A business unit that has to pay AWS by its own means needs
+  another mechanism from the table above.
 - **Commitment and credit isolation is a sharing job, not an invoice unit job.** Since
   17 November 2026 RI and Savings Plans sharing can be set per commitment, scoped with a
   Cost Category, and a credit can be split and transferred to the account that should
@@ -707,10 +718,8 @@ Conductor pro forma".
   rather than assuming a number.
 
 **Not verified - confirm with the AWS account team before relying on it:** whether an
-invoice receiver can carry **its own payment method** and **its own legal entity / VAT
-number** distinct from the payer's. Everything above is documented; this is not, and it
-is usually the decisive question when a business unit wants to pay AWS directly. Do not
-answer it from inference.
+invoice receiver can carry **its own legal entity / VAT number** distinct from the
+payer's. Everything above is documented; this is not. Do not answer it from inference.
 
 ### OU synchronisation
 
@@ -736,10 +745,10 @@ cover invoice units, so keep one scheduled Lambda for them: walk the OU tree wit
 `UpdateInvoiceUnit` (and into `UpdateCostCategoryDefinition` for any category not yet
 keyed on account tags).
 
-Run it **before month end**. Invoice unit assignment changes only take effect on the
-next billing cycle, so an account created on the 28th and synced on the 2nd sits on the
-wrong invoice for a full month, and correcting that is a credit-note conversation with
-AWS rather than a configuration change.
+Run it **before month end**. AWS applies the configuration it finds at the end of the
+month, so an account created on the 28th and synced on the 2nd sits on the wrong invoice
+for the month that closed, and correcting that is a credit-note conversation with AWS
+rather than a configuration change.
 
 ### Questions to settle before configuring
 
@@ -748,7 +757,8 @@ of them belong to Finance rather than to the FinOps or platform team:
 
 1. **Who pays AWS?** A business unit with its own payment method and legal entity, or
    central IT paying one bill and Finance reallocating internally? This is the fork
-   between an invoicing problem and an allocation problem.
+   between an invoicing problem and an allocation problem. Invoice units do not settle
+   the first case, since they inherit the payer's payment method.
 2. **Which legal entity and VAT number sits behind each receiver?** Tax settings are
    inherited (see above), so a receiver in a different entity is not a configuration
    detail.

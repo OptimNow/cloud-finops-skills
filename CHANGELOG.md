@@ -16,6 +16,14 @@ yet tagged.
 
 ### New and corrected content
 
+- **Four billing points corrected after comparing answers with and without the skill.**
+  AWS invoice units: the configuration in place at the end of the month decides that
+  month's invoice (the skill said the next billing cycle), and units inherit the payer's
+  payment method and terms (the skill said it could not confirm this). GitHub Copilot: a
+  code review costs AI credits and, on private repositories, GitHub Actions minutes
+  charged to the repository owner. Microsoft Fabric: pausing a capacity adds its accumulated
+  overage to the Azure bill, and Microsoft's pages do not say that an active semantic
+  model prevents the pause, as the skill did. Provider pages read 24 December 2026.
 - **Three Azure points from the last talks of the YouTube queue (batch 51).** A new
   pattern in the Azure catalogue: on the Functions Premium plan an app scales out to the
   plan's maximum burst unless its own limit (`functionAppScaleLimit`) is set, and every
