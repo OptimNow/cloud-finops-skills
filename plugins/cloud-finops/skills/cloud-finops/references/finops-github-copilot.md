@@ -140,6 +140,17 @@ disable its model in the model policy
 ([GitHub Docs](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/image-generation),
 read 12 December 2026).
 
+**A code review has two charges.** The tokens bill in AI credits, and the infrastructure
+that runs the review consumes GitHub Actions minutes, charged to the repository owner on
+private repositories. The Member or Organization choice above moves the credits only, so
+look for review cost in both lines before and after 30 December. Standard runners stay free on
+public repositories, self-hosted runners consume no Actions minutes, and larger runners
+bill at a higher rate per minute
+([models and pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing),
+[code review](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review)
+and [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions),
+read 24 December 2026).
+
 **Code review effort: a relative cost per level (1 : 6 : 40), and a default that changes
 on 14 January 2027.** Adaptive and Max review effort are GA since 15 December 2026.
 Adaptive picks Lite, Balanced or Max per pull request, never above the maximum review

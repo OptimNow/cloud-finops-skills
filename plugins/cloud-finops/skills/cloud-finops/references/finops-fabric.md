@@ -197,6 +197,17 @@ charges stop**; storage and metadata continue to accrue. Resume takes a few
 minutes. This is functionally equivalent to Azure SQL Serverless auto-pause but
 **not automatic** - you have to schedule it.
 
+**Pausing puts the carry-over on the bill.** The overages and smoothed operations that
+the capacity has not yet absorbed are summed and added to the Azure bill when it is
+paused, and they show as a spike in the Capacity Metrics app. In return the pause ends
+throttling at once, and the capacity resumes with no future use to pay off. So a nightly
+pause saves less than the hours suggest on a capacity that runs over by day: read its
+carry-forward before scheduling. The pages give neither the rate nor the treatment of
+that charge under a reservation
+([pause and resume](https://learn.microsoft.com/en-us/fabric/enterprise/pause-resume),
+[monitor a paused capacity](https://learn.microsoft.com/en-us/fabric/enterprise/monitor-paused-capacity),
+read 24 December 2026).
+
 **Mirroring storage stops being free while paused.** Database and open mirroring
 come with free OneLake storage for the replicas, 1 TB per purchased CU (64 TB on an
 F64), and the replication compute does not consume CUs. That allowance applies only
@@ -225,12 +236,12 @@ beyond accepting the resume delay at the start of each working day.
 - Avoid: manual portal-driven pause / resume - it does not survive operator
   attrition.
 
-**Common trap.** Pause / resume is **incompatible with capacities currently
-serving Power BI Premium workloads with active datasets** - active datasets
-prevent suspend. Plan a workspace migration off the capacity (or schedule the
-pause for windows where datasets are not in use) before scheduling pause cycles.
-Customers regularly hit this on day 1 of a pause-schedule rollout because they
-did not audit the active-dataset list first.
+**Common trap.** Pausing can make the content assigned to the capacity unavailable,
+Power BI reports included, and Microsoft asks you to check first that the capacity is
+not in use. Its pages do not say that an active semantic model blocks the pause, so do
+not rely on one as a safeguard. Before scheduling pause cycles, list what is used outside
+business hours, then move those workspaces to another capacity or keep them out of the
+pause window.
 
 ---
 
