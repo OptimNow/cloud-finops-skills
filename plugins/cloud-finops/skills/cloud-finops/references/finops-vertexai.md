@@ -237,12 +237,13 @@ Neither mechanism alters Provisioned Throughput commitment burndown rates.
 **Gemini 4 Carbon and Argon went through the same step on 1 December 2026.** Their
 promotional pricing on the Agent Platform (a 50% credit back on net spend, Cyber
 Permissive variants excluded) ended on 30 November, so at constant volume their
-December bill is twice November's (pricing page, re-read 12 December 2026). Gemini 4 Hydrogen and later models (Neon and Neon for cyber so far) gain
+December bill is twice November's (pricing page, re-read 12 December 2026). Gemini 4 Hydrogen and later models (Neon, Gemini Helium and their cyber variants so far) gain
 a cache-write meter on **12 January 2027**, at 1.25x the standard input rate by default
 with longer retention priced higher, so a cost model that priced their caching as reads
 only needs a write line from that date (Gemini 4 rows of the pricing page, read
 14 November 2026; [release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)
-of 12, 18 and 23 November 2026, read 28 November 2026). That does not
+of 12, 18 and 23 November 2026, read 28 November 2026; Helium on the
+[pricing page](https://cloud.google.com/model-garden/pricing), read 26 December 2026). That does not
 cover Carbon and Argon, which show no cache-write price on the Agent Platform pricing
 page (read 12 December 2026). On the Gemini Developer API the same meter covers every
 Gemini 4 model, Carbon included ("Gemini Developer API specifics" below).
@@ -408,8 +409,8 @@ grounding, has narrowed to the older models:
 - **Cache writes bill on every Gemini 4 model from 12 January 2027, and a request can
   opt out.** On the Developer API the write meter, 1.25x the service tier's base input
   rate, covers all Gemini 4 models. The Agent Platform pricing page lists a cache-write
-  price only for Neon, Neon for cyber and Hydrogen, and "N/A" for Carbon and Argon
-  (read 12 December 2026), so the same Carbon workload can carry a write line through
+  price only for Hydrogen, Neon, Gemini Helium and the cyber variants of the last two, and
+  "N/A" for Carbon and Argon (read 26 December 2026), so the same Carbon workload can carry a write line through
   one door and not the other: re-read both pages before that date. Caching stays on by
   default, with a 5-minute minimum TTL for the 0.05x read. A request that sends
   `cache_control` with `mode: "off"` writes nothing new and pays 1.0x, while still
@@ -648,7 +649,7 @@ the pricing shape differs:
 - Cache hit (read): 90% off the standard input rate on 2.5-generation and Gemini 3
   models (75% on 2.0-era models), and 95% off on the Gemini 4 rows (cache read at
   0.05x input, read 15 November 2026). Gemini 4 Hydrogen and later models (Neon, GA
-  18 November 2026, and Neon for cyber, GA 23 November 2026) gain a cache-write meter
+  18 November 2026, Neon for cyber, GA 23 November 2026, and Gemini Helium) gain a cache-write meter
   at 1.25x input by default on 12 January 2027, with longer retention priced higher,
   which ends "no write premium" for them. Hydrogen and Neon take no explicit cache:
   caching is implicit, with durable caching on by default for shared prefixes of 4,096

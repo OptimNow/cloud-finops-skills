@@ -76,9 +76,14 @@ Billing Overview widget.
 On 26 August 2026 Google announced a **Gemini Enterprise Pay-as-you-go** edition
 alongside the per-seat editions (Business, Standard, Plus, Frontline). There is no
 base subscription fee: you pay for the compute and tokens your teams consume at
-standard model API rates, with no feature quota limits. At announcement it was
-available to select customers on invoiced Cloud Billing accounts and "rolling out
-broadly soon", so check eligibility before planning around it.
+standard model API rates, with no feature quota limits. Invoiced accounts pay it on the
+monthly invoice. Self-serve accounts (paid by card) can use it too since 5 November 2026,
+through prepaid credits that also cover usage above a seat edition's quota; free-trial
+accounts and reseller-managed subaccounts cannot. Compute, memory, storage and direct
+Agent Platform usage stay outside the credits and are billed separately. The credits are a separate balance from
+the Gemini API credits in AI Studio (`finops-sam.md`, "Prepaid credit balances by vendor";
+[manage prepaid credits](https://docs.cloud.google.com/gemini/enterprise/docs/manage-prepaid-credits),
+read 26 December 2026).
 
 Seats waste money when they sit idle and consumption does when it is unbounded: start
 new or variable agent workloads on pay-as-you-go behind a budget and a spend cap, and

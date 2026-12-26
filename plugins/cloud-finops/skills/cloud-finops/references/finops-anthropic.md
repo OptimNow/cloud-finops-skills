@@ -58,7 +58,7 @@ Total cost is now shaped by a combination of variables that FinOps must track ex
 | Performance tier | Standard vs Fast mode - 2x price multiplier, and only on the models that offer it |
 | Context length | **Per-model**: the current generation prices flat across a 1M-token window with no long-context premium, except Haiku 5.5, which bills a whole request at 5x once its prompt passes 100K tokens. Older models (Sonnet 4.5, Sonnet 4) reached 1M through a beta that Anthropic retired on 30 April 2026: they are now capped at 200K tokens. Verify per model rather than assuming either behaviour. |
 | Data residency | US-only inference adds a 1.1x multiplier |
-| Prompt caching | Writes are priced (1.25x or 2x), reads are discounted (0.1x; 0.05x on Opus 5.5 and Sonnet 5.5; 0.025x on Fable 5.1 and 5.2 and Mythos 5.1 and 5.2) |
+| Prompt caching | Writes are priced (1.25x or 2x), reads are discounted (0.1x; 0.05x on Opus and Sonnet 5.5 and 5.6; 0.025x on Fable 5.1 and 5.2 and Mythos 5.1 and 5.2) |
 | Tool usage | Web search and code execution have separate meters |
 | Batch processing | 50% discount via Batch API (Fast mode excluded) |
 | Service tier | Standard or Batch. Priority Tier is legacy: only for organisations with an existing capacity commitment, and not on the Claude 5-generation models (read 15 December 2026) |
@@ -87,16 +87,18 @@ describes both meters. Ratios are against Opus 5 (pricing page and hub, read 9 N
 | Claude Fable 5.2 | 1.6x | 0.025x | 1M | Released 9 November 2026, the most capable widely released model, at 0.8x the Fable 5.1 rate. Claude Mythos 5.2 is the same model and price for organisations verified through Anthropic's verification programmes (limited access). Requires 30-day data retention: not available under legacy zero data retention unless Anthropic authorises it; eligible organisations can use it under Enterprise Frontier Safeguards ZDR (beta, read 15 December 2026) |
 | Claude Fable 5.1 | 2x | 0.025x | 1M | Previous Fable; Mythos 5.1 is its limited-access twin at the same rate |
 | Claude Fable 5 | 2x | 0.1x | 1M | Previous Fable, at the standard cache multiplier |
+| Claude Opus 5.6 | 0.8x | 0.05x | 1M | Launched 21 December 2026 at the Opus 5.5 rate, cache reads included. Requires 30-day data retention unless the organisation is eligible for zero data retention. Fast mode on Google Cloud only ([what's new](https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6), read 26 December 2026) |
 | Claude Opus 5.5 | 0.8x | 0.05x | 1M | Launched 22 September 2026 at 0.8x the Opus 5 rate, with cache reads at half the standard multiplier. 128K max output, always-on adaptive thinking |
 | Claude Opus 5 | 1x | 0.1x | 1M | Same rate as Opus 4.8 - a drop-in upgrade |
 | Claude Opus 4.8 | 1x | 0.1x | 1M | Previous Opus |
 | Claude Opus 4.7 | 1x | 0.1x | 1M | |
 | Claude Opus 4.6 | 1x | 0.1x | 1M | |
-| Claude Opus 4.5 | 1x | 0.1x | 200K | Deprecated 23 November 2026 (`claude-opus-4-5-20251101` and the undated `claude-opus-4-5`); retirement on the Claude API scheduled for 22 January 2027, recommended replacement Opus 5.5 (0.8x the rate, 1M window). The date covers the platforms Anthropic operates, Microsoft Foundry included; Amazon Bedrock and Google-managed Claude on Google Cloud set their own ([model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), read 28 November 2026). A prompt that had to fit 200K can grow on the 1M window, so re-check context-heavy cost estimates at migration |
+| Claude Opus 4.5 | 1x | 0.1x | 200K | Deprecated 23 November 2026 (`claude-opus-4-5-20251101` and the undated `claude-opus-4-5`); retirement on the Claude API scheduled for 22 January 2027, recommended replacement Opus 5.6, or Opus 5.5 where its 30-day data retention cannot be met (both 0.8x the rate, 1M window). The date covers the platforms Anthropic operates, Microsoft Foundry included; Amazon Bedrock and Google-managed Claude on Google Cloud set their own ([model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), read 26 December 2026). A prompt that had to fit 200K can grow on the 1M window, so re-check context-heavy cost estimates at migration |
+| Claude Sonnet 5.6 | 0.4x | 0.05x | 1M | Launched 21 December 2026 at the Sonnet 5.5 rate. Default effort falls from `high` to `medium` and thinking can no longer be switched off, so a request that relied on either can change cost at an unchanged unit price ([what's new](https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6), read 26 December 2026) |
 | Claude Sonnet 5.5 | 0.4x | 0.05x | 1M | Launched 28 September 2026 at the Sonnet 5 rate. Carries breaking API changes from Sonnet 5 (thinking-mode and forced-tool-use behaviour), so the upgrade is an engineering change at constant unit cost |
 | Claude Sonnet 5 | 0.4x | 0.1x | 1M | |
 | Claude Sonnet 4.6 | 0.6x | 0.1x | 1M | |
-| Claude Sonnet 4.5 | 0.6x | 0.1x | 200K | Retired 30 November 2026 on the platforms Anthropic operates (Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry), where requests to it now return an error. Still callable as a deprecated model on Amazon Bedrock (`bedrock-runtime`), on Bedrock's own schedule ([model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), re-read 12 December 2026). Recommended replacement Sonnet 5.5, at 0.67x the rate |
+| Claude Sonnet 4.5 | 0.6x | 0.1x | 200K | Retired 30 November 2026 on the platforms Anthropic operates (Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Microsoft Foundry), where requests to it now return an error. Still callable as a deprecated model on Amazon Bedrock (`bedrock-runtime`), on Bedrock's own schedule ([model deprecations](https://platform.claude.com/docs/en/about-claude/model-deprecations), re-read 26 December 2026). Recommended replacement Sonnet 5.6, at 0.67x the rate |
 | Claude Haiku 5.5 | 0.02x for prompts up to 100K tokens, 0.1x above | 0.1x | 1M | Released 7 October 2026. Priced by prompt length: a request whose prompt (cache reads and writes included) passes 100K tokens pays 5x on every meter, request by request. On the newer tokenizer, so the same text counts about 30% more tokens than on Haiku 4.5; minimum cacheable prompt 512 tokens. Also on Bedrock (AWS GovCloud and Canada cross-Region inference included) |
 | Claude Haiku 4.5 | 0.2x | 0.1x | 200K | 200K window - the 1M window applies to 4.6-generation and later models only (Opus 4.5, retiring on 22 January 2027, is likewise 200K) |
 
@@ -105,7 +107,7 @@ five generations (4.5 through 5), and Opus 5.5 is the first break in that line: 
 the rate with cache reads at half the standard multiplier, so moving a cache-heavy
 agentic workload from Opus 5 to Opus 5.5 is a rate cut as well as a capability change.
 Second, the cache-read multiplier is no longer one number across the catalogue (0.1x
-standard, 0.05x Opus 5.5 and Sonnet 5.5, 0.025x Fable 5.1 and 5.2 and Mythos 5.1 and 5.2): the caching
+standard, 0.05x Opus and Sonnet 5.5 and 5.6, 0.025x Fable 5.1 and 5.2 and Mythos 5.1 and 5.2): the caching
 break-even below has to be computed per model, and a routing layer that mixes models is
 mixing cache economics.
 Third, Fable 5.2 sits at 1.6x Opus 5 (2x Opus 5.5), below Fable 5.1 at 2x, so a workload
@@ -138,9 +140,10 @@ the Start, Build and Scale usage tiers. Opus 5 fast mode remains in research pre
 needs the `fast-mode-2026-02-01` beta header, with access through the account manager or
 the waitlist:
 
-| Model | Fast mode premium | Status (9 November 2026) |
+| Model | Fast mode premium | Status (26 December 2026) |
 |---|---|---|
 | Claude Fable 5.2 | 2x the standard rate | Available since its release on 9 November 2026; Mythos 5.2 also on the Claude API (its start date is not on Anthropic's pages, unconfirmed 15 December 2026) |
+| Claude Opus 5.6 | 2x the standard rate where Anthropic sets the price; Google sets it on the Google-managed route | Google Cloud routes only, since 21 December 2026. On the Claude API, `speed: "fast"` returns an error: keep fast traffic on Opus 5.5 there ([fast mode](https://platform.claude.com/docs/en/build-with-claude/fast-mode), read 26 December 2026) |
 | Claude Opus 5.5 | 2x the standard rate | Generally available since 15 October 2026 |
 | Claude Opus 5 | 2x the standard rate | Research preview: beta header, account-manager or waitlist access |
 | Claude Opus 4.8 | None since 30 November 2026 | Removed: a fast request now returns an error (release notes, read 5 December 2026) |
@@ -175,7 +178,8 @@ the published Fast and Standard rates (pricing page read 31 October 2026, unchan
   deployments hosted on Anthropic), and Claude Models on Google Cloud (Anthropic managed)
   since 22 October 2026. **Fable 5.2** fast mode is on the Claude API, both Google Cloud
   routes (Anthropic managed, and Google managed at Google's prices) and Foundry
-  deployments hosted on Anthropic. Neither model's fast mode is on Amazon Bedrock or
+  deployments hosted on Anthropic. **Opus 5.6** fast mode is on the two Google Cloud routes
+  only. No model's fast mode is on Amazon Bedrock or
   Claude Platform on AWS, so a Bedrock-based estate cannot use it at all.
 - **On Microsoft Foundry the deployment, not the request, sets the speed.** Fast mode has
   its own model IDs ending in `-fast` (`claude-opus-5-5-fast`, `claude-fable-5-2-fast`,
@@ -215,11 +219,11 @@ a workload-classification exercise rather than a procurement one.
   100K-token prompt
 - **5-minute cache writes**: 1.25x on base input price
 - **1-hour cache writes**: 2x on base input price
-- **Cache reads**: 0.1x on base input price (90% discount) as the standard. Six
-  models read cheaper: Opus 5.5 and Sonnet 5.5 at 0.05x (95% discount), Fable 5.1 and
+- **Cache reads**: 0.1x on base input price (90% discount) as the standard. Eight
+  models read cheaper: Opus and Sonnet 5.5 and 5.6 at 0.05x (95% discount), Fable 5.1 and
   5.2 and Mythos 5.1 and 5.2 at 0.025x (97.5% discount). Each moves the cache break-even for its tier
   ([Anthropic prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching), read 27 October 2026;
-  [pricing](https://platform.claude.com/docs/en/about-claude/pricing), read 9 November 2026)
+  [pricing](https://platform.claude.com/docs/en/about-claude/pricing), read 26 December 2026)
 - **Automatic caching**: a top-level `cache_control` on the request puts the breakpoint
   on the last cacheable block and moves it forward as the conversation grows, so no
   markers need maintaining. Not available on the legacy Bedrock integration (the
@@ -255,11 +259,14 @@ whatever the response displays; `usage.output_tokens_details.thinking_tokens` gi
 share. It is soft guidance, not a token budget. Three mechanics move a forecast:
 
 - **The default differs by model and by surface.** The API defaults to `high` on most
-  models, Fable 5.2 included, and to `medium` on Opus 5.5 and Haiku 5.5; Claude apps
+  models, Fable 5.2 included, and to `medium` on Opus 5.6 and 5.5, Sonnet 5.6 and Haiku 5.5; Claude apps
   and Claude Code run Fable 5.2 at `medium`. The same model costs differently per task
   depending on where it is called, and a request that omits `effort` runs one level
-  lower after a move from Opus 5 to Opus 5.5.
-- **Thinking cannot be switched off on Fable 5.2 and Opus 5.5.** Effort and
+  lower after a move from Opus 5 to Opus 5.5, or from Sonnet 5.5 to Sonnet 5.6. Set it
+  explicitly before the switch and compare quality and cost at each level.
+- **Thinking cannot be switched off on Fable 5.2, Opus 5.5 and 5.6, and Sonnet 5.6.** A
+  Sonnet 5.5 workload that ran with thinking off gets a 400 error on 5.6 until the setting
+  is removed, then pays for thinking tokens: start it at `low` effort. Effort and
   `max_tokens` are the spend controls left, and `max_tokens` caps one request,
   thinking included, not a whole agent turn.
 - **Changing the top-level effort mid-conversation can invalidate the prompt cache**,
@@ -434,7 +441,8 @@ on 7 February 2026.
   retroactive repricing, but the mechanism is a lost cache, not a recharge of
   earlier requests.
 - **Mostly outside cloud provider routes**: Fast mode is unavailable on Amazon Bedrock
-  and Claude Platform on AWS. Elsewhere it depends on the model: Opus 5.5 fast mode runs
+  and Claude Platform on AWS. Elsewhere it depends on the model: Opus 5.6 fast mode runs on
+  the two Google Cloud routes only (read 26 December 2026); Opus 5.5 fast mode runs
   on Microsoft Foundry deployments hosted on Azure (since 15 October 2026) and on Claude
   Models on Google Cloud (Anthropic managed, since 22 October 2026); Fable 5.2 and Mythos
   5.2 fast mode run on both Google Cloud routes, the Google-managed one (Vertex AI) at
@@ -445,10 +453,10 @@ on 7 February 2026.
 ### Context window pricing - per-model, not uniform
 
 Long-context pricing is **not uniform across the Claude line-up.** Practical state
-as of 9 November 2026:
+as of 26 December 2026:
 
-- **The current generation** (Fable 5.2 / 5.1 / 5, Opus 5.5 / 5 / 4.8 / 4.7 / 4.6,
-  Sonnet 5.5 / 5 / 4.6) carries a **1M-token context window at standard rates** - it is
+- **The current generation** (Fable 5.2 / 5.1 / 5, Opus 5.6 / 5.5 / 5 / 4.8 / 4.7 / 4.6,
+  Sonnet 5.6 / 5.5 / 5 / 4.6) carries a **1M-token context window at standard rates** - it is
   both the default and the maximum, with no beta header and no long-context premium.
   For these models the "1M context cliff" no longer exists.
 - **Haiku 5.5 brings a cliff back, at 100K tokens.** Its window is 1M, but a request
@@ -673,6 +681,18 @@ dimensions:
   [chat and session tags](https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api/projects-and-project-tags/chat-and-session-tags)
   and the [tag settings article](https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags),
   read 19 December 2026.
+- **November and December 2026 Claude Enterprise cost reports are restated.** Since 22 December 2026 the Usage
+  and Cost Analytics API and the Claude Enterprise Analytics API show some costs during the
+  month instead of after it closes. These are not new charges, but saved totals for both
+  months can be too low: request them again, replace the saved rows and post the difference
+  as an adjustment. Two rules for the load job. Replace recent days, never merge them: the
+  latest hours can arrive with no product and no user, and `user_usage_report` and
+  `user_cost_report` leave those rows out until a refresh, so reconcile the per-user total
+  with the organisation total. And keep a line for rows whose `model`, `product` or `context_window` is null
+  (code execution, some flat fees). No month has a final date (`finops-for-ai.md`,
+  "The full AI cost surface"). Sources: [release notes](https://platform.claude.com/docs/en/release-notes/overview),
+  22 December 2026, and [Analytics API](https://platform.claude.com/docs/en/manage-claude/analytics-api), read
+  26 December 2026.
 - **Linked billing (beta, 17 November 2026) moves a customer's token cost off your
   invoice.** A company building on Claude lets a customer link its own Claude
   organisation, then names the payer on each `/v1/messages` or `/v1/chat/completions`
@@ -712,7 +732,7 @@ A forecast based solely on base token pricing is insufficient:
 ### Provider strategy
 
 Fast mode's exclusion from Bedrock and Claude Platform on AWS, and its model-by-model
-reach on Google Cloud and Foundry (Opus 5.5 not on Vertex AI; Fable 5.2 and Mythos 5.2
+reach on Google Cloud and Foundry (Opus 5.6 on Google Cloud only; Opus 5.5 not on Vertex AI; Fable 5.2 and Mythos 5.2
 not on Azure-hosted Foundry deployments), is a deliberate channel choice. If your strategy relies on CSP-consolidated billing and commitment vehicles,
 this feature gap introduces spend fragmentation that governance must account for.
 Managed Agents further fragment spend as they represent a distinct service tier, except
@@ -721,7 +741,7 @@ on Amazon Bedrock, where they bill as Bedrock tokens and AgentCore usage on the 
 
 On Google Cloud the gap has a second route since 22 October 2026. Claude Models on
 Google Cloud (Anthropic managed) is the Claude API operated by Anthropic and reached
-through a Google Cloud project: Fast mode on Opus 5.5 and Managed Agents run there,
+through a Google Cloud project: Fast mode on Opus 5.5 and 5.6 and Managed Agents run there,
 usage is metered in Claude Consumption Units on the Google Cloud bill with no separate
 Anthropic invoice, and it counts toward a Google Cloud spend commitment as other
 Marketplace purchases do. The Google-managed route (Vertex AI) stays as described

@@ -16,6 +16,15 @@ yet tagged.
 
 ### New and corrected content
 
+- **Eight updates from the provider pages of 19 to 26 December 2026.** Corrected: DeepSeek's
+  output and cache ratios differ between Flash and V4-Pro, and Chinese public holidays are
+  off-peak; Kimi's flagship is now K3.1 Pro, level with Claude Sonnet 5.6 instead of 50%
+  above Sonnet; Gemini Helium joins the models with a cache-write charge from 12 January
+  2027. Added: Claude Opus 5.6 and Sonnet 5.6 (same rates, but a lower default effort and
+  always-on thinking on Sonnet, and fast mode on Opus 5.6 only on Google Cloud), the restated
+  November and December cost reports of Claude Enterprise, Dynamics 365 agents whose Copilot
+  Credits vary with complexity from January 2027, the separate prepaid balance of the Gemini
+  Enterprise app, and the Power Apps Premium increase on renewals from 1 January 2027.
 - **Three AWS points from the re:Invent 2026 talks.** An AWS AI budget counts usage before
   credits, refunds, tax and commitment discounts, so a sandbox paid by credits can be
   blocked while little is invoiced. Savings Plans Purchase Analyzer ignores purchases
