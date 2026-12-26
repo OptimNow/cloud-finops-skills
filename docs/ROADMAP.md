@@ -617,7 +617,7 @@ longer frontmatter block, since the `description` field was banned for rendering
   it would push that file over budget.
 
 - **Extend GreenOps depth to Azure and GCP.** The May 2026 GreenOps pass added AWS-specific
-  depth to `references/greenops-cloud-carbon.md` (Sustainability Console v2 with Methodology v3
+  depth to `library/references/greenops-cloud-carbon.md` (Sustainability Console v2 with Methodology v3
   alignment, the unused-capacity ventilation trap, critical reading of AWS sustainability claims,
   AWS region intensity anchors with the 15x gap, hardware/storage anchors, Well-Architected
   Sustainability Pillar SUS01-SUS06 with critical-read notes). The next pass should bring the

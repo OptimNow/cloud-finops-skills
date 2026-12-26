@@ -63,7 +63,7 @@ Each question below is answered by a file that exists in this repository today.
 | We run half our workloads in our own data centres. How do we give app teams a monthly bill for on-prem capacity they will accept? | [finops-on-prem-hybrid.md](library/references/finops-on-prem-hybrid.md) |
 | Who should own commitment purchases, and which meetings do we need to run the practice? | [finops-practice-operations.md](plugins/cloud-finops/skills/cloud-finops/references/finops-practice-operations.md) |
 | What changed in cloud and AI billing over the last month that I should know about? | [finops-whats-new.md](library/references/finops-whats-new.md) |
-| We need to start reporting our cloud carbon emissions. Where do we begin? | [greenops-cloud-carbon.md](plugins/cloud-finops/skills/cloud-finops/references/greenops-cloud-carbon.md) |
+| We need to start reporting our cloud carbon emissions. Where do we begin? | [greenops-cloud-carbon.md](library/references/greenops-cloud-carbon.md) |
 
 **Finance and procurement**
 
@@ -113,7 +113,7 @@ Each question below is answered by a file that exists in this repository today.
 | How do I know whether my FinOps team is doing a good job? | [finops-kpis-benchmarking.md](plugins/cloud-finops/skills/cloud-finops/references/finops-kpis-benchmarking.md) |
 | Which three numbers about cloud should the CFO and the CIO see every month? | [finops-kpis-benchmarking.md](plugins/cloud-finops/skills/cloud-finops/references/finops-kpis-benchmarking.md) |
 | Who on my leadership team should sponsor FinOps, and what does the sponsor decide? | [finops-practice-operations.md](plugins/cloud-finops/skills/cloud-finops/references/finops-practice-operations.md) |
-| What should I tell the board about our cloud carbon footprint, and which number is defensible? | [greenops-cloud-carbon.md](plugins/cloud-finops/skills/cloud-finops/references/greenops-cloud-carbon.md) |
+| What should I tell the board about our cloud carbon footprint, and which number is defensible? | [greenops-cloud-carbon.md](library/references/greenops-cloud-carbon.md) |
 | What would it take to cut our cloud bill by 20% without slowing delivery? | [optimnow-methodology.md](plugins/cloud-finops/skills/cloud-finops/references/optimnow-methodology.md) |
 | Where should we start with FinOps, and what should we expect in the first six months? | [optimnow-methodology.md](plugins/cloud-finops/skills/cloud-finops/references/optimnow-methodology.md) |
 
@@ -210,7 +210,7 @@ Fabric. SaaS covers SaaS applications, AI coding tools and licences.
 <summary>Where each cell comes from</summary>
 
 Paths are under `plugins/cloud-finops/skills/cloud-finops/`, except the pattern catalogues
-(`finops-*-patterns*.md`), `finops-oci.md` and `finops-on-prem-hybrid.md`, which are under
+(`finops-*-patterns*.md`), `finops-oci.md`, `finops-on-prem-hybrid.md` and `greenops-cloud-carbon.md`, which are under
 `library/references/`.
 
 - **Understand and allocate the bill.** AWS: `references/finops-aws-billing.md`, `finops-allocation-showback.md`, `finops-focus.md`, `finops-tagging.md`. Azure: `finops-azure-billing.md`, `finops-focus.md`, `finops-tagging.md`. GCP: `finops-gcp.md` (cost data foundation), `finops-focus.md`, `finops-kubernetes.md`. OCI, partial: `finops-oci.md` (cost reports, cost-tracking tags), `finops-focus.md`. On-prem: `finops-on-prem-hybrid.md` (internal bill, usage ingestion). AI platforms: the "Cost visibility and allocation" sections of `finops-bedrock.md`, `finops-azure-openai.md`, `finops-vertexai.md`, `finops-anthropic.md`; `finops-for-ai.md`. Data platforms: `finops-databricks.md` (system tables, allocation), `finops-fabric.md` (shared-capacity allocation), `finops-snowflake.md` (query attribution). SaaS, partial: `finops-sam.md` (discovery), `finops-focus.md` (FOCUS for SaaS vendors), `finops-ai-dev-tools.md` (attribution patterns), `finops-github-copilot.md` (usage reports).

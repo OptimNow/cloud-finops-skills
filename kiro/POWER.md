@@ -372,7 +372,7 @@ else GitHub). Failing both, say so.
 | Snowflake warehouses, query optimisation, storage, credits, QUERY_ATTRIBUTION_HISTORY, Budgets, Cortex governance, Cortex AI usage views, CORTEX_AISQL_USAGE_HISTORY, Cortex Agents orchestration budget, Cortex Analyst per-message billing, resource monitor scope | `references/finops-snowflake.md` |
 | AI coding tools, Grok Build (Cursor), Claude Code, Copilot, Devin Desktop (Windsurf) and Codex costs, seat + usage billing, BYOK coding agents, LiteLLM proxy | `references/finops-ai-dev-tools.md`; Copilot: `references/finops-github-copilot.md` |
 | OCI compute, storage, networking optimisation, Cost Reports, FOCUS Reports, cost-tracking tags, Budgets, Universal Credits | Extended library: `finops-oci.md` |
-| GreenOps, cloud carbon, sustainability, carbon-aware workloads | `references/greenops-cloud-carbon.md` |
+| GreenOps, cloud carbon, sustainability, carbon-aware workloads | Extended library: `greenops-cloud-carbon.md` |
 | SaaS management, licence optimisation, shadow IT, SaaS sprawl, renewal governance, SMP, SAM, Microsoft 365 Copilot Business usage billing, AI credit pricing, unlimited AI plans | `references/finops-sam.md` |
 | ITAM, IT asset management, BYOL, BYOL vs licence-included, Software Assurance, licence mobility, marketplace channel governance, licence compliance, vendor negotiation, FinOps-ITAM collaboration, entitlement management, consumption-based SaaS overages | `references/finops-itam.md` |
 | Cloud contract negotiation, enterprise agreement, EDP, PPA, Private Pricing, MACC, ACD, EA or MCA-E renewal, Google Cloud commitment, Minimum Commitment, Marketplace drawdown, migration credits (MAP, Azure Accelerate, RaMP), term sheet review, shortfall exposure | `references/finops-cloud-contracts.md` |

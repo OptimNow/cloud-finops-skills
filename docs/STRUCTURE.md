@@ -119,7 +119,8 @@ cloud-finops-skills/
 │   ├── finops-oci.md                   <- OCI
 │   ├── finops-on-prem-hybrid.md        <- On-prem and hybrid: internal bill, hybrid platforms, exit fees
 │   ├── finops-whats-new.md             <- Rolling 90-day digest of verified provider changes: scheduled, this month and last (generated block)
-│   └── finops-whats-new-earlier.md     <- Earlier months of the same 90-day digest (generated block)
+│   ├── finops-whats-new-earlier.md     <- Earlier months of the same 90-day digest (generated block)
+│   └── greenops-cloud-carbon.md        <- GreenOps + cloud carbon
 ├── plugins/cloud-finops/  <- The Claude plugin folder: what the directory scans and
 │                             what `cloud-finops@optimnow` installs, and nothing else.
 │                             Holds .claude-plugin/plugin.json (the version holder,
@@ -176,7 +177,6 @@ cloud-finops-skills/
 │       ├── finops-itam.md                  <- ITAM / BYOL / marketplace
 │       ├── finops-cloud-contracts.md       <- Cloud contracts (EDP / PPA, MACC / ACD, Google commitment)
 │       ├── finops-sam.md                   <- SaaS asset management
-│       ├── greenops-cloud-carbon.md        <- GreenOps + cloud carbon
 │       ├── finops-anomaly-management.md    <- Anomaly management (standalone Inform-phase)
 │       ├── finops-kpis-benchmarking.md     <- KPIs, benchmarking, executive reporting
 │       ├── finops-forecasting.md           <- Forecasting method, measures, cadence, scenarios

@@ -18,7 +18,7 @@
 4. With none of the three, say that the guide is not in this install, and answer
    from the guides and playbooks that are.
 
-## The files (12)
+## The files (13)
 
 | File | Title |
 |---|---|
@@ -34,6 +34,7 @@
 | `finops-on-prem-hybrid.md` | FinOps for On-Premises and Hybrid Estates |
 | `finops-whats-new-earlier.md` | What changed - earlier months of the 90-day digest |
 | `finops-whats-new.md` | What changed - verified provider changes, rolling 90 days |
+| `greenops-cloud-carbon.md` | GreenOps & Cloud Carbon Optimisation |
 
 ## Pattern index (214)
 

@@ -1485,16 +1485,19 @@ from how the directory works:
     its line moves to the `library/references/` block of `docs/STRUCTURE.md`, its
     address changes in `llms.txt` and in `scripts/price-manifest.yaml`,
     `python scripts/render-extended-library.py` adds it to the index, and
-    `CHANGELOG.md` says so. Exit order: `greenops-cloud-carbon.md`, which becomes a
-    skill of its own the day it leaves (the maintainer's decision, so ask first); then
-    `finops-itam.md`, then `finops-sam.md`; then the data platforms
+    `CHANGELOG.md` says so. Exit order: `finops-itam.md`, then `finops-sam.md`; then the data platforms
     (`finops-databricks.md`, `finops-fabric.md`, `finops-snowflake.md`). Never out: the
     playbooks, the billing and commitment guides, the AI guides, allocation and
     showback, the waste taxonomy, the methodology and framework files, and any file an
     entry-point skill names (`check-docs-drift.sh` fails on that one).
+  - **What left on 2026-12-26: `greenops-cloud-carbon.md`** (36,548 bytes, the check had
+    been warning for a content PR that leaves 7 KB). It was first in the exit order and was
+    to become a skill of its own that day. The maintainer chose the plain move instead:
+    it is reversible, and a separate skill is one more thing to install and maintain. It
+    stays an option if GreenOps becomes a subject to push.
   - **The pace, measured on 2026-12-12.** The files that stay grew by about 44 KB a
     week over the last four weeks (13 to 67). The 40 KB left under the ceiling are
-    about one week, and the exit list above, about 240 KB, five to six more. The
+    about one week, and the exit list of that day, about 240 KB, five to six more. The
     list buys time, it does not settle the question: before it runs out, either less
     enters the plugin each week or a whole domain leaves it for a skill of its own.
   - **What the directory said of 1.59.0, the first version under the ceiling
