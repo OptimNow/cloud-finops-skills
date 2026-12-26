@@ -16,6 +16,15 @@ yet tagged.
 
 ### New and corrected content
 
+- **Weekly digest of 26 December 2026.** Claude Opus 5.6 and Sonnet 5.6 join the Anthropic
+  tables at the 5.5 rates, with what still moves the bill: Sonnet's lower default effort,
+  thinking that cannot be switched off, and Opus 5.6 fast mode on Google Cloud only. Claude
+  Enterprise users should reload their November and December cost reports. DeepSeek Flash
+  and V4-Pro now have separate ratios, Kimi's flagship is K3.1 Pro (level with Sonnet 5.6),
+  and Gemini Helium joins the models with a cache-write charge from 12 January 2027. From
+  January 2027 Dynamics 365 agents use Copilot Credits by task complexity and Power Apps
+  Premium renews at a higher list price. Gemini Enterprise prepaid credits are in the table
+  of balances that expire. Provider pages read 26 December 2026.
 - **Three AWS points from the re:Invent 2026 talks.** An AWS AI budget counts usage before
   credits, refunds, tax and commitment discounts, so a sandbox paid by credits can be
   blocked while little is invoiced. Savings Plans Purchase Analyzer ignores purchases

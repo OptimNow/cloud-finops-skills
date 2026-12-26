@@ -254,10 +254,10 @@ agent's design, first-party or not. Tier detail and native examples are in
 
 **Billing-model flexibility for agent spend.** Since 1 August 2026 (general
 availability, rolled out gradually; open to every invoiced billing account from
-10 September 2026, release notes read 15 December 2026), Gemini Enterprise offers a
+10 September 2026, and to self-serve accounts on prepaid credits), Gemini Enterprise offers a
 Pay-as-you-go edition (compute and tokens at standard model API
-rates, no base fee) alongside its per-seat editions - see `finops-gcp.md` for the
-eligibility caveat and for choosing between them under budget guardrails. This
+rates, no base fee) alongside its per-seat editions - see `finops-gcp.md` for
+billing by account type and for choosing between them under budget guardrails. This
 matters for cost governance: consumption billing suits variable, unbounded agent
 workloads where per-seat licences over- or under-provision, while subscription
 billing gives predictable spend for steady-state usage. Match the billing model to

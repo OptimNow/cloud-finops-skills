@@ -729,11 +729,11 @@ Input token volume is directly controllable:
 Bedrock supports prompt caching for selected models, with two distinct token types
 that bill differently from regular input tokens. **The shape depends on the model
 family**, and on Claude by model, so do not carry one number across the catalogue (as of
-2 October 2026; Claude row re-read 9 November 2026):
+2 October 2026; Claude row re-read 26 December 2026):
 
 | Model family on Bedrock | Cache write | Cache read | TTL |
 |---|---|---|---|
-| Claude | 1.25x base input (5-minute TTL) or 2x (1-hour TTL) | 0.1x standard; 0.05x on Opus 5.5 and Sonnet 5.5; 0.025x on Fable 5.1 and 5.2 and Mythos 5.1 and 5.2 on Anthropic's own price list, so check the Bedrock pricing page per model and Region | 5 minutes or 1 hour |
+| Claude | 1.25x base input (5-minute TTL) or 2x (1-hour TTL) | 0.1x standard. On Anthropic's own price list, 0.05x on Opus and Sonnet 5.5 and 5.6, 0.025x on Fable and Mythos 5.1 and 5.2: check the Bedrock pricing page per model and Region | 5 minutes or 1 hour |
 | OpenAI GPT-5.6 and later, GPT-6 Astra | 1.25x | 0.1x (0.05x on GPT-6.1 Sol) | single 30-minute TTL |
 | OpenAI GPT-5.5 and earlier | no write premium | discounted | per model |
 | Kimi K3 (first open-weight model with explicit caching, September 2026) | 1.25x | 0.1x | single 30-minute TTL |

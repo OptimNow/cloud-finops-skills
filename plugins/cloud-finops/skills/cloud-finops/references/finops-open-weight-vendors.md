@@ -44,7 +44,7 @@ questions:
 > commitment or client deliverable:
 > - <https://api-docs.deepseek.com/quick_start/pricing>
 > - <https://www.alibabacloud.com/help/en/model-studio/model-pricing>
-> - <https://platform.kimi.ai/docs/pricing/chat-k3>
+> - <https://platform.kimi.ai/docs/pricing/chat>
 > - <https://docs.z.ai/guides/overview/pricing>
 
 ---
@@ -133,25 +133,29 @@ FinOps consequence.
 | Mechanic | How it works |
 |---|---|
 | Peak windows | 01:00-04:00 and 06:00-10:00 UTC, Monday to Friday. Seven peak hours per weekday |
-| Off-peak | All other hours. Weekends are off-peak all day |
+| Off-peak | All other hours. Weekends and Chinese public holidays are off-peak all day (read 26 December 2026) |
 | Multiplier | Peak is exactly 2x off-peak, on input and output alike |
-| Cache hits | Priced at roughly **3% of the cache-miss input rate** - deeper than the 10% multiplier on most OpenAI, Anthropic and Moonshot models and the 5% on GPT-6.1 Sol and Claude Opus 5.5, though Claude Fable 5.1 and 5.2 and Mythos 5.1 and 5.2 now read at 2.5% (Anthropic pricing page, read 9 November 2026) |
+| Cache hits | Per model: **2% of the cache-miss input rate on Flash, about 3.3% on V4-Pro** (read 26 December 2026) - deeper than the 10% on most OpenAI, Anthropic and Moonshot models and the 5% on GPT-6.1 Sol and Claude Opus and Sonnet 5.5 and 5.6; Claude Fable and Mythos 5.1 and 5.2 are at 2.5% |
+| Web search and fetch | Calls the model makes through the server-side tools have carried no fee since 18 November 2026: their results enter the context and bill as model tokens. Calls your client makes to the Search or Fetch API bill per successful request |
 
-The shape of the V4 Flash and V4 Pro rate cards (read 23 August 2026; the hub carries the
-figures): output is 3x cache-miss input on both models, peak is double each off-peak
-figure, and cache-hit input is about 3% of cache-miss input.
+**Flash and V4-Pro no longer share one shape** ([pricing page](https://api-docs.deepseek.com/quick_start/pricing),
+read 26 December 2026; the hub carries the figures): output is 4x cache-miss input on
+`deepseek-flash` and 3x on `deepseek-v4-pro`, so an output-heavy Flash estimate built on 3x
+is a quarter too low on output. Requests to the retired `deepseek-v4-flash` name are
+served by V4.1-Flash at the Flash price. With server-side search on, watch input tokens
+per request: search cost shows there, not as a line of its own.
 
 **Read the change correctly, because the framing traps forecasters.** Off-peak is not a
 discount applied to the previous flat rate. The flat rate was replaced by a higher peak
 rate, and off-peak is half of that new peak. Secondary reporting puts the new off-peak
-V4-Pro output rate at about 2.3x the prior flat rate, which means every tier costs more
-than it did before, and the off-peak "discount" still lands above the old flat price.
+V4-Pro output rate at about 2.3x the prior flat rate, which means V4-Pro output cost
+more, even off-peak, than the flat rate it replaced in August 2026.
 A forecast that models the announcement as a saving will be wrong in
 the wrong direction. *(Prior flat rate from press coverage of the August 2026
 announcement, not from DeepSeek documentation - verify before quoting to a client.)*
 
-**The 3% cache multiplier is the strongest lever on this rate card**, deeper than the
-time-of-day mechanic. A stable system prompt or retrieved corpus that hits cache turns
+**Where input dominates and a prefix is reused, the cache multiplier is a stronger lever
+than time of day**; on output-heavy or unshared prompts, scheduling matters more. A stable system prompt or retrieved corpus that hits cache turns
 input cost into a rounding error. It rewards prompt-prefix discipline far more than it
 rewards scheduling.
 
@@ -180,18 +184,25 @@ own pricing documentation states 50%, verified 23 August 2026.)*
 
 | Mechanic | How it works |
 |---|---|
-| Flagship rate | Kimi K3 prices output at 5x cache-miss input (read 23 August 2026), the shape of the Western frontier rate cards; the figures are on Moonshot's platform pricing page, not on the hub as of 9 November 2026 |
-| Cache hits | 10% of the cache-miss input rate, in line with Western vendors and three times shallower than DeepSeek's |
+| Flagship rate | The flagship is now K3.1 Pro, at 0.67x the K3 rate; K3 stays on sale at its own rate. Output is 5x cache-miss input on both ([pricing page](https://platform.kimi.ai/docs/pricing/chat), read 26 December 2026) |
+| High-speed variant | `kimi-k3.1-pro-highspeed` bills input, output and cache writes at 2x K3.1 Pro, and cached input at the standard K3.1 Pro cached rate |
+| Reasoning | K3.1 Pro always thinks, and `reasoning_effort` defaults to `max`: set it per workload before comparing cost per task |
+| Batch | 60% of the standard rate on K3.1 Pro and K3, cache writes included; cache hits in a batch are best effort |
+| K2 models | Closed to new users since 31 October 2026; Moonshot plans to retire the whole series by the end of December 2026. Migrate, and re-price: K3.1 Pro lists above every K2 model on input and output |
+| Cache hits | 10% of the cache-miss input rate on K3 and K3.1 Pro, three to five times shallower than DeepSeek's |
 | Context | ~1M tokens (1,048,576), single tier, no long-context premium band published |
-| On Bedrock | Since 18 September 2026 Kimi K3 is also on Amazon Bedrock, the first open-weight model there with explicit prompt caching. Bedrock bills a single 30-minute cache write at 1.25x input next to the 0.1x read; Moonshot direct bills K3 cache writes by TTL, 5 minutes at 1x input and 1 hour at 2x (both read 2 October 2026). Model the write tier when comparing the two channels |
+| On Bedrock | Since 18 September 2026 Kimi K3 is also on Amazon Bedrock, the first open-weight model there with explicit prompt caching. Bedrock bills a single 30-minute cache write at 1.25x input next to the 0.1x read; Moonshot direct bills K3 and K3.1 Pro cache writes by TTL, 5 minutes at 1x input and 1 hour at 2x (Bedrock read 2 October 2026, Moonshot 26 December 2026). Model the write tier when comparing the two channels for K3 |
 | Taxes | The rate card is quoted excluding applicable taxes, assessed at checkout by jurisdiction. Budget gross, not net |
 
-**This is the data point OptimNow uses most in client conversations.** K3's flagship
-rate sits 50% above Claude Sonnet 5's list rate on input and output alike (both rate
-cards read 2 October 2026). An open-weight flagship from
-a Chinese lab is priced at or above a Western mid-tier managed model. Any business
+**This is the data point OptimNow uses most in client conversations.** K3.1 Pro lists at
+the same input and output rates as Claude Sonnet 5.6, and the older K3 at 50% above them
+(both rate cards read 26 December 2026). An open-weight flagship from
+a Chinese lab is priced like a Western mid-tier managed model. Any business
 case whose premise is "we switch to open
-weights and cut inference cost" has to survive that comparison first.
+weights and cut inference cost" has to survive that comparison first. At equal list
+rates the discounts decide: batch bills at 60% on K3.1 Pro against 50% on Sonnet 5.6, and a cached token costs 0.1x input on K3.1 Pro and 0.05x on Sonnet
+5.6, so read-heavy agent loops cost more on Kimi, while its 5-minute cache write carries
+no premium (1x against 1.25x). Compare on token counts measured on each model.
 
 **A catalogue-hygiene warning specific to this vendor.** Moonshot's older, cheaper
 models rotate off the pricing page quickly, and third-party price trackers keep serving
@@ -336,9 +347,9 @@ scheduling lever that most cost models have no field for. The mechanics:
   workload-classification exercise that qualifies a job for a Batch API - the output of
   one feeds the other.
 - **Shift it off-peak.** With a 2x peak multiplier, moving an async job out of the seven
-  weekday peak hours halves its unit cost with no quality change and no code change.
-  Weekends are off-peak all day on DeepSeek, which makes a weekend batch window the
-  cheapest capacity on that rate card.
+  weekday peak hours of DeepSeek's own API halves its unit cost with no quality change and
+  no code change. Weekends and Chinese public holidays are off-peak all day at the same
+  rate as weekday off-peak: a longer window, not a cheaper one.
 - **Check the peak window against the working day in your time zone.** The windows are
   fixed in UTC, so whether they overlap your engineers' interactive usage is an accident
   of geography. For a Central European team, the DeepSeek peak windows fall largely
@@ -365,8 +376,8 @@ unallocated estate is guesswork with extra steps.
 
 ## Common anti-patterns
 
-- **"Open weight, therefore cheap."** Kimi K3, priced 50% above Claude Sonnet 5 on both
-  meters (read 23 August 2026), is the counter-example at the top of the range, and Z.ai's flagship also prices in the
+- **"Open weight, therefore cheap."** Kimi K3.1 Pro, priced level with Claude Sonnet 5.6 on
+  input and output (read 26 December 2026), is the counter-example at the top of the range, and Z.ai's flagship also prices in the
   Western mid-tier band. Price the specific model.
 - **"Open weight, therefore we can leave."** True only if the model you are buying has
   published weights. On Model Studio, the Plus and Max tiers do not.
@@ -378,9 +389,9 @@ unallocated estate is guesswork with extra steps.
   purchase.** They are not: the premium buys jurisdiction, SLA and contract. Compare
   them only after residency has narrowed the field.
 - **Quoting a tracker figure.** In this segment a tracker is a lead, not a source.
-- **Copying the cache multiplier across vendors.** It ranges from about 3% (DeepSeek) to
-  about 19% (GLM) of the input rate. A caching business case built on a borrowed
-  assumption can be off by a factor of six.
+- **Copying the cache multiplier across vendors.** It ranges from 2% (DeepSeek Flash) to
+  20% (GLM-5.3-Flash) of the input rate (read 26 December 2026). A caching business case built on a borrowed
+  assumption can be off by a factor of ten.
 
 ---
 
