@@ -658,6 +658,13 @@ growth rate stabilises.
 This keeps the total portfolio size similar but distributes the risk across more,
 smaller decisions.
 
+**Purchase Analyzer does not see queued purchases.** AWS's Savings Plans Purchase
+Analyzer can size a block from a target coverage percentage, but it replays past usage
+and ignores plans already queued. Subtract them from its answer, or rerun it once each
+one is active, before buying the next block
+([analysis calculations](https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-purchase-analysis-calculations.html),
+read 26 December 2026).
+
 **Phased purchasing framework (quarterly example for steady consumption):**
 
 ```

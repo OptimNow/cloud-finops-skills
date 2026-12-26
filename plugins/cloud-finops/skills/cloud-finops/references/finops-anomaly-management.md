@@ -363,12 +363,17 @@ such as Provisioned Throughput or a batch job already started, is not stopped; t
 management account is never blocked but its spend counts; access returns when the next
 budget period starts or the limit is raised above current spend. Budgets on Quick,
 Kiro, or users and groups (preview) only alert, and user and group budgets track only
-token-priced inference on the Bedrock Runtime endpoint. The dashboard and alerting
+token-priced inference on the Bedrock Runtime endpoint. The amount tested against the
+limit is not the invoice: it is on-demand usage at list or negotiated rates, before
+credits, refunds, tax and commitment discounts, and it leaves out Provisioned Throughput
+and Guardrails. A sandbox funded by credits can therefore reach its limit and be blocked
+while little or nothing is invoiced (our reading of the metric definition): set the limit
+on gross usage. The dashboard and alerting
 budgets are free; a blocking budget is action-enabled and pays standard AWS Budgets
 pricing ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/12/ai-cost-governance/),
 [blocking Bedrock usage](https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-action-block-bedrock.html),
 [creating an AI cost budget](https://docs.aws.amazon.com/cost-management/latest/userguide/create-ai-cost-budget.html),
-all read 5 December 2026).
+all read 5 December 2026; the cost metric re-read 26 December 2026).
 
 **Amazon Bedrock Gateway limits (preview, access on request).** A gateway policy sets
 dollar or request caps per caller, team, model or API, and refuses a request with HTTP

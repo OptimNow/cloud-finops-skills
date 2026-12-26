@@ -16,6 +16,11 @@ yet tagged.
 
 ### New and corrected content
 
+- **Three AWS points from the re:Invent 2026 talks.** An AWS AI budget counts usage before
+  credits, refunds, tax and commitment discounts, so a sandbox paid by credits can be
+  blocked while little is invoiced. Savings Plans Purchase Analyzer ignores purchases
+  already queued. The AWS FinOps Agent is now described under its new name, AWS Ops Agent
+  for FinOps, with its preview pricing. AWS pages read 26 December 2026.
 - **Four billing points corrected after comparing answers with and without the skill.**
   AWS invoice units: the configuration in place at the end of the month decides that
   month's invoice (the skill said the next billing cycle), and units inherit the payer's
