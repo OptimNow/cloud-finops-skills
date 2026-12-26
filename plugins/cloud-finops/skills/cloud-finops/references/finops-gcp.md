@@ -545,15 +545,19 @@ billing model. Principal-based assignments add a third, cleaner attribution mech
 
 - Route a given user, service account, or third-party identity to a specific
   reservation, so their slot consumption is isolated and measurable
-- Enables **per-principal budget enforcement** within shared reservations, rather
-  than only at the reservation or project boundary
+- It routes, it does not cap: a principal-based assignment sets no slot limit or budget for
+  that principal. A hard limit for one team needs its own reservation, with idle slots
+  ignored or a scaling mode bounded by the maximum: the console's "Most variable" option can
+  borrow idle slots past the maximum size
+- Check precedence: by default a project-level assignment without a principal wins over a
+  folder-level assignment with one, and a project takes 100 of these assignments by default
 - Improves allocation accuracy without relying solely on labels or project splits
 
 **Practical FinOps use:** where a shared reservation previously masked which team
 was driving the waste factor, principal-based assignments let you segment the
-baseline per team/service account. Combine with the waste-factor lens above to
-identify which principal is over-consuming committed slots, and to enforce
-per-principal budget guardrails inside a single shared reservation. Two companions
+baseline per team/service account: send the suspect principal to its own reservation,
+apply the waste-factor lens above to it, and set its maximum size as the limit, on the
+conditions above. Two companions
 since November 2026: **project caps** (GA, same editions) limit slots and concurrency
 per project inside a reservation, the ceiling the shared pool lacked; and opt-in
 **compute cost attribution** (Preview) charges billed editions compute directly to the
@@ -581,7 +585,8 @@ autoscaled slots above the baseline still bill at the edition rate.
 Sources: https://docs.cloud.google.com/bigquery/docs/reservations-assignments,
 https://docs.cloud.google.com/bigquery/docs/reservations-monitoring and the
 [BigQuery release notes](https://docs.cloud.google.com/bigquery/docs/release-notes)
-(9 and 11 November 2026 entries, read 14 November 2026); for the two options, the
+(9 and 11 November 2026 entries, read 14 November 2026; the assignments page re-read
+26 December 2026); for the two options, the
 23 November 2026 entry, [default configuration](https://docs.cloud.google.com/bigquery/docs/default-configuration)
 and the [options list](https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/data-definition-language),
 read 28 November 2026.
@@ -597,9 +602,10 @@ assignment with a positive precedence: the jobs stay on reserved slots until the
 `none` is given a higher number. And a job with no matching label does not match, so
 unlabelled jobs fall to the unconditional assignment. It applies to Enterprise and
 Enterprise Plus reservations and flat-rate commitments, not to Standard; during the
-Preview it is set through SQL DDL, the bq CLI or the Reservation API, not the console
-or Terraform, with 100 conditional assignments per assignee per location by default
-and about two minutes for a change to reach new jobs. A job label becomes a billing
+Preview it is set through SQL DDL, the bq CLI or the Reservation API; the console
+creates and deletes such assignments but does not update them (read 26 December 2026), and
+Terraform does not support them. The default limit is 100 conditional assignments per
+assignee per location, and a change takes about two minutes to reach new jobs. A job label becomes a billing
 decision here, so treat label hygiene as cost control
 ([reservation assignments](https://docs.cloud.google.com/bigquery/docs/reservations-assignments)
 and the [BigQuery release notes](https://docs.cloud.google.com/bigquery/docs/release-notes),
