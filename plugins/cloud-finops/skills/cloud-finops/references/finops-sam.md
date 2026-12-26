@@ -345,8 +345,8 @@ they cite come from vendor documentation, in the files linked.
 
 ### Prepaid credit balances by vendor
 
-What lapses, and where each vendor shows the balance, the expiry and the burn (all read
-10 December 2026). Most expose no API for the balance or the expiry date: the purchase
+What lapses, and where each vendor shows the balance, the expiry and the burn (read
+10 December 2026 unless dated otherwise). Most expose no API for the balance or the expiry date: the purchase
 receipt is the record.
 
 | Product | What lapses | Balance and expiry | Burn |
@@ -357,6 +357,7 @@ receipt is the record.
 | Cursor, now Grok Build ([usage limits](https://docs.grok.com/build/agents-window/help/models-and-usage/usage-limits), [prepaid balance](https://docs.grok.com/x-subscription/prepaid-balance), [pricing policy](https://cursor.com/terms/pricing)) | Top-ups expire 365 days after purchase. The weekly included pool does not roll over, and Teams seats do not share pools. Enterprise precommitted usage does not roll over, and the unused part is invoiced at the end of the term | Billing & invoices > Additional usage credits (billing admins); expiry dates are shown for credit grants, not for top-ups. No API returns the prepaid balance; Enterprise `POST /organizations/pooled-usage` returns the pool's remaining amount and contract end date | Admin API `GET /v2/teams/billing-items`, items with `usageType` `credits` (from 1 September 2026) |
 | GitHub Copilot AI credits ([billing](https://docs.github.com/en/copilot/concepts/billing-and-usage/organizations-and-enterprises/billing), [usage API](https://docs.github.com/en/enterprise-cloud@latest/rest/billing/usage)) | Business includes 1,900 and Enterprise 3,900 AI credits per user per month, pooled across the organisation or enterprise and forfeited at month end; removing seats mid-cycle does not shrink the pool until the next cycle. No self-serve prepaid balance (invoiced enterprises can arrange prepaid credits through Sales) | No figure or field gives the pool's size or remainder: compute it as seats x credits per user | AI credit usage report: the `discount*` fields are the part drawn from the included pool |
 | Gemini API prepay in AI Studio ([billing](https://aistudio.google.com/docs/billing), [paid credit terms](https://cloud.google.com/terms/supplemental-paid-credit)) | Credits expire 12 months after purchase (or when the agreement ends), are neither refundable nor extendable, and are forfeited if the billing account closes. New accounts start on Prepay | AI Studio Billing, "Available credits"; the Cloud console "How you pay" page shows the Prepay balance too. No API returns it | Usage cost reaches the Cloud Billing export to BigQuery |
+| Gemini Enterprise prepaid credits, self-serve billing accounts ([manage prepaid credits](https://docs.cloud.google.com/gemini/enterprise/docs/manage-prepaid-credits), read 26 December 2026) | Credits expire one year after purchase, are non-refundable except where Google's credit terms allow it, and are lost if the billing account closes. In the Gemini Enterprise app and Google Antigravity they pay for the Pay-as-you-go edition and, where that setting is on, usage above quota on seat editions; not for seat fees, direct Agent Platform usage, compute, memory or storage. Separate from the AI Studio balance above: neither pays for the other. Not for free-trial accounts or reseller-managed subaccounts | Gemini Enterprise > Plans & billing > Credit balance tab, one balance for every project on the billing account; date each purchase from its receipt | Transaction history on the same tab. Paid usage stops at zero unless auto-reload buys more (set its optional monthly limit); late deductions can push the balance below zero, which is then charged |
 | Google Cloud promotional credits on Vertex AI ([credits page](https://docs.cloud.google.com/billing/docs/how-to/resolve-issues#view-promo-credits), [export schema](https://docs.cloud.google.com/billing/docs/how-to/export-data-bigquery-tables/standard-usage), [pricing](https://cloud.google.com/model-garden/pricing)) | Each credit has its own end date: programme credits 12 months by default; the 50% Provisioned Throughput credit expires 30 days after issue | Billing > Credits lists remaining and original value, start and end date per credit. The export carries no balance or end date | Query below: `credits` of type `PROMOTION` |
 | Microsoft Copilot Credits ([capacity packs](https://learn.microsoft.com/en-us/microsoft-copilot-studio/faq-billing-licensing), [Pre-Purchase Plan](https://learn.microsoft.com/en-us/azure/cost-management-billing/reservations/copilot-credit-p3), [Flex Plan](https://learn.microsoft.com/en-us/azure/cost-management-billing/benefits/flex-plan/flex-plan-overview), [capacity report](https://learn.microsoft.com/en-us/power-platform/admin/manage-copilot-studio-copilot-credits-capacity), [balance API](https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/admin-settings/cost-management/overview)) | Capacity packs: 25,000 credits per pack per month, pooled across the tenant; unused capacity does not carry over, and the month resets on the first. Copilot Credit Pre-Purchase Plan (P3) and Agent Pre-Purchase Plan: one-year term from purchase, unused balance forfeited, purchases final; from 1 January 2027, new P3 purchases only through eligible Enterprise Agreements, and no renewals. Flex Plan: unused balance forfeited at term end. Draw order: packs, then P3, then pay-as-you-go | Power Platform admin center > Licensing > Copilot Studio: prepaid capacity available, assigned and consumed. Microsoft 365 admin center > Copilot > Cost Management folds P3 into the pay-as-you-go card and does not show Agent P3. Graph beta `getTenantCreditBalance` returns `remainingQuantity` but no end date, and beta is not supported in production: date each P3 from its purchase. Flex Plan balance and term in the Azure portal | Power Platform licensing reports (preview, delegated sign-in only): capacity-pack credits consumed per environment |
 | Salesforce Agentforce Flex Credits ([pricing](https://www.salesforce.com/agentforce/pricing/), [rate card](https://www.salesforce.com/en-us/wp-content/uploads/sites/4/assets/pdf/Flex-Credits-Rate-Card-12.2.26.pdf), [Digital Wallet](https://help.salesforce.com/s/articleView?id=sf.wallet_monitor_usage.htm&language=en_US&type=5)) | Credits must be used before the Order End Date, with no rollover; this covers Pre-Purchase and the credits included with some Salesforce products (Usage Details table on the Order Form). Pre-Commit bills in arrears with a true-up at term end for usage below the commitment | Digital Wallet (App Launcher, "View Consumption" permission): each consumption card shows Credits Remaining, Total Credits and the End Date of the contract behind it ("Multiple" when several contracts feed one card). The monthly statement is the record | Credits Consumed on the same cards; data lake objects `TenantDailyEntitlementConsumption` and `TenantEntitlementTransaction` (field names not checked) |
@@ -410,6 +411,29 @@ next purchase or seat addition. Sources: [usage-based billing for Copilot Busine
 (updated 4 December 2026), [spending policies in the admin center](https://learn.microsoft.com/en-us/copilot/implement/usage-based-billing-manage-copilot-credits)
 and the [Partner Center November 2026 announcements](https://learn.microsoft.com/en-us/partner-center/announcements/2026-november),
 read 10 December 2026.
+
+**Dynamics 365 agents: a credits-per-document figure measured in 2026 expires in early 2027.**
+Prebuilt agents use a fixed number of Copilot Credits per action today. From January 2027
+(Business Central and ERP) and February 2027 (CRM and the Approvals Agent) usage varies
+with task complexity. Microsoft's estimates spread by up to about 4x between the lightest and the heaviest case
+on the Business Central Payables Agent (invoices), and up to about 8x on its Sales Order Agent.
+Usage-based billing also takes effect in early 2027 for the Business Central, Finance &
+Operations and Commerce MCP tools, at a fixed fraction of a credit per call; some Finance &
+Operations calls [already bill](https://learn.microsoft.com/en-us/dynamics365/fin-ops-core/dev-itpro/copilot/copilot-mcp).
+To budget, sort a month of real documents into Microsoft's light, medium and
+heavy scenarios (invoice lines, purchase order matching, number of exchanges) and price
+each band; size capacity packs after the first month under the new billing, because unused
+pack capacity [does not carry over](https://learn.microsoft.com/en-us/microsoft-copilot-studio/faq-billing-licensing). Source:
+[Dynamics 365 agents billing update](https://www.microsoft.com/en-us/licensing/news/d365agents-copilot-credits),
+read 26 December 2026.
+
+**Power Apps Premium: the term start date sets the price.** Microsoft's list price rises
+for new purchases, renewals and co-terminations whose term begins on or after 1 January
+2027; existing subscriptions keep their price to the end of their term, and other Power
+Platform products do not change. Budget 2027 renewals at the new price, and ask
+the reseller before assuming that seats added mid-term keep the old one
+([price update](https://www.microsoft.com/en-us/licensing/news/power-apps-premium-price-update),
+read 26 December 2026).
 
 **Digital sovereignty (European context):**
 

@@ -76,12 +76,16 @@ Billing Overview widget.
 On 26 August 2026 Google announced a **Gemini Enterprise Pay-as-you-go** edition
 alongside the per-seat editions (Business, Standard, Plus, Frontline). There is no
 base subscription fee: you pay for the compute and tokens your teams consume at
-standard model API rates, with no feature quota limits. At announcement it was
-available to select customers on invoiced Cloud Billing accounts and "rolling out
-broadly soon", so check eligibility before planning around it.
+standard model API rates, with no feature quota limits. Invoiced
+Cloud Billing accounts pay for it on the monthly invoice. Since 5 November 2026
+self-serve (online) accounts can use it too, on prepaid credits (not free-trial or
+reseller-managed accounts): usage paid by credits stops at a zero balance, compute, memory
+and storage are invoiced separately, and auto-reload has no monthly ceiling unless you set one ([prepaid credits](https://docs.cloud.google.com/gemini/enterprise/docs/manage-prepaid-credits),
+read 26 December 2026; what the credits cover and when they lapse is in `finops-sam.md`,
+"Prepaid credit balances by vendor").
 
 Seats waste money when they sit idle and consumption does when it is unbounded: start
-new or variable agent workloads on pay-as-you-go behind a budget and a spend cap, and
+new or variable agent workloads on pay-as-you-go behind a budget and the project's monthly spend limit (it can lag), and
 move to seats once per-seat cost is consistently below the observed run-rate.
 
 The same announcement brought *Gemini Enterprise Flexible Savings Plans* (10% for
@@ -311,7 +315,7 @@ commit the rest later (the keel rule in `finops-aws-commitments.md` applies unch
 
 **Resource-based CUDs** are the deeper-discount path for predictable, stable
 workloads on a known machine series (N2, E2, etc.). The trade-off is rigidity -
-they do not transfer if you migrate to a different series or to GKE / Cloud Run.
+they do not transfer if you migrate to a different series, to GKE Autopilot or to Cloud Run.
 
 **Spend-based CUDs (Flexible CUDs)** are the spend-based equivalent of AWS Compute
 Savings Plans or Azure Compute Savings Plans. Shallower discount than resource-
@@ -344,7 +348,7 @@ Layer 1: Spot VMs (interruptible workloads)
 Layer 2: Spend-based CUDs (broad baseline across machine series)
   ↓ covers the predictable floor; survives migration
 Layer 3: Resource-based CUDs (only for high-conviction stable workloads)
-  ↓ adds the extra ~30% discount delta but locks you in
+  ↓ adds 7 to 9 points of discount on 3-year terms but locks you in
 Layer 4: SUDs (automatic - no action)
   ↓ baseline retroactive discount on remaining on-demand
 Layer 5: On-Demand (variable / new workloads)

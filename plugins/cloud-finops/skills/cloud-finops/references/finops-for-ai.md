@@ -591,17 +591,17 @@ for every feature is the AI equivalent of running all workloads on ml.p4d.24xlar
 
 What drives the routing decision is the **spread between tiers**, not the absolute rate.
 The spread is the durable, transferable number; the rate card behind it changes every
-few months. Tier structure as read on Anthropic's pricing page, 15 December 2026, on base input:
+few months. Tier structure as read on Anthropic's pricing page, 26 December 2026, on base input:
 
 | Model tier | Use case | Cost ratio vs Haiku 4.5 (Claude) |
 |---|---|---|
 | Small / fast (Haiku class) | Classification, routing, simple Q&A | 1x |
-| Mid-tier (Sonnet class) | Complex reasoning, code generation | 2x (Sonnet 5 and 5.5; 3x for Sonnet 4.6) |
-| Large (Opus class) | Research, nuanced judgment | 4x (Opus 5.5; 5x for Opus 5 and 4.x) |
+| Mid-tier (Sonnet class) | Complex reasoning, code generation | 2x (Sonnet 5, 5.5 and 5.6; 3x for Sonnet 4.6) |
+| Large (Opus class) | Research, nuanced judgment | 4x (Opus 5.5 and 5.6; 5x for Opus 4.5 to 5) |
 | Frontier (Fable class) | Hardest reasoning, high-stakes work | 8x (Fable 5.2; 10x for Fable 5 and 5.1) |
 
 Claude Haiku 5.5 is priced at one tenth of Haiku 4.5 for prompts up to 100K tokens, so
-ratios measured against it are ten times higher (Sonnet 20x, Opus 5.5 40x, Fable 5.2
+ratios measured against it are ten times higher (Sonnet 5.x 20x, Opus 5.5 and 5.6 40x, Fable 5.2
 80x). The spread is vendor-specific and moves across generations: the Claude 3-era
 small-to-large ratio was roughly 60x, it narrowed to 4-8x against Haiku 4.5, and Haiku 5.5
 widens it back to 40-80x, while OpenAI's spread
@@ -674,8 +674,8 @@ September 2026).
   for a 5-minute and 2x for a 1-hour lifetime
   ([Claude prompt caching on Vertex AI](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/partner-models/claude/prompt-caching),
   read 9 November 2026), so the Gemini break-even does not carry over. Read rates vary too: 0.1x on most models, 0.05x on GPT-6.1 Sol and Claude
-  Opus 5.5 and Sonnet 5.5, 0.025x on Claude Fable 5.1 and 5.2 and Mythos 5.1 and 5.2 (as of 2 October
-  2026; Claude rates re-checked on Anthropic's pricing page, 9 November 2026).
+  Opus 5.5 and 5.6 and Sonnet 5.5 and 5.6, 0.025x on Claude Fable 5.1 and 5.2 and Mythos 5.1 and 5.2 (GPT as of 2 October
+  2026; Claude rates read on Anthropic's pricing page, 26 December 2026).
   On OpenAI GPT-5.6 and later, implicit mode (the default) places a breakpoint at the latest
   eligible message and writes it whenever that prefix is not already cached, so
   one-shot workloads should use explicit-only mode with no breakpoints. Where writes
@@ -790,8 +790,8 @@ deployments:
 - Few-shot examples anchor output format and length
 - **Reasoning/chain-of-thought only where justified** (compliance, high-stakes
   accuracy) - reasoning tokens are output tokens; disable or pick non-reasoning
-  models for routine tasks. Where reasoning cannot be disabled (Claude Fable 5.2 and
-  Opus 5.5), the lever is the effort level: `finops-anthropic.md`, "Modifiers"
+  models for routine tasks. Where reasoning cannot be disabled (Claude Fable and
+  Mythos 5 and later, Opus 5.5 and 5.6, Sonnet 5.6), the lever is the effort level: `finops-anthropic.md`, "Modifiers"
 - **Task decomposition** - route sub-tasks to smaller models; reserve the large model
   for synthesis (this is the supervisor/worker agentic pattern priced correctly)
 

@@ -268,11 +268,13 @@ $30 per active day, and $150-250 per developer per month at sustained usage. Sou
 https://code.claude.com/docs/en/costs.
 
 **Important cross-reference:** Claude Code usage on API key mode is subject to the same
-billing mechanics documented in `finops-anthropic.md` - Fast mode (2x, on Opus 5.5, Opus 5, Fable 5.2 and Mythos 5.2 only),
+billing mechanics documented in `finops-anthropic.md` - Fast mode (2x, on Opus 5.5, Opus 5, Fable 5.2 and Mythos 5.2; not on Opus 5.6, which has it only through Google Cloud),
 prompt-caching multipliers, and Batch API discounts. Read the multipliers there and the
 rates in the AI Pricing Hub rather than here; this file states the developer-tool
-consequences, `finops-anthropic.md` is the source of truth for the mechanics. Fast mode launched in Claude Code and on the Claude API together (7 February 2026) and doubles
-the unit price of a session on the models that support it, which makes it a governance
+consequences, `finops-anthropic.md` is the source of truth for the mechanics. Fast mode launched in Claude Code and on the Claude API together (7 February 2026) and bills
+2x the standard rate of the model it runs on. From a model without it, Claude Code on the
+Anthropic API switches to Opus 5.5 by default, so a Sonnet session steps up by more than 2x
+([fast mode](https://code.claude.com/docs/en/fast-mode), read 26 December 2026), which makes it a governance
 question wherever developers can toggle it themselves.
 
 ### Cost tracking for Claude Code
@@ -585,15 +587,15 @@ less per request.
 
 ### For BYOK tools (Claude Code, Codex)
 
-**Model selection** - the mid tier runs at roughly 0.4x the large tier on the Claude side
-(Sonnet 5 against Opus 5, as of September 2026; 0.6x for Sonnet 4.6), and the gap
+**Model selection** - the mid tier runs at roughly 0.5x the large tier on the Claude side
+(Sonnet 5.6 against Opus 5.6, as of 26 December 2026), and the gap
 between a mini and a frontier model on the OpenAI side is wider still. Choose
 the model that matches the task complexity, default to the more efficient one, and escalate
 only when needed. Pull the current rates before quantifying the saving.
 
 **Prompt caching** (Anthropic) - cache reads cost 0.1x the base input price (0.05x on
-Opus 5.5 and Sonnet 5.5, 0.025x on Fable 5.1 and 5.2 and Mythos 5.1 and 5.2, as of
-9 November 2026).
+Opus 5.5 and 5.6 and Sonnet 5.5 and 5.6, 0.025x on Fable 5.1 and 5.2 and Mythos 5.1 and 5.2, as of
+26 December 2026).
 Cache writes cost 1.25x (5-minute TTL) or 2x (1-hour TTL). For repetitive workflows with
 stable system prompts, caching provides significant savings. See `finops-anthropic.md`
 for the full mechanics.
@@ -674,8 +676,8 @@ never called. At scale the arithmetic compounds: 1,000 developers x 10 enabled s
 sessions/day is a material daily line item for capability nobody used that day.
 
 **Interaction with prompt caching.** The context prefix is cached, so within the cache window
-the marginal cost is small (cache reads are 0.1x base input on most models, 0.05x on Opus 5.5
-and Sonnet 5.5, 0.025x on Fable 5.1 and 5.2 and Mythos 5.1 and 5.2; see `finops-anthropic.md` for the full
+the marginal cost is small (cache reads are 0.1x base input on most models, 0.05x on Opus 5.5 and 5.6
+and Sonnet 5.5 and 5.6, 0.025x on Fable 5.1 and 5.2 and Mythos 5.1 and 5.2; see `finops-anthropic.md` for the full
 mechanics). Two things break that: (1) the cache TTL - about 5 minutes on API-key
 or usage-credit billing, 1 hour on subscription sessions, configurable via `promptCacheTtl`
 since v2.1.243 - an idle gap longer than the window forces the whole prefix to be
