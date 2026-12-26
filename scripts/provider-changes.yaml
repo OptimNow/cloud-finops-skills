@@ -25,6 +25,13 @@
 as_of: "2026-12-26"
 
 entries:
+  - date: "2027-03-01"
+    provider: "Microsoft"
+    service: "On-premises software"
+    change: "On-premises software takes one starting price whatever the agreement size, on new agreements, renewals and products not on a price sheet. Active agreements keep their prices to term end. Recompute any Software Assurance renewal case dated from 1 March 2027 with the new quote."
+    file: "finops-itam"
+    section: "When the Software Assurance renewal comes up"
+    source: "https://www.microsoft.com/en-us/licensing/news/microsoft-on-premises-software-pricing-consistency-update"
   - date: "2027-01"
     provider: "Microsoft"
     service: "Dynamics 365 agents (Copilot Credits)"

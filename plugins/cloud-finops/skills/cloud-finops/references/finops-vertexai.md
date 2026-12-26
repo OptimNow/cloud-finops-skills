@@ -514,7 +514,19 @@ https://cloud.google.com/blog/products/ai-machine-learning/flexible-billing-and-
 GCP Billing exports to BigQuery are the standard mechanism for detailed cost analysis.
 For Vertex AI:
 - Enable detailed billing export to BigQuery
-- Filter on `service.description = "Vertex AI"` for all Vertex costs
+- Do not filter on `service.description = "Vertex AI"` alone: it holds the Gemini SKUs but
+  misses most partner models. A Google SKU list shows **most Claude and OpenAI models, and
+  the Grok and Mistral ones, as billing services of their own** ("Claude Opus 5.6",
+  "Grok 4.7"), Claude Provisioned Throughput as another, and Gemini Enterprise under "Vertex
+  AI Search". It is not uniform: Claude Opus 5.5 and Sonnet 5.5 sit under "Vertex AI", and
+  Claude Fable 5.2 appears under both
+- Build the list from your own export: group one month of cost by `service.id` and
+  `service.description`, keep every AI service found, and filter on the IDs rather than
+  the names ("Vertex AI" is `C7E2-9256-1C43`). Re-run it monthly: a new partner model can
+  arrive as a new service that the old filter does not know. The list cited here covers the
+  SKUs eligible for one savings plan, so your export decides, not the list
+  ([eligible SKUs of the Gemini Enterprise savings plan](https://cloud.google.com/skus/sku-groups/gemini-enterprise-flexible-savings-plan-eligible-skus),
+  read 26 December 2026)
 - Use `sku.description` to differentiate model inference, batch prediction, and
   provisioned throughput charges
 
@@ -536,7 +548,7 @@ into unrelated spend.
 "Originating products" field has not been added to the billing export schema, and the
 console's "Generate query" button is disabled when the dimension is in use. So this is
 not a building block for a BigQuery dashboard: use it for interactive investigation in
-Billing Reports, and fall back to `service.description` plus `sku.description` filters
+Billing Reports, and fall back to `service.id` (the list built above) plus `sku.description` filters
 for anything automated. Teams that standardise on the export will not see this dimension
 at all, which is worth knowing before someone is asked to reproduce a console figure in
 SQL. Sources: https://cloud.google.com/billing/docs,

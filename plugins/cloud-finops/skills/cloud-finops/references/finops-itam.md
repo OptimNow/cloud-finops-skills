@@ -354,6 +354,19 @@ FinOps owns the premium, ITAM owns the assignment records: the decision needs th
 numbers on one page 90 days before the renewal, which is what the pre-renewal checkpoint
 of the operating model below is for.
 
+**Recompute that case for any renewal from 1 March 2027.** From that date Microsoft gives
+on-premises software one starting price whatever the size of the agreement, across the
+Enterprise Agreement (Server and Cloud Enrollment included), MPSA, Select Plus, Open Value
+and the education programmes. It applies to new agreements, renewals and products not
+already covered by a price sheet or another contractual price commitment; an active
+agreement keeps its prices for covered products to the end of its term. An organisation whose price came from a size level cannot
+carry last cycle's fee forward: ask for the new quote before setting the fee against the
+licence-included premium. Before the date, compare the renewal date and the price sheet with
+the on-premises purchases already planned
+([Microsoft Licensing, 4 December 2026](https://www.microsoft.com/en-us/licensing/news/microsoft-on-premises-software-pricing-consistency-update),
+read 26 December 2026). The page gives no new prices and does not name Software Assurance:
+that its fee follows is our reading, to confirm with the reseller.
+
 ### Common BYOL scenarios
 
 **Azure Hybrid Benefit:** the licensing overlay under every other Azure commitment

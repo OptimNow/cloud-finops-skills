@@ -16,6 +16,12 @@ yet tagged.
 
 ### New and corrected content
 
+- **Two Google Cloud corrections and one Microsoft date.** A cost query filtered on the
+  "Vertex AI" service misses most partner models, which Google bills as services of their
+  own. BigQuery principal-based assignments route a user to a reservation; they do not set a
+  budget for that user, contrary to what the skill said. And from 1 March 2027
+  Microsoft on-premises software takes one starting price whatever the agreement size, so a
+  renewal after that date needs a new quote. Pages read 26 December 2026.
 - **Weekly digest of 26 December 2026.** Claude Opus 5.6 and Sonnet 5.6 join the Anthropic
   tables at the 5.5 rates, with what still moves the bill: Sonnet's lower default effort,
   thinking that cannot be switched off, and Opus 5.6 fast mode on Google Cloud only. Claude
