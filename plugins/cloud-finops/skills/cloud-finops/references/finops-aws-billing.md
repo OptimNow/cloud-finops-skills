@@ -30,7 +30,7 @@ questions:
 > AWS cost data and the controls around it: CUR and Data Exports for FOCUS, Cost
 > Explorer, the Pricing Calculator, managed dashboards, Cost Anomaly Detection, account
 > structure, tagging and Cost Categories, AWS Config, SCPs including cost-preventive
-> ones, Budgets, spend limits, the AWS FinOps Agent, Extended Support audits, the
+> ones, Budgets, spend limits, the AWS Ops Agent for FinOps, Extended Support audits, the
 > billing hierarchy and separate invoices, and multi-organisation billing. Usage
 > optimisation (rightsizing, SageMaker, databases, CloudFront flat-rate plans, S3
 > Files) is in `finops-aws.md`; commitments are in `finops-aws-commitments.md`.
@@ -533,14 +533,14 @@ Sources: <https://docs.aws.amazon.com/accounts/latest/reference/create-spend-lim
 <https://docs.aws.amazon.com/accounts/latest/reference/scps-and-rcps-for-projects.html#scps-for-spend-limits>,
 <https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html>
 
-### AWS FinOps Agent and the automation ladder
+### AWS Ops Agent for FinOps and the automation ladder
 
-AWS introduced the **AWS FinOps Agent** at FinOps X 2026; it is in **public preview** as
-of 10 September 2026, so treat its scope and pricing as unsettled. It packages built-in
-FinOps workflows (anomaly investigation, cost reporting, optimisation summaries) over
-the existing Billing and Cost Management services, runs continuously rather than on
-request, delivers to email, Slack or Jira, and acts only within the IAM permissions it
-is given.
+The **AWS Ops Agent for FinOps** (AWS FinOps Agent until December 2026) is still in
+**preview**. It investigates anomalies and reports, delivers to Slack or Jira, and only
+reads billing and usage data. One agent can cover the organisation. Its stand-alone
+console is free during the preview; inside AWS Ops Agent, that product's pricing applies
+([AWS News Blog, 14 December 2026](https://aws.amazon.com/blogs/aws/aws-ops-agent-for-finops-preview-analyze-costs-across-your-organization-in-aws-organizations-and-ask-cost-questions-from-aws-ops-agent/),
+read 26 December 2026).
 
 More durable than the product is the four-tier ladder AWS published with it, because it
 maps onto native tools that are already generally available:
@@ -550,7 +550,7 @@ maps onto native tools that are already generally available:
 | 1. Read-only insights | Reporting, anomaly investigation | Agent correlating Cost Anomaly Detection alerts with CloudTrail events | Transparency - the reasoning is shown |
 | 2. Human-approved mutation | One action, one approval | Compute Optimizer one-click idle EBS cleanup; Budget Actions applying an IAM policy or SCP after approval | Preview and simulate before the change |
 | 3. Rule-based automation | Recurring actions under your rules | Compute Optimizer EBS automation with tag and region exclusions, snapshot before delete | Permission control - scope what is in and out |
-| 4. Autonomy with boundaries | Continuous monitoring, reporting, ticketing | FinOps Agent within IAM scope | Blast-radius caps (account, region, maximum financial impact) and rollback |
+| 4. Autonomy with boundaries | Continuous monitoring, reporting, ticketing | Ops Agent for FinOps within IAM scope | Blast-radius caps (account, region, maximum financial impact) and rollback |
 
 **How to use it.** Climb one tier at a time and per action type, not per tool: an estate
 can sit at tier 3 for unattached EBS volumes and tier 1 for everything touching
