@@ -79,6 +79,14 @@ yet tagged.
   1.4 and 1.5, and Pinecone is listed among the vendors with a native export (1.4,
   Enterprise plans).
 
+### Where the content lives
+
+- **The GreenOps and cloud carbon guide moves to the extended library.** The Claude plugin
+  no longer bundles it, to stay within the directory's size limit. Nothing changes with the
+  hosted connector, the PyPI package, the installer or the release zip. With the plugin
+  alone, Claude reads the guide through the connector or from GitHub, and says so when it
+  can do neither.
+
 ### For maintainers
 
 - **The directory refused 1.60.0 on 15 December 2026**, for the same reason as its
