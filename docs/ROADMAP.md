@@ -633,6 +633,42 @@ longer frontmatter block, since the `description` field was banned for rendering
     per provider. The trade-off tables, four-quadrant cost-vs-carbon framework, and CSRD
     stakeholder roles already apply across all three providers.
 
+- **Capability diagnostic grid and proof-of-savings rules (put on hold on 2026-12-28).**
+  Both start from Ben de Mora's FinOps operating model skill, read that day at version
+  1.1. Trigger: the directory review of the plugin gives its answer ("Claude directory
+  listing" in `docs/DESIGN.md`). The links below point at the version that was read.
+  - **Test against a model alone first.** Put the questions these two items would answer
+    to a current model with no skill and no connector, several fresh runs each. Write only
+    what it misses or gets wrong; where it already answers well, drop the item. The source
+    is a guided process for people; what ships here has to serve an agent as well: short,
+    read one capability at a time, each line something the agent can ask, check or cite.
+  - **The diagnostic grid.** For each of the 22 capabilities: the signs that the work
+    already happens, the documents to ask for, the questions to put to each function,
+    what each level looks like (absent, informal, owned, embedded), and what has to exist
+    first. It closes the per-Capability scorecard still deferred in the
+    `finops-practice-operations.md` row below. Home: a new file in `library/references/`,
+    because of the plugin's size cap. Where to look:
+    [`capability-cards.md`](https://github.com/bendemora/finops-operating-model/blob/66ad9f77212fc1cc6ee9624b6dcd14b1c7fc9e73/references/capability-cards.md),
+    one card per capability (start with "RTO Rate Optimization", a good model), and
+    [`dependency-map.md`](https://github.com/bendemora/finops-operating-model/blob/66ad9f77212fc1cc6ee9624b6dcd14b1c7fc9e73/references/dependency-map.md),
+    "Capabilities by tier" and "Hard dependencies". Condense: the cards alone run to
+    about 31,000 words.
+  - **The proof-of-savings rules.** The baseline is agreed before the work starts, the
+    role that signs does not own the claim, the saving is checked again at three and six
+    months, and the amount counted never exceeds the budget change Finance recorded.
+    Home: a short section in `finops-kpis-benchmarking.md` or next to the "Savings
+    recognition" row of `finops-practice-operations.md`, which already covers who
+    recognises a saving. Where to look:
+    [`design-rules.md`](https://github.com/bendemora/finops-operating-model/blob/66ad9f77212fc1cc6ee9624b6dcd14b1c7fc9e73/references/design-rules.md),
+    section 9 "Make the value provable", and
+    [`stage-9-cycle.md`](https://github.com/bendemora/finops-operating-model/blob/66ad9f77212fc1cc6ee9624b6dcd14b1c7fc9e73/references/stage-9-cycle.md),
+    "Filling a Ledger row".
+  - **Before writing.** The text is under CC BY 4.0: credit Ben de Mora and the FinOps
+    Foundation, link the source and say it was changed. Items marked "Judgement" there,
+    and every hard or soft dependency, are the author's opinion: keep only what we agree
+    with, and say whose view it is. Re-read each item marked "Framework" on its
+    finops.org page first. Leave out the scripts and the staged process.
+
 ## Deferred reference files
 
 These files were identified in the white-space analysis (May 2026) and explicitly deferred,
@@ -643,7 +679,7 @@ this table is now the record).
 | Proposed file | Priority | Trigger to revisit | Why deferred |
 |---|---|---|---|
 | `finops-tools-services.md` | P2 | Next engagement raises a vendor-evaluation question | OptimNow has implicit views (FinOps Toolkit, MCP, OpenCost) but no formal write-up; better to write against a real client question than a generic checklist |
-| `finops-practice-operations.md` | **Initiated 2026-10-19** (operating model, RACI, forums, ITFM) | Next Walk to Run client engagement starts, for the scorecard | Covers the operating model (centralise the rate, distribute the usage; central, virtual, hub-and-spoke and distributed team models; reporting line and executive sponsor), a responsibility matrix across Engineering, Product, Finance, ITFM, Procurement and Leadership, the governance forums and their cadence, decision rights and escalation, working with each function, and the ITFM / TBM interface (five handoffs, shared identifiers, bridge), from Foundation, AWS, Microsoft and Google primary pages and the Foundation's June 2026 ITFM paper. Primary capability Intersecting Disciplines, with FinOps Practice Operations and Governance, Policy & Risk as secondaries. Still deferred: the per-Capability scorecard. `optimnow-methodology.md` keeps the consultancy-positioning lens |
+| `finops-practice-operations.md` | **Initiated 2026-10-19** (operating model, RACI, forums, ITFM) | Next Walk to Run client engagement starts, for the scorecard | Covers the operating model (centralise the rate, distribute the usage; central, virtual, hub-and-spoke and distributed team models; reporting line and executive sponsor), a responsibility matrix across Engineering, Product, Finance, ITFM, Procurement and Leadership, the governance forums and their cadence, decision rights and escalation, working with each function, and the ITFM / TBM interface (five handoffs, shared identifiers, bridge), from Foundation, AWS, Microsoft and Google primary pages and the Foundation's June 2026 ITFM paper. Primary capability Intersecting Disciplines, with FinOps Practice Operations and Governance, Policy & Risk as secondaries. Still deferred: the per-Capability scorecard (source and method in "Depth passes" above, "Capability diagnostic grid"). `optimnow-methodology.md` keeps the consultancy-positioning lens |
 | `finops-on-prem-hybrid.md` | **Initiated 2026-10-20** (method and platform billing) | Each gap below closes on its own trigger | First version: the internal bill for owned capacity (service-owner meters, service graph, idle capacity line, peak-based pricing), on-premises usage ingestion, a cost score as the behavioural measure (Target and Meta, FinOps X 2026), hybrid platform billing (Outposts, Azure Local, Arc, Exadata Cloud@Customer, VMware core counting) and cloud exit waivers, all read on primary pages on 2026-10-20. Open work is listed in "Completing finops-on-prem-hybrid.md" below |
 | `finops-forecasting.md` | **Shipped 2026-10-16** | (closed) | Shipped on the budget-season trigger. Built from the Foundation's Forecasting, Budgeting and Planning & Estimating capability pages and two FinOps X 2026 practitioner talks; AI-specific budgeting stays in `finops-ai-value-management.md` |
 | `finops-unit-economics.md` | P2 | Non-AI unit-economics demand emerges | Same reasoning as forecasting; AI-side covered by AI value management and finops-for-ai files |
