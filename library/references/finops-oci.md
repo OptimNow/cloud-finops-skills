@@ -35,22 +35,22 @@ below are the FinOps practitioner's starting kit on any OCI engagement.
 
 ### Cost Reports (legacy CSV exports)
 
-OCI's billing data export. Cost Reports are CSVs delivered daily to a tenancy-
-owned Object Storage bucket, with one row per usage record. The schema covers
+OCI's billing data export. Cost Reports are CSVs generated every six hours in an Oracle-owned
+Object Storage bucket, with one row per resource per hour. The schema covers
 service, SKU, compartment, tags, region, usage quantity, list rate, discounted
 rate, and effective cost.
 
 **Practical setup:**
 - Cost Reports are auto-generated daily once enabled at the tenancy root.
-- Files land in a dedicated Oracle-managed Object Storage bucket; access requires
-  a policy granting your tenancy read on `bling-bucket` (the canonical name).
+- Files stay in Oracle's tenancy, not yours: access requires the cross-tenancy
+  `define` and `endorse` policy given on the page below.
 - Retention: typically 365 days of historical reports retained, but verify per
   tenancy as Oracle has changed retention policy historically.
-- Daily granularity (no hourly), which is similar to Azure Cost Management
-  exports - the same daily-vs-hourly capacity-sizing nuance applies for OCI as
-  documented for Azure.
+- Rows are hourly, so the reports can size an hourly commitment (see "Continuous
+  consumption discounts" below).
 
 Source: https://docs.oracle.com/iaas/Content/Billing/Concepts/costusagereportsoverview.htm
+(read 2 January 2027)
 
 ### FOCUS Reports - the cross-cloud-conformant export
 
@@ -109,6 +109,19 @@ eligible OCI consumption draws down against that commitment.
   An optimisation programme that succeeds in reducing OCI spend can leave the
   customer with an unspent Universal Credit balance at term end (the same
   optimisation paradox documented for Azure MACC).
+- **Which contract** - three commitments carry nearly the same name. Oracle Universal
+  Credits are the OCI commitment described here. Multicloud Universal Credits cover OCI
+  and Oracle AI Database services on AWS, Google Cloud and Azure. Oracle Cloud Universal
+  Credits, available since 14 December 2026, extend to eligible Fusion Cloud Applications
+  and selected industry cloud services, by nomination only; unused credits expire at the
+  end of the term. Read the name on the order form before answering a coverage question.
+  With unused credits and a Fusion renewal ahead, raise nomination in the next
+  negotiation and ask in writing what happens to the balance: Oracle says existing
+  subscriptions keep their current terms and are reviewed with the account team before any transition. Oracle does not say whether unused credits carry over
+  ([release note](https://docs.oracle.com/en-us/iaas/releasenotes/billing/oracle-cloud-universal-credits-for-eligible-oracle-cloud-services.htm),
+  [subscriptions page](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/oracle-cloud-universal-credits-subscriptions.htm),
+  [product page](https://www.oracle.com/cloud/oracle-cloud-universal-credits/),
+  read 2 January 2027).
 - **Coverage** - most native OCI services count toward Universal Credit burndown,
   but third-party Marketplace listings and certain Oracle SaaS products may not.
   Verify product eligibility at procurement, not at burn-time.
@@ -121,6 +134,35 @@ The Universal Credits / FinOps interaction mirrors the MACC framing in
 optimisation-paradox and operational-cadence guidance, then apply
 OCI-specific coverage rules.
 
+### Continuous consumption discounts (CCD)
+
+Since 19 October 2026 a customer can accept a discounted commitment on eligible usage or
+capacity in the Console, CLI or API. Offers come from a contract, from OCI, or as Flex
+offers for identified capacity. Ask for the **billing basis** first, because the same
+discounted rate gives different bills, and the offer's source does not tell you which
+basis applies:
+
+| Basis | What is billed |
+|---|---|
+| Committed | The whole baseline every hour, used or not, even before any resource is launched |
+| Allocated | Capacity allocated and available to you, idle included |
+| Active | Eligible metered usage only |
+
+- **Hour by hour.** A surplus in one hour does not offset a shortfall in another unless
+  the terms say so. Size a committed baseline on usage you sustain every hour, not the average.
+- **No capacity reservation.** A CCD is a pricing commitment; reservations are separate.
+- **Overage is not always list price.** Read the offer's overage and post-end terms.
+- **Flex cannot be edited or cancelled.** Where its pricing continues while you hold the
+  capacity, the end of the minimum period is not the end of the charge: once that period
+  is over, terminate the instance. Stopping it does not end the CCD.
+- **Control who can sign.** `MANAGE ocs-ccd-commitments` lets a group accept an offer,
+  which binds the company; tenancy administrators can accept too. Restrict that group and give other reviewers `READ` on
+  `subscription`, `ocs-ccd-offers` and `ocs-ccd-commitments`.
+
+Sources: [Continuous Consumption Discounts](https://docs.oracle.com/en-us/iaas/Content/Billing/Concepts/pricing-offers-and-commitments.htm),
+[release note](https://docs.oracle.com/en-us/iaas/releasenotes/billing/continuous-consumption-discounts.htm)
+(read 2 January 2027).
+
 ---
 
 ## Compute Optimization Patterns (1)
@@ -132,7 +174,7 @@ OCI Compute instances incur cost based on provisioned CPU and memory, even when 
 
 - Rightsize the instance to a smaller shape that matches workload requirements
 - Replace with burstable or flexible instance types where applicable
-- Implement scheduled start/stop automation for predictable idle periods
+- Implement scheduled start/stop automation for predictable idle periods, on shapes whose billing pauses when stopped: Standard shapes do; Dense I/O, HPC, most GPU and bare metal Optimized shapes do not ([billing for stopped instances](https://docs.oracle.com/en-us/iaas/Content/Compute/Tasks/resource-billing-stopped-instances.htm), read 2 January 2027)
 
 ---
 

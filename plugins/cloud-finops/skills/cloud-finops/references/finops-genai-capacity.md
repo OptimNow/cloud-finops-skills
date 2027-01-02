@@ -68,6 +68,28 @@ You pay for that capacity 24/7 for the term, regardless of actual utilisation.
 - Suitable for: consistent high-volume workloads, latency-sensitive applications,
   production workloads needing performance isolation
 
+OpenAI's Reserved Tier is different: it gives reserved requests priority on shared
+infrastructure, so do not buy it for workload isolation.
+
+**OpenAI direct sells two capacity products, and the model version decides which.**
+
+| | Reserved Tier | Scale Tier |
+|---|---|---|
+| Models | GPT-5.6 and later (select Astra, Sol, Terra and Luna models) | Released before GPT-5.6 |
+| Sized in | Dollars per minute, per model | Token units (tokens per minute), per model snapshot |
+| Term | Not published | 30 days minimum per token unit |
+| Access | Enterprise customers, through sales | Enterprise customers, through sales |
+
+Reserved Tier covers Standard and Fast requests, and unused capacity is still paid for. It
+settles minute by minute, and usage draws it down at **list price**: size it on list-price
+spend per minute at the peak you need protected, not on tokens per minute or on a
+discounted invoice. Batch and Flex are outside it. No term, minimum or discount rate is
+published: ask sales for all three, and treat it as a capacity purchase, not a saving,
+until a discount is in writing (a discount you already hold applies when you buy the
+capacity) ([guide](https://developers.openai.com/api/docs/guides/reserved-tier.md),
+[Reserved Tier](https://openai.com/api-reserved-tier/),
+[Scale Tier](https://openai.com/api-scale-tier/), read 2 January 2027).
+
 ---
 
 ## Traffic shape: the primary decision variable
@@ -105,7 +127,7 @@ You have reserved a pool of capacity units (PTUs) but have not deployed models a
 - Reservation and deployment are decoupled on Azure
 - New model releases may have no available capacity, leaving PTUs reserved but unused
   while waiting for model availability
-- See Azure section for details
+- See `finops-azure-openai.md` for details
 
 ### Idle by design: the access hedge
 
@@ -130,12 +152,13 @@ ever released.
 Spillover automatically routes overflow traffic to shared (pay-as-you-go) capacity when
 provisioned capacity is fully utilised, instead of returning a throttle error (HTTP 429).
 
-**Example:** 1,000 TPM reserved. A spike sends 1,200 requests/min. The extra 200 route
+**Example:** 1,000 TPM reserved. A spike takes demand to 1,200 TPM. The extra 200 route
 to shared capacity at pay-as-you-go rates.
 
 ### When spillover changes the calculus
 
-- Allows you to size reservations for average load, not peak load
+- Allows you to size reservations for average load, not peak load, where overflow can be
+  served (on OpenAI Reserved Tier it stays under your rate limits)
 - Reduces outage risk without requiring over-provisioning
 - Overflowed requests are billed at pay-as-you-go rates - costs become variable again
   during spikes
@@ -144,9 +167,10 @@ to shared capacity at pay-as-you-go rates.
 
 | Provider | Spillover support |
 |---|---|
-| Azure | Built-in feature |
+| Azure | Built in, opt-in per deployment |
 | AWS Bedrock | Must build failover logic yourself |
 | GCP Vertex AI | Default pay-as-you-go for supported Gemini models, request headers control dedicated/shared/reject behaviour |
+| OpenAI direct (Reserved Tier) | Usage above the reservation bills at pay-as-you-go rates and stays under the usual rate limits, so a spike can still be throttled |
 
 Source for Vertex AI spillover defaults: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/provisioned-throughput/use-provisioned-throughput
 
@@ -312,7 +336,8 @@ Observed result: paying for 2-3x the capacity needed (Pay-i-reported).
 
 ## Governance checklist
 
-- [ ] Treat provisioned capacity utilisation as a tracked metric (target >80%)
+- [ ] Treat provisioned capacity utilisation as a tracked metric (target above break-even; report
+      access hedges separately)
 - [ ] Alert on unallocated PTUs (Azure) - treat as idle reserved capacity
 - [ ] Load-test before purchasing - vendor TPM figures are rough estimates
 - [ ] Do not commit to a model you expect to replace within the reservation term (AWS/GCP)

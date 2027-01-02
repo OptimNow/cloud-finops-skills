@@ -59,7 +59,7 @@ In many organisations, AWS Marketplace purchases are lumped into a single consol
 **Continuous Aws Config Recording In Non Production Environments**
 Service: AWS Config | Type: Excessive Recording Frequency
 
-By default, AWS Config is enabled in continuous recording mode. While this may be justified for production workloads where detailed auditability is critical, it is rarely necessary in non-production environments.
+When AWS Config is turned on, it records continuously by default. While this may be justified for production workloads where detailed auditability is critical, it is rarely necessary in non-production environments.
 
 - Update AWS Config settings in non-production accounts to daily recording frequency instead of continuous
 - Apply environment-specific configuration baselines to enforce lower granularity tracking outside of production
@@ -113,11 +113,11 @@ By default, EventBridge includes retry mechanisms for delivery failures, particu
 **Suboptimal Log Class Configuration In Cloudwatch**
 Service: AWS CloudWatch | Type: Misconfiguration
 
-By default, CloudWatch Log Groups use the Standard log class, which applies higher rates for both ingestion and storage. AWS also offers an Infrequent Access (IA) log class designed for logs that are rarely queried - such as audit trails, debugging output, or compliance records.
+By default, CloudWatch Log Groups use the Standard log class. The Essentials class (called Infrequent Access until AWS renamed it) has a lower **ingestion** rate and suits logs that are rarely queried, such as debugging output. Storage and Logs Insights charges are the same in both classes, so it does nothing for the storage line: for that, set retention and see "Inactive Cloudwatch Log Group" below ([log classes](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html), read 2 January 2027).
 
-- Create new log groups using the Infrequent Access class for applicable use cases
-- Update application and service configurations to route logs to the new log groups
-- Use subscription filters or log routing to separate high-access logs (Standard) from infrequent logs (IA)
+- The class is fixed when a log group is created: create a new Essentials group and point the application or service at it
+- Check what reads the logs first: Essentials has no metric filters, subscription filters, Live Tail, anomaly detection, embedded metric format, or Container Insights and Lambda Insights ingestion, and `GetLogEvents` and `FilterLogEvents` do not work on it
+- Update inventory scripts: from December 2026 the read APIs return `ESSENTIALS` in `logGroupClass`, so a script that compares the returned field with `INFREQUENT_ACCESS` finds nothing. Both values are still accepted as input, and the `DescribeLogGroups` request filter returns the same groups for either
 
 **Excessive Aws Config Costs From Spot Instances**
 Service: AWS Config | Type: Over-Recording of Ephemeral Resources
@@ -137,7 +137,7 @@ Only the first copy is free: AWS delivers one copy of ongoing management events 
 
 - Delete or disable redundant trails that provide no unique audit or compliance value
 - Consolidate overlapping trails into a single unified configuration where feasible
-- Use centralised log destinations (e.g., one S3 bucket) to reduce storage and ingestion cost
+- Centralising trails on one S3 bucket helps governance but saves nothing by itself: the saving comes from removing the duplicate trail
 
 **Suboptimal Use Of Intel Based Instances In Opensearch**
 Service: AWS OpenSearch | Type: Suboptimal Instance Selection
@@ -166,7 +166,8 @@ CloudWatch log groups often persist long after their usefulness has expired. In 
 - Review historical usage to determine if log data is still being used for operational, security, or compliance purposes
 - Evaluate whether the log group is associated with an active application or AWS resource
 - Set a retention period: by default a log group keeps data indefinitely ("Never Expire") until one is set. Events past retention are marked for deletion and stop adding to storage cost at that point, although deletion can take up to 72 hours ([CloudWatch Logs, log groups and retention](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html), read 22 October 2026)
-- Since 9 November 2026 an account-level retention policy can set retention for every log group in an account and Region, or for those whose name starts with a prefix, at no charge (up to 20 policies per Region, 30 days minimum, `RETROACTIVE` or `NEW_ONLY`). Where policies overlap the longest wins, but a policy **replaces the log group's own setting even when that setting is longer**: a 90-day account baseline deletes data from a group a compliance team set to 10 years. Run the policy with `--dry-run` first, which counts the groups whose retention would shorten, and give long-retention groups their own longer prefix policy. A policy takes effect 24 hours after it is created or changed ([account-level retention policies](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html#account-level-retention-policies), read 10 November 2026)
+- Since 9 November 2026 an account-level retention policy can set retention for every log group in an account and Region, or for those whose name starts with a prefix, at no charge (up to 20 policies per Region, 30 days minimum, `RETROACTIVE` for existing log groups too, `NEW_ONLY` for groups created afterwards). Where policies overlap the longest wins, but a policy **replaces the log group's own setting even when that setting is longer**: a 90-day account baseline deletes data from a group a compliance team set to 10 years. Run the policy with `--dry-run` first, which counts the groups whose retention would shorten, and give long-retention groups their own longer prefix policy. A policy takes effect 24 hours after it is created or changed ([account-level retention policies](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html#account-level-retention-policies), read 10 November 2026)
+- For logs that must be kept, turn on CloudWatch Logs Intelligent Tiering, one setting per account and Region that covers every log group in it: `aws logs get-storage-tier-policy` to check, `aws logs put-storage-tier-policy --storage-tier INTELLIGENT_TIERING` to enable. Data not accessed for 30 days, then for 90, moves to the Infrequent Access and then the Archive Instant Access storage tier (unrelated to the log class once called Infrequent Access), with no charge for enabling it or for transitions. A query, scheduled query, filter or export moves the log events it reads back to the Standard tier for 30 days, so a query that reads the same old logs at least every 30 days cancels the saving on them. Measure it in CUR with the usage types `TimedStorage-IA-ByteHrs` and `TimedStorage-AIA-ByteHrs`. Not offered in the Bahrain and UAE Regions. Set retention first: tiering cheapens data, it does not delete any ([Intelligent Tiering](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/cwl_intelligent_tier.html), read 2 January 2027)
 
 ---
 
