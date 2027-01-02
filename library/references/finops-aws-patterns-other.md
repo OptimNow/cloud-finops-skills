@@ -113,11 +113,13 @@ By default, EventBridge includes retry mechanisms for delivery failures, particu
 **Suboptimal Log Class Configuration In Cloudwatch**
 Service: AWS CloudWatch | Type: Misconfiguration
 
-By default, CloudWatch Log Groups use the Standard log class, which applies higher rates for both ingestion and storage. AWS also offers an Infrequent Access (IA) log class designed for logs that are rarely queried - such as audit trails, debugging output, or compliance records.
+By default, CloudWatch log groups use the Standard log class. The Essentials class (formerly Infrequent Access) has a lower **ingestion** price and suits logs that are rarely queried, such as audit trails or debugging output. Storage and Logs Insights query charges are the same in both classes, so it does nothing for a bill made of stored data: for that, see "Inactive Cloudwatch Log Group" below.
 
-- Create new log groups using the Infrequent Access class for applicable use cases
-- Update application and service configurations to route logs to the new log groups
-- Use subscription filters or log routing to separate high-access logs (Standard) from infrequent logs (IA)
+- Choose the class when the log group is created: it cannot be changed afterwards. Moving an existing workload means a new log group and rerouted writers, and the old data stays where it is
+- Check what the workload loses first: Essentials has no metric filters, subscription filters, Live Tail, `GetLogEvents` / `FilterLogEvents` reads, anomaly detection or embedded metrics format, among others (the source page has the full table)
+- Update scripts that read the class: `INFREQUENT_ACCESS` and `ESSENTIALS` are both accepted as input, but from December 2026 `DescribeLogGroups` and `ListLogGroups` return `ESSENTIALS`, so a comparison with the old value finds nothing
+
+Source: [log classes](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CloudWatch_Logs_Log_Classes.html) (read 2 January 2027)
 
 **Excessive Aws Config Costs From Spot Instances**
 Service: AWS Config | Type: Over-Recording of Ephemeral Resources
@@ -167,6 +169,7 @@ CloudWatch log groups often persist long after their usefulness has expired. In 
 - Evaluate whether the log group is associated with an active application or AWS resource
 - Set a retention period: by default a log group keeps data indefinitely ("Never Expire") until one is set. Events past retention are marked for deletion and stop adding to storage cost at that point, although deletion can take up to 72 hours ([CloudWatch Logs, log groups and retention](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html), read 22 October 2026)
 - Since 9 November 2026 an account-level retention policy can set retention for every log group in an account and Region, or for those whose name starts with a prefix, at no charge (up to 20 policies per Region, 30 days minimum, `RETROACTIVE` or `NEW_ONLY`). Where policies overlap the longest wins, but a policy **replaces the log group's own setting even when that setting is longer**: a 90-day account baseline deletes data from a group a compliance team set to 10 years. Run the policy with `--dry-run` first, which counts the groups whose retention would shorten, and give long-retention groups their own longer prefix policy. A policy takes effect 24 hours after it is created or changed ([account-level retention policies](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html#account-level-retention-policies), read 10 November 2026)
+- For logs that must be kept, turn on Intelligent Tiering ([announced 15 July 2026](https://aws.amazon.com/about-aws/whats-new/2026/07/amazon-cloudwatch-intelligent-tiering/)), one setting per account and Region that covers every log group. Check with `aws logs get-storage-tier-policy`; enable with `aws logs put-storage-tier-policy --storage-tier INTELLIGENT_TIERING`. Data not accessed for 30 days, then 90, moves to cheaper storage tiers, with no charge for enabling it or for transitions. A Logs Insights query, an alarm query, an export or a `FilterLogEvents` / `GetLogEvents` read moves the events it reads back to Standard for 30 days, so a scheduled query over old data cancels the saving. Measure it with the `TimedStorage-IA-ByteHrs` and `TimedStorage-AIA-ByteHrs` usage types against `TimedStorage-ByteHrs`. Available in commercial Regions except Bahrain and UAE ([CloudWatch Logs Intelligent Tiering](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/cwl_intelligent_tier.html), read 2 January 2027)
 
 ---
 

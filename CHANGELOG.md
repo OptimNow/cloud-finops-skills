@@ -16,6 +16,13 @@ yet tagged.
 
 ### New and corrected content
 
+- **Two AWS corrections and one addition from the talks of 2 January 2027.** Bedrock
+  Projects now work on bedrock-runtime, in preview: one project per application replaces
+  one inference profile per model, and the guide lists the ways the cost can miss its
+  project (the skill said runtime had only the default project). The cheaper CloudWatch
+  log class, renamed Essentials, lowers ingestion cost and not storage, contrary to what
+  the skill said. For logs that must be kept, CloudWatch Logs Intelligent Tiering is now
+  described, with the commands and usage types to check it. AWS pages read 2 January 2027.
 - **Two Google Cloud corrections and one Microsoft date.** A cost query filtered on the
   "Vertex AI" service misses most partner models, which Google bills as services of their
   own. BigQuery principal-based assignments route a user to a reservation; they do not set a

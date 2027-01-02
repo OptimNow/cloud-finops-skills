@@ -134,8 +134,8 @@ cybersecurity models, Daybreak Red (GPT-5.6 Cyber) and Daybreak Blue (GPT-5.6 So
 are served on bedrock-runtime since 10 November 2026, through US and Global
 cross-Region inference profiles only, and only after enrolment in OpenAI's Daybreak
 access programme and a request through the AWS account team. Being on bedrock-runtime,
-their spend is attributed with Application Inference Profiles, like any other model on
-that endpoint ("Endpoint first, mechanism second" below). Check the pricing page for
+their spend is attributed with Projects (preview) or Application Inference Profiles,
+like any other model on that endpoint ("Bedrock Projects and Workspaces" below). Check the pricing page for
 the profile chosen: the GPT-5.6 family carries a 10% premium outside Global routing
 ([AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/openai-gpt-daybreak-on-amazon-bedrock-runtime/),
 read 14 November 2026).
@@ -304,7 +304,7 @@ path by recording the caller's IAM principal ARN on Bedrock inference line items
 |---|---|
 | Team / product attribution | Separate AWS accounts per team, or IAM Principal Cost Allocation with team/cost-centre tags on IAM roles |
 | Environment separation | Separate accounts (prod/dev/staging) |
-| Application / workload dollars | Application Inference Profiles on bedrock-runtime; Projects or Workspaces on bedrock-mantle (the API decides, see "Endpoint first, mechanism second") |
+| Application / workload dollars | Projects (in preview on bedrock-runtime) or Application Inference Profiles; Projects or Workspaces on bedrock-mantle |
 | Workload-level unit economics | Application-level instrumentation + CloudWatch metrics |
 | Per-user / per-role attribution on shared account | IAM Principal Cost Allocation (see below) |
 | Provisioned capacity attribution | Tags on provisioned throughput resources |
@@ -440,7 +440,7 @@ Cost Explorer alongside `line_item_iam_principal`.
 
 **What this adds that IAM Principal alone does not:**
 - **Cross-region inference attribution.** Cross-region inference profiles route to
-  alternate regions for availability. Without an Application Inference Profile, the
+  alternate regions for availability. Without an Application Inference Profile or a Project, the
   resulting cost lines do not carry the originating application context. With one,
   the application tag survives the cross-region routing.
 - **Per-feature attribution within a single IAM principal.** A single role can call
@@ -462,12 +462,11 @@ Cost Explorer alongside `line_item_iam_principal`.
 - **One profile per model.** Each profile references a single model, so the count is
   models x teams x tag sets, and a new model version needs new profiles. AWS's
   mitigations: tag at team or cost-centre level rather than per user, take per-user
-  attribution from IAM principals, and use Projects where the workload runs on
-  bedrock-mantle (one project spans many models).
+  attribution from IAM principals, and use Projects (one project spans many models).
 - **InvokeModel and Converse are the safe surface.** The profile page states that a
   Responses or Chat Completions request naming an application inference profile is
-  rejected with a 400 error, on either endpoint. AWS's attribution overview and Projects
-  pages still list Chat Completions as supported on bedrock-runtime. The pages disagree
+  rejected with a 400 error, on either endpoint. AWS's attribution overview and project
+  cost pages still list Chat Completions as supported on bedrock-runtime. The pages disagree
   (read 4 November 2026), so test before building Chat Completions attribution on a
   profile. IAM principal attribution covers Responses and Chat Completions on both
   endpoints either way. System, geographic and global inference profiles work with all
@@ -478,68 +477,71 @@ Cost Explorer alongside `line_item_iam_principal`.
 | Scenario | Preferred approach |
 |---|---|
 | Per-user chargeback or shared-account team attribution | IAM Principal Cost Allocation |
-| Per-application or per-feature unit economics (InvokeModel, Converse) | Application Inference Profiles |
-| Per-application dollars on Responses or Chat Completions (bedrock-mantle) | Projects |
-| Per-application dollars on the Anthropic Messages API (bedrock-mantle) | Workspaces |
-| Many models per application, one cost bucket | Projects, if the workload already runs on bedrock-mantle |
-| Cross-region inference cost attribution | Application Inference Profiles (only path) |
-| Maximum granularity | Both - they compose (principal X via app Y) |
+| Per-application or per-feature unit economics (InvokeModel, Converse) | Projects if a preview is acceptable, otherwise Application Inference Profiles |
+| Per-application dollars on Responses or Chat Completions (either endpoint) | Projects |
+| Per-application dollars on the Anthropic Messages API | Projects on bedrock-runtime, Workspaces on bedrock-mantle |
+| Many models per application, one cost bucket | Projects |
+| Cross-region inference cost attribution | Projects (they run cross-Region profiles) or Application Inference Profiles |
+| Maximum granularity | IAM principal with a project or a profile (principal X via app Y) |
 
 Sources: https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-application-inference-profiles.html, https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-understanding-cur-data.html,
 <https://docs.aws.amazon.com/bedrock/latest/userguide/cost-management.html>,
 <https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-faq.html> (read 4 November 2026)
 
-#### Bedrock Projects and Workspaces (bedrock-mantle attribution)
+#### Bedrock Projects and Workspaces
 
-A Bedrock **Project** is a workload boundary for the OpenAI-compatible APIs (Responses,
-Chat Completions) on the **bedrock-mantle** endpoint. It is created and tagged through
-the Projects API, and a request joins it through the `OpenAI-Project` header or the
-`project` parameter of the OpenAI client. A **Workspace** is the same resource seen
-from the Anthropic-compatible Messages API on bedrock-mantle: created through the
-Projects API, selected with the `anthropic-workspace-id` header, carrying the project's
-tags. It is not an Anthropic Console workspace (`finops-for-ai.md`, "Team boundary"):
-that one lives in Anthropic's organisation and is reported by Anthropic's usage and
-cost APIs, while a Bedrock Workspace is an AWS resource whose tags reach the AWS bill.
+A Bedrock **Project** is a workload boundary inside an account. It works on both
+inference endpoints, as separate resources: bedrock-runtime does not accept a project ID
+created on bedrock-mantle.
+
+| | bedrock-runtime (preview) | bedrock-mantle |
+|---|---|---|
+| APIs | InvokeModel, Converse, Messages, Responses, Chat Completions | Responses, Chat Completions; Messages, where the project is called a **Workspace** |
+| How a request joins | Converse: `projectIdentifier` in the body. InvokeModel: `X-Amzn-Bedrock-ProjectIdentifier` header. Responses and Chat Completions: `OpenAI-Project`. Messages: `anthropic-workspace-id` | `OpenAI-Project` header, or `anthropic-workspace-id` |
+| Limit | 10,000 active projects per account and Region | 1,000 projects per account |
+| Per-prompt view | Invocation logs carry the project ARN, beside request metadata | None: neither logs nor request metadata, so price the token counts of gateway or application telemetry and reconcile to CUR by model and usage type |
+
+A Workspace is not an Anthropic Console workspace (`finops-for-ai.md`, "Team
+boundary"), which Anthropic's own cost APIs report.
 
 What matters for cost:
 
-- **One project spans many models.** The model is a per-request parameter, so projects
-  do not multiply with models the way Application Inference Profiles do. The limit is
-  1,000 projects per account.
-- **Project tags are ordinary cost allocation tags.** They reach Cost Explorer and CUR
-  (classic and 2.0) up to 24 hours after activation, carry only costs incurred after
-  activation, and share the per-usage-type-per-day grain of every native method. AWS
-  lists four tag sources for Bedrock in CUR: IAM principal tags, session tags passed
-  during role assumption or federation, Project tags (Workspaces included) and
-  Application Inference Profile tags. Alongside them sit the caller ARN itself and
-  resource tags on provisioned throughput.
-- **A request with no project ID lands in the account's default project**, which AWS
-  documents as untaggable, so that traffic stays unallocated unless IAM principal
-  attribution is on.
-- **bedrock-runtime has only the default project**, which AWS describes as "never the
-  billing anchor": runtime usage is attributed to the inference target. Use Application
-  Inference Profiles there.
-- **No per-prompt view on mantle.** Request metadata and model invocation logging both
-  cover bedrock-runtime only, and AWS states that per-prompt cost detail "is not
-  currently available" for mantle workloads. Per-prompt or per-feature cost on mantle
-  comes from a gateway or application telemetry, priced from its token counts and
-  reconciled to CUR at the model and usage-type grain.
+- **One project spans many models**, so projects do not multiply with models the way
+  Application Inference Profiles do.
+- **Project tags are ordinary cost allocation tags**: in Cost Explorer and CUR (classic and 2.0) within 24
+  hours of activation, not retroactive, at the per-usage-type-per-day grain.
+- **A request with no project ID lands in the default project.** That traffic stays
+  unallocated unless IAM principal attribution is on or, on bedrock-runtime, the request
+  names an application inference profile.
 
-**Endpoint first, mechanism second.** Choose the endpoint on functional grounds; the
-attribution mechanism follows from it. AWS recommends bedrock-runtime for new
-applications, and moving a workload to bedrock-mantle to get model-spanning Projects
-gives up request metadata and invocation logging, the only native per-prompt view.
+Traps on bedrock-runtime:
 
-Useful FinOps angle: standardise the project name as a tag value across IAM roles,
-Projects and Application Inference Profiles for the same application, so the project
-tag in CUR and the principal and profile tags reconcile cleanly.
+- **Converse ignores the project header.** Sent there instead of in the body, the request
+  runs in the default project and its cost lands there.
+- **Project or application inference profile, not both** on one request. AWS recommends
+  projects for workload cost; knowledge bases, model evaluation, Prompt management and
+  flows take a model ARN, so they still need a profile.
+- **The resource ID in CUR 2.0 becomes the project ARN.** A query that reads the model from
+  `line_item_resource_id` loses it: take it from `line_item_usage_type`.
+- **Provisioned Throughput and custom or imported models take no project**: send those
+  requests without one, and allocate Provisioned Throughput by its resource tags.
+- **AWS's pages disagree.** The Projects page documents the runtime preview; the cost
+  pages (Projects, FAQ) still say mantle-only. Before migrating, send one tagged request
+  and confirm that it reaches the CUR under the project.
 
-Sources (read 4 November 2026):
+**Endpoint first, mechanism second.** Choose the endpoint on functional grounds: AWS
+recommends bedrock-runtime for new applications, and projects are no longer a reason to
+move to bedrock-mantle. Use one value for the application across IAM role, project and
+profile tags, so that they reconcile in CUR.
+
+Sources (bedrock-runtime, CUR and cost pages read 2 January 2027; mantle workspaces and
+limit read 4 November 2026):
 <https://docs.aws.amazon.com/bedrock/latest/userguide/projects.html>,
 <https://docs.aws.amazon.com/bedrock/latest/userguide/workspaces.html>,
 <https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-projects.html>,
-<https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-faq.html>; the
-attribution-by-API framing also appears in AWS's CFM Technical Implementation Playbook
+<https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-understanding-cur-data.html>,
+<https://docs.aws.amazon.com/bedrock/latest/userguide/cost-mgmt-faq.html>; see also AWS's
+CFM Technical Implementation Playbook
 [Tokenomics](https://catalog.workshops.aws/awscff/en-US/playbooks/aiml/3-tokenomics).
 
 ### SageMaker training job allocation
