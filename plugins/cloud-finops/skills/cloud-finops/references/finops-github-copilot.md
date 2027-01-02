@@ -53,15 +53,24 @@ seat prices.*
 | Pro | Individual baseline | Monthly AI credits worth 1.5x the seat price (a base allotment plus a variable flex top-up) |
 | Pro+ | About 4x Pro | Premium models; credits worth about 1.8x the seat price |
 | Max | 10x Pro | Top individual tier; credits worth 2x the seat price |
-| Business | About 2x Pro, per seat | Admin controls, audit logs, IP indemnity; 1,900 credits/user |
-| Enterprise | About 2x Business, per seat | Requires GitHub Enterprise Cloud, itself about half the Enterprise seat again; 3,900 credits/user |
+| Business | About 2x Pro, per seat | Admin controls, audit logs, IP indemnity; 1,900 credits/user a month, pooled |
+| Enterprise | About 2x Business, per seat | Requires GitHub Enterprise Cloud, itself about half the Enterprise seat again; 3,900 credits/user a month, pooled |
 
 **Copilot retires models on about a month's notice** (16 November and 14 December
-2026; the models are listed in `finops-whats-new.md`). On Business and Enterprise the
+2026; the models are listed in `finops-whats-new.md` for December and
+`finops-whats-new-earlier.md` for November). On Business and Enterprise the
 suggested replacement switches on automatically unless default enablement is off, and
 bills at its own model cost under AI credits, so re-baseline credit burn for teams that
 pinned a retired model and check which replacement each lands on
 ([changelog, 13 November 2026](https://github.blog/changelog/2026-11-13-upcoming-deprecation-of-selected-github-copilot-models-in-december)).
+
+**MAI Code 2 and MAI Code 2 Flash double on 17 May 2027.** Both are at a promotional rate
+until that date; input, cached input and output then each cost twice as much, so AI
+credits on these two models double at constant tokens. Do not extend today's credits per
+developer past that date: split credit use by model (the AI usage report, or the REST
+endpoints under "October 2026 changes") and apply 2x to these two from 17 May ([models and
+pricing](https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing),
+read 2 January 2027).
 
 **GitHub AI Credits - transition date passed 1 June 2026.** GitHub moved Copilot
 overage from a flat `$0.04 per premium request` to usage-based billing in GitHub AI
@@ -100,16 +109,17 @@ still assigns seats, and a voluntary transition takes effect on the first day of
 With no budget left, completions and next edit suggestions keep working; Chat, code review
 and Copilot in the cloud need budget. *Copilot Fusion* (GA) bills each model it uses at
 that model's standard rate, with no Fusion charge, and its High and Max levels can call
-several models per task; paid plans get 30% off model costs under Fusion through
-31 December 2026 (read 10 December 2026), so re-baseline in January. Cloud agent
+several models per task; paid plans had 30% off model costs under Fusion until
+31 December 2026 (read 10 December 2026), so do not use December spend as the baseline. Cloud agent
 sessions run in a cloud sandbox
 by default, billed from November 2026 against the included Actions entitlement, now one
 dollar-based pool shared with CI runners in which each product keeps its own rate: heavy
 agent use can first show up as Actions overage. The billing AI usage report splits AI
-credits by user and model (31 days at most per report). Since 1 December 2026 the AI
+credits by user and model (31 days at most per report). For usage from 1 December 2026 the AI
 credit usage REST endpoints also return six raw token counts per model, before pricing,
-so token unit cost and cache-hit rate no longer need the CSV; export usage older than 24
-months before 1 January 2027, when the billing usage report API stops returning it; and
+so token unit cost and cache-hit rate no longer need the CSV; since 1 January 2027 the
+billing usage report API returns only the past 24 months, so older history depends on
+exports already taken; and
 parse reports by header name, as a `user_id` column shifted every column after
 `username` (GitHub changelog of 2 December 2026:
 [tokens](https://github.blog/changelog/2026-12-02-per-model-token-breakdown-in-the-ai-usage-rest-api/),
@@ -127,11 +137,11 @@ read 31 October 2026.
 AI credits to the Azure subscription linked to the Azure DevOps organisation, so it lands
 on the Azure bill, not the GitHub invoice: allocate and budget it in Azure Cost
 Management ([GitHub changelog, 17 November 2026](https://github.blog/changelog/2026-11-17-copilot-code-review-adaptive-effort-secret-detection-and-more), read 21 November 2026).
-From 30 December 2026, on Copilot Business and Enterprise, code reviews by members with
+Since 30 December 2026, on Copilot Business and Enterprise, code reviews by members with
 a Copilot licence are billed to the organisation that owns the repository wherever no
 billing choice was saved. Organisation billing requires AI Credits paid usage and can
-raise spend, so choose Member or Organization in the enterprise or organisation Copilot
-policy before that date (accounts without AI Credits paid usage, under a billing lock
+raise spend, so check which of Member or Organization applies in the
+enterprise or organisation Copilot policy, and set the one you want (accounts without AI Credits paid usage, under a billing lock
 or with no billable customer are set to Member)
 ([GitHub changelog, 25 November 2026](https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization), read 28 November 2026).
 Image generation (GA 10 December 2026) bills separately from the session's model, in
@@ -140,7 +150,7 @@ disable its model in the model policy
 ([GitHub Docs](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/image-generation),
 read 12 December 2026).
 
-**A code review has two charges.** The tokens bill in AI credits, and the infrastructure
+**A code review on GitHub has two charges.** The tokens bill in AI credits, and the infrastructure
 that runs the review consumes GitHub Actions minutes, charged to the repository owner on
 private repositories. The Member or Organization choice above moves the credits only, so
 look for review cost in both lines before and after 30 December. Standard runners stay free on
@@ -150,6 +160,24 @@ bill at a higher rate per minute
 [code review](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review)
 and [Actions billing](https://docs.github.com/en/billing/concepts/product-billing/github-actions),
 read 24 December 2026).
+
+**Agent Merge spends the author's credits, whoever switched it on.** Since 15 December
+2026 an organisation owner or repository administrator can set a policy that enrols new
+pull requests in Agent Merge, where Copilot fixes failing checks, merge conflicts and
+review comments. Its AI credits are charged to the pull request's author, and the page
+documents no Member or Organization choice like the one for code review. Where a
+user-level budget is set it is a hard stop, so a policy can use up a developer's limit for
+every Copilot feature that draws on credits. Check those budgets first, start with
+selected repositories or a name or property filter rather than all of them, and watch
+credits per user. The policy skips forks and pull requests opened by bots. The fixes run
+in an Actions-based environment, so watch Actions minutes too, although GitHub does not
+state a minutes charge for them ([Agent Merge
+policies](https://docs.github.com/en/copilot/how-tos/copilot-on-github/set-up-copilot/configure-agent-merge),
+[Agent
+Merge](https://docs.github.com/en/copilot/how-tos/copilot-on-github/use-copilot-agents/watch-and-fix-pull-requests)
+and
+[budgets](https://docs.github.com/en/copilot/concepts/billing-and-usage/organizations-and-enterprises/budgets),
+read 2 January 2027).
 
 **Code review effort: a relative cost per level (1 : 6 : 40), and a default that changes
 on 14 January 2027.** Adaptive and Max review effort are GA since 15 December 2026.
@@ -172,8 +200,8 @@ preview features off, so check what was saved. The dependency-vulnerability and
 licence-compliance scans (GA, off by default) add to the AI credits a review uses; the
 Secret Protection AI Scan (GA, off by default) uses Secret Protection AI credits.
 Automatic reviews at Adaptive effort dispatched from 15 to 31 December 2026 cost 30%
-less (manual reviews and the other levels are excluded), so re-baseline code review
-spend in January: the discount ends on 31 December and the default changes on the 14th
+less (manual reviews and the other levels are excluded), so baseline code review spend without that discount, and again after
+the default changes on 14 January
 ([GitHub changelog, 15 December 2026](https://github.blog/changelog/2026-12-15-copilot-code-review-max-adaptive-security-scans-and-holiday-discount/)
 and [GitHub Docs, estimated consumption](https://docs.github.com/en/copilot/concepts/agent-capabilities/agent-powered-workflows-and-operations/code-review#estimated-consumption),
 read 19 December 2026).

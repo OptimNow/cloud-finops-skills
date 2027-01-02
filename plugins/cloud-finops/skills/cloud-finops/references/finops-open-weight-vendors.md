@@ -97,7 +97,7 @@ Two distinctions worth holding firmly, because clients routinely collapse them:
   the second is self-hosting with someone else's hardware. Their cost mechanics have
   nothing in common. `finops-ai-self-hosted-vs-managed.md` prices the second and is not
   duplicated here.
-- **The premium a third-party host charges over the vendor's own API is not margin on
+- **Where a third-party host charges a premium over the vendor's own API, it is not margin on
   the model.** It buys data-processing location, an enterprise SLA with credits, and a
   procurement path that Legal and Security have already cleared. Whether that premium
   is worth paying is a compliance and risk question with a price attached. Price the
@@ -185,16 +185,26 @@ own pricing documentation states 50%, verified 23 August 2026.)*
 | Mechanic | How it works |
 |---|---|
 | Flagship rate | The flagship is now K3.1 Pro, at 0.67x the K3 rate; K3 stays on sale at its own rate. Output is 5x cache-miss input on both ([pricing page](https://platform.kimi.ai/docs/pricing/chat), read 26 December 2026) |
+| Cheap tier | K3.2 Flash, at 0.15x K3.1 Pro on input and 0.12x on output, so output is 4x input. Moonshot lists no batch rate for it ([pricing page](https://platform.kimi.ai/docs/pricing/chat) and [batch pricing](https://platform.kimi.ai/docs/pricing/batch), read 2 January 2027) |
 | High-speed variant | `kimi-k3.1-pro-highspeed` bills input, output and cache writes at 2x K3.1 Pro, and cached input at the standard K3.1 Pro cached rate |
-| Reasoning | K3.1 Pro always thinks, and `reasoning_effort` defaults to `max`: set it per workload before comparing cost per task |
+| Reasoning | K3.1 Pro and K3.2 Flash always think, and `reasoning_effort` defaults to `max`: set it per workload before comparing cost per task |
 | Batch | 60% of the standard rate on K3.1 Pro and K3, cache writes included; cache hits in a batch are best effort |
-| K2 models | Closed to new users since 31 October 2026; Moonshot plans to retire the whole series by the end of December 2026. Migrate, and re-price: K3.1 Pro lists above every K2 model on input and output |
-| Cache hits | 10% of the cache-miss input rate on K3 and K3.1 Pro, three to five times shallower than DeepSeek's |
-| Context | ~1M tokens (1,048,576), single tier, no long-context premium band published |
+| K2 models | Closed to new users since 31 October 2026; Moonshot planned to retire the whole series by the end of December 2026 (page unchanged on 2 January 2027): treat them as retired and re-price against K3.2 Flash as well as K3.1 Pro, which lists above every K2 model on input and output |
+| Cache hits | 10% of the cache-miss input rate on K3 and K3.1 Pro, three to five times shallower than DeepSeek's; 2% on K3.2 Flash |
+| Context | ~1M tokens (1,048,576) on all K3 series models, single tier, no long-context premium band published |
 | On Bedrock | Since 18 September 2026 Kimi K3 is also on Amazon Bedrock, the first open-weight model there with explicit prompt caching. Bedrock bills a single 30-minute cache write at 1.25x input next to the 0.1x read; Moonshot direct bills K3 and K3.1 Pro cache writes by TTL, 5 minutes at 1x input and 1 hour at 2x (Bedrock read 2 October 2026, Moonshot 26 December 2026). Model the write tier when comparing the two channels for K3 |
+| K3.2 Flash on Bedrock | Since 30 December 2026, by cross-Region inference only: input, output and cache reads at 1.2x Moonshot's rate on global routing and 1.32x on US routing, with a 30-minute cache write at 1.5x input (Moonshot: 1x for 5 minutes, 2x for 1 hour). Bedrock's Flex tier halves the Bedrock rate, to 0.6x Moonshot's on those three lines with global routing ([model card](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-moonshot-ai-kimi-k3-2-flash.html), read 2 January 2027; ratios computed from the two price tables) |
 | Taxes | The rate card is quoted excluding applicable taxes, assessed at checkout by jurisdiction. Budget gross, not net |
 
-**This is the data point OptimNow uses most in client conversations.** K3.1 Pro lists at
+**Choosing a channel for K3.2 Flash.** On price alone, work that can wait goes to Bedrock
+Flex and interactive work to Moonshot direct; where the data may be processed comes first
+("Data residency decides the channel before price does"). Two settings decide the cost per
+task. Set the effort on every call: Moonshot's guide and the AWS model card both say it overthinks at the default `max`. On Bedrock, call it through Responses, Chat Completions or InvokeModel, not
+Converse, which has no explicit caching for this model and does not validate the effort
+value.
+
+**"Not cheap" applies to the flagships, and it is the data point OptimNow uses most in
+client conversations.** K3.1 Pro lists at
 the same input and output rates as Claude Sonnet 5.6, and the older K3 at 50% above them
 (both rate cards read 26 December 2026). An open-weight flagship from
 a Chinese lab is priced like a Western mid-tier managed model. Any business
@@ -244,8 +254,7 @@ Three FinOps consequences, all familiar from `finops-ai-dev-tools.md`:
 
 ## Licensing is a FinOps input, not a Legal footnote
 
-The licence on an open-weight model constrains what you may do with it, and two of the
-four vendors here attach obligations that trigger on **revenue or user-count
+The licence on an open-weight model constrains what you may do with it, and one of the four vendors here (Kimi) attaches obligations that trigger on **revenue or user-count
 thresholds**. That makes the licence a variable in the business case, not a compliance
 checkbox to be cleared afterwards.
 
@@ -287,7 +296,7 @@ Frame this as a determination, not a debate:
    at all.
 3. **A third-party host is the mechanism for keeping the model while changing the
    jurisdiction.** Together, Fireworks and Bedrock serve several of these checkpoints
-   from US and EU regions under a Western contract. The premium over the vendor's own
+   from US and EU regions under a Western contract; check the route per model, as K3.2 Flash on Bedrock has US and global routing only. The premium over the vendor's own
    API is the price of that, and framing it that way makes the number defensible to a
    CFO rather than looking like a margin you failed to negotiate away.
 4. **Workloads differ inside one organisation.** A public-documentation summariser and a

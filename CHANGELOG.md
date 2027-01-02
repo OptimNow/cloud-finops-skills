@@ -16,6 +16,14 @@ yet tagged.
 
 ### New and corrected content
 
+- **Weekly digest of 2 January 2027.** Two corrections: Bedrock Projects now also work on
+  bedrock-runtime, in preview, so one project can replace a set of inference profiles; and
+  CloudWatch's cheaper log class (now called Essentials) lowers ingestion cost only, not
+  storage, for which the skill now gives the Intelligent Tiering setting. Two prices double
+  in 2027: GPT-6.2 Astra Ultrafast on 1 March and Copilot's MAI Code 2 models on 17 May.
+  Also new: OpenAI's Reserved Tier, who pays for Copilot Agent Merge, Kimi K3.2 Flash direct
+  or on Bedrock, Oracle's continuous consumption discounts, and the three Oracle contracts
+  named "Universal Credits". Provider pages read 2 January 2027.
 - **Two Google Cloud corrections and one Microsoft date.** A cost query filtered on the
   "Vertex AI" service misses most partner models, which Google bills as services of their
   own. BigQuery principal-based assignments route a user to a reservation; they do not set a

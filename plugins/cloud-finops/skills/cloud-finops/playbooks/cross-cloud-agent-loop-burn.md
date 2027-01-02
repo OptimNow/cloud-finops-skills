@@ -46,8 +46,7 @@ only visible at sub-hour granularity, so query the usage surface.
 
 **AWS Bedrock** - CloudWatch runtime metrics in the `AWS/Bedrock` namespace, per
 `ModelId`, at 60-second period. Watch `InputTokenCount` and `OutputTokenCount`
-(Sum) holding above a floor across consecutive minutes while `Invocations` keeps
-climbing (`InvocationThrottles` may also rise if the loop hammers a rate limit):
+(Sum) holding above a floor across consecutive minutes while `Invocations` stays steadily above zero (`InvocationThrottles` may also rise if the loop hammers a rate limit):
 
 ```bash
 aws cloudwatch get-metric-statistics \
@@ -61,7 +60,8 @@ aws cloudwatch get-metric-statistics \
 For per-application attribution (which agent is burning), invoke through an
 **application inference profile** (InvokeModel or Converse on bedrock-runtime; an
 agent on the Responses, Chat Completions or Messages API on bedrock-mantle uses a
-tagged Project or Workspace instead) and read its cost-allocation tags in Cost
+tagged Project or Workspace instead; Projects on bedrock-runtime are in preview, see
+`finops-bedrock.md`) and read its cost-allocation tags in Cost
 Explorer / CUR - good for after-the-fact ownership, too coarse for live alerts.
 
 **Anthropic API** - the legacy Usage and Cost API usage endpoint
@@ -72,7 +72,7 @@ Its cost endpoint `/v1/organizations/cost_report` is daily-only and cannot see t
 pattern. The Usage and Cost Analytics API (beta since 29 October 2026) groups cost by
 `actor` but refreshes in 4 to 24 hours, so it attributes a burn after the fact rather
 than catching one in progress.
-Requires an Admin API key (the key type whose prefix is `sk-ant-admin`); replace the placeholder below
+The `usage_report` call below requires an Admin API key (the key type whose prefix is `sk-ant-admin`); replace the placeholder below
 with yours:
 
 ```bash
